@@ -139,6 +139,19 @@ def patches(pieces, recipes):
             require(where in ('edge', 'middle', 'anywhere'), name)
 
 
+def imports():
+    # Raw Blender builds work before the first editor import too.
+    if not any(OUT.glob('*.import')):
+        return
+    for model in OUT.glob('*.glb'):
+        params = model.with_suffix('.glb.import').read_text().splitlines()
+        require('meshes/generate_lods=false' in params, model.name + ' automatic LOD')
+    for name in ('colour', 'normal'):
+        params = (OUT / f'undergrowth_{name}.webp.import').read_text().splitlines()
+        require('mipmaps/generate=true' in params and 'compress/normal_map=2' in params,
+                name + ' atlas must retain mipmaps and all four channels')
+
+
 def main(recipes=None):
     pieces = json.loads((OUT / 'undergrowth.json').read_text())
     expected = {f'{name}_{c}' for name, count in COUNTS.items() for c in ascii_lowercase[:count]}
@@ -146,6 +159,7 @@ def main(recipes=None):
     require({f.stem for f in OUT.glob('*.glb')} == expected, 'GLBs differ from manifest')
     size = sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file())
     require(size < 60_000_000, 'over 60 MB')
+    imports()
     alpha = textures()
     for piece, info in pieces.items():
         glb(piece, info, alpha)
