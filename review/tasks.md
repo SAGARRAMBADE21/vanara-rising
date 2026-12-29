@@ -45,6 +45,7 @@ From `vr-cinematics`, staging. Until these arrive the scenes play with stand-ins
 - Maker of the figures: `down` of Rama, Sugriva, Vali and Hanuman ends on the knees, not on the ground. Rama's `attack_1` draws and looses the bow, with the release at 70 %, and the bow is part of his model. Wanted later, `pray`, `talk` and `sit` stand in until then: `kneel`, `offer` (water from both hands), a clasp of hands, talking while seated, `fly`. `sampati` needs `sit`, `jump` and `fall` (a glide).
 - `vr-sound`: `drum` (one deep beat), `sea` (surf, a few seconds) and `army_roar` (many voices) for `army_rally`, `leap` and `ending`. They use `conch` and `thunder` so far.
 - `vr-allies`: when `Crowd` is on `main`, tell us. `army_rally` stands on 38 single figures until then.
+- To look at on a computer that can draw, nobody here could: all loose bits (fire, sparks, splinters, dust, water, drops), brightness and size of glows and of the bolt, the white and gold flashes, the title over the lake, and how the figures' real poses fit the framing.
 
 ## Contract changes
 
