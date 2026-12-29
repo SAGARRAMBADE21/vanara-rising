@@ -1,0 +1,46 @@
+{
+ "columns": 4,
+ "rows": 3,
+ "trees": {
+  "sal": {
+   "cell": 0,
+   "size": 20.981
+  },
+  "broad": {
+   "cell": 1,
+   "size": 17.826
+  },
+  "broad2": {
+   "cell": 2,
+   "size": 15.079
+  },
+  "giant": {
+   "cell": 3,
+   "size": 37.646
+  },
+  "banyan": {
+   "cell": 4,
+   "size": 25.7
+  },
+  "pine": {
+   "cell": 5,
+   "size": 21.385
+  },
+  "pine2": {
+   "cell": 6,
+   "size": 14.271
+  },
+  "palm": {
+   "cell": 7,
+   "size": 12.566
+  },
+  "palm2": {
+   "cell": 8,
+   "size": 8.748
+  },
+  "bare": {
+   "cell": 9,
+   "size": 10.53
+  }
+ }
+}

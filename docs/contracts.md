@@ -23,7 +23,7 @@ Reverence is a rule of the design, not decoration. Hanuman, Rama, Lakshmana, Sit
 | Story, dialogue text, quest data, codex | `review/story.md`, `game/data/quests.json`, `game/data/dialogue/`, `game/data/codex.json`, `game/data/check_data.py` | my-first-space, project `vr-story` |
 | Places in the world: zones, things to use, items, checkpoints, people, fights' positions | `game/places/`, `game/data/places.json`, `game/data/encounters.json`, `game/tests/test_places*.gd` | swarmrun, project `vr-places` |
 | The flight over the ocean | `game/flight/`, `game/tests/test_flight*.gd` | swarmrun, project `vr-flight` |
-| Cinematics | `game/cinematics/`, `game/data/cinematics/`, `game/tests/test_cinematic*.gd` | guide, project `vr-cinematics` |
+| Cinematics | `game/cinematics/`, `game/data/cinematics/`, `game/tests/test_cinematic*.gd` | my-first-space, project `vr-cinematics` |
 | Allies, crowds and animals | `game/actors/allies/`, `game/actors/animals/`, `game/data/allies.json`, `game/data/animals.json`, `game/tests/test_ally*.gd`, `game/tests/test_animal*.gd` | guide, project `vr-allies` |
 | Buildings, ruins, props and weapons | `art-source/props/`, `game/models/props/`, `docs/props.md` | my-first-space, project `vr-buildings` |
 | Whole-game playthrough by a robot, data cross-checks | `tools/playthrough/`, `game/tests/test_flow*.gd`, `review/test-report.md` | swarmrun, project `vr-playthrough` |
@@ -186,6 +186,22 @@ Collision layers: 1 world, 2 player, 3 enemy, 4 ally, 5 interact, 6 trigger, 7 c
 ## Places
 
 `Places` (`res://places/places.gd`, `Node3D`) builds everything in `game/data/places.json`: `build(world: Node3D)`. It shows only what the present step needs, and it answers `marker_position(id: StringName) -> Vector3` for every marker in `quests.json`. It is the only part that turns the player's presence into `Events.zone_entered`, `interacted`, `item_collected`, `checkpoint_reached`, `dialogue_requested` and `cinematic_requested`.
+
+`places.json` is a list. Every entry has `id`, `type`, `at` (`[x, z]` on the ground, `[x, y, z]` in the cave), `chapter` (`""` = any) and `steps` (`[]` = always): when it exists. `target` (default `id`) is what it is called in the quests, `marker` a list of further marker ids it answers. `yaw` is in degrees, 0 looks along `-Z`. `radius` is a sphere around `at`.
+
+| Type | Fields |
+| --- | --- |
+| `zone` | `radius` |
+| `interact` | `prompt`, `prop`, `hold` (seconds it takes), `anim`, `cinematic` (plays before it counts) |
+| `talk` | `dialogue`, `people` [{`model`, `anim`, `yaw`, `offset` [x, z]}], `cinematic` (plays after the talk) |
+| `collect` | `item`, `spots`, `radius`, `prop` (default: the item), `texts` (one line for each spot). The order of the spots never changes |
+| `checkpoint` | `yaw`, `mood` (only in the first step of the chapter), `radius` (6) |
+| `person` | `model`, `anim`, `yaw` |
+| `cinematic` | `cinematic`, `radius`. For an `event` step without a marker it starts by itself, when no dialogue is open |
+| `gate` | `prop`, `yaw`, `opens`: `{"step": id}` or `{"flag": key}` |
+| `travel` | `prompt`, `to`, `yaw`, `mood`, `after` (a finished chapter) |
+
+An `interact` works once. One that a quest step names, and a `talk`, only while that step is current. Facts in `Save.flags`: `place/<id>` for used things and opened gates, `place/<id>/<spot>` for items.
 
 ## Cinematics
 

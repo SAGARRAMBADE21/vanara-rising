@@ -46,25 +46,28 @@ void fragment() {
 	float w_rock = smoothstep(0.20, 0.36, steep + edge * 0.12);
 	float w_snow = smoothstep(0.35, 0.65, g.a + edge * 0.35 + world_snowfall * 0.6) * (1.0 - smoothstep(0.28, 0.5, steep));
 	float w_sand = smoothstep(0.35, 0.65, g.b + edge * 0.4);
-	float w_trail = smoothstep(0.35, 0.6, g.r + edge * 0.35);
+	vec4 small = texture(noise_map, at.xz / 7.3);
+	float ragged = (small.r - 0.5) * 0.75 + (texture(noise_map, at.zx / 2.1).g - 0.5) * 0.35;
+	float w_trail = smoothstep(0.28, 0.72, g.r + edge * 0.3 + ragged * 4.0 * g.r * (1.0 - g.r));
 	float w_wood = smoothstep(0.3, 0.7, g.g + edge * 0.5);
 
 	vec4 c; vec4 d; vec4 c2; vec4 d2;
-	vec2 flat_uv = at.xz / 3.2;
+	vec2 flat_uv = at.xz / 2.0;
 	layer(0.0, flat_uv, far, c, d);
 	c.rgb *= mix(vec3(0.82, 0.86, 0.7), vec3(1.12, 1.06, 0.92), macro.r);
 	if (w_wood > 0.01) {
-		layer(1.0, at.xz / 2.6, far, c2, d2);
+		layer(1.0, at.xz / 2.2, far, c2, d2);
 		float t = smoothstep(-0.12, 0.12, w_wood - 0.5 + (c2.a - c.a) * 0.35) ;
 		c = mix(c, c2, t); d = mix(d, d2, t);
 	}
 	if (w_trail > 0.01) {
-		layer(5.0, at.xz / 3.6, far, c2, d2);
+		layer(5.0, at.xz / 3.0, far, c2, d2);
+		c2.rgb *= mix(vec3(1.0), vec3(0.62, 0.62, 0.60), max(w_wood * 0.8, small.b * 0.35)) * mix(0.78, 1.08, small.a);
 		float t = smoothstep(-0.15, 0.15, w_trail - 0.5 + (c2.a - c.a) * 0.3);
 		c = mix(c, c2, t); d = mix(d, d2, t);
 	}
 	if (w_sand > 0.01) {
-		layer(3.0, at.xz / 3.0, far, c2, d2);
+		layer(3.0, at.xz / 2.4, far, c2, d2);
 		float t = smoothstep(-0.15, 0.15, w_sand - 0.5 + (c2.a - c.a) * 0.3);
 		c = mix(c, c2, t); d = mix(d, d2, t);
 	}
@@ -102,7 +105,7 @@ void fragment() {
 	float pools = smoothstep(0.55, 0.8, damp + (0.5 - c.a) * 0.5) * smoothstep(0.93, 0.99, n.y) * step(0.3, world_wetness);
 	ALBEDO = c.rgb * (0.78 + 0.4 * macro.r) * mix(1.0, 0.58, damp) * (1.0 - pools * 0.35);
 	ROUGHNESS = mix(mix(d.b, 0.35, damp * 0.7), 0.06, pools);
-	SPECULAR = 0.4;
+	SPECULAR = mix(0.12, 0.45, max(damp, w_rock * 0.4));
 	AO = d.a * base.b;
 	AO_LIGHT_AFFECT = 0.35;
 }
