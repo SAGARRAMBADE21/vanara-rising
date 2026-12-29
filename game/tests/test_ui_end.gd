@@ -2,6 +2,7 @@ extends SceneTree
 
 var checks := 0
 var failed := 0
+var folder := DirAccess.create_temp("ui_end")  # gone when the test ends
 
 
 func check(good: bool, what: String) -> void:
@@ -34,6 +35,18 @@ func tap(code: int, pad := false) -> void:
 		await process_frame
 
 
+## Settings for this run only: the defaults, and nothing written over the player's own file.
+## The node stays the same, because scripts hold on to the autoload.
+func own_settings() -> Node:
+	var script := GDScript.new()
+	script.source_code = "extends \"res://core/settings.gd\"\nfunc _store() -> void: pass"
+	script.reload()
+	var settings := root.get_node("Settings")
+	settings.set_script(script)
+	settings.register_actions()
+	return settings
+
+
 ## Everything readable lies on the screen and is not cut off.
 func check_fits(top: Node) -> void:
 	for node: Control in top.find_children("*", "Control", true, false):
@@ -52,9 +65,10 @@ func check_fits(top: Node) -> void:
 func _initialize() -> void:
 	root.size = Vector2i(1920, 1080)
 	await process_frame
-	var settings := root.get_node("Settings")
+	var saved := FileAccess.get_file_as_string("user://settings.json") if FileAccess.file_exists("user://settings.json") else ""
+	var settings := own_settings()
 	settings.set_value("reduced_motion", false)
-	var end: Node = await show_end("user://missing.txt")
+	var end: Node = await show_end("res://missing.txt")
 	check(end.get_node("%Credits").get_child_count() == 0, "no credits file is no trouble")
 	check(root.gui_get_focus_owner() == end.get_node("%Done"), "the button has the focus")
 	check_fits(end)
@@ -65,8 +79,8 @@ func _initialize() -> void:
 	end.free()
 
 	var text := "# Credits\n\n- Made with **Godot** and [Blender](https://example.org)\n" + "A line\n".repeat(80)
-	FileAccess.open("user://credits.txt", FileAccess.WRITE).store_string(text)
-	end = await show_end("user://credits.txt")
+	FileAccess.open(folder.get_current_dir().path_join("credits.txt"), FileAccess.WRITE).store_string(text)
+	end = await show_end(folder.get_current_dir().path_join("credits.txt"))
 	var lines := end.get_node("%Credits").get_children()
 	check(lines[0].text == "Credits", "a heading loses its marks")
 	check(lines[2].text == "Made with Godot and Blender", "so do lists, bold and links: " + lines[2].text)
@@ -77,7 +91,7 @@ func _initialize() -> void:
 	end.free()
 
 	settings.set_value("reduced_motion", true)
-	end = await show_end("user://credits.txt")
+	end = await show_end(folder.get_current_dir().path_join("credits.txt"))
 	scroll = end.get_node("%Scroll")
 	await create_timer(0.5).timeout
 	check(scroll.scroll_vertical == 0, "with less motion they stand still")
@@ -93,6 +107,8 @@ func _initialize() -> void:
 	end = await show_end("res://ui/credits.txt")
 	check(end.get_node("%Credits").get_child_count() > 10, "the game's credits are shown")
 	check_fits(end)
+	var after := FileAccess.get_file_as_string("user://settings.json") if FileAccess.file_exists("user://settings.json") else ""
+	check(after == saved, "the player's own settings are untouched")
 	finish("ui_end")
 
 

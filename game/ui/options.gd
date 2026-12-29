@@ -169,14 +169,17 @@ func _stop_waiting() -> void:
 	_on_changed("input")
 
 
-## The key, and which other actions it also triggers.
+## The first key, and any key of this action that also triggers others: "W (Up: also Jump)".
 func _key_text(action: String) -> String:
-	var others: PackedStringArray = []
-	for other in _keys:
-		if other != action and _codes(other).any(func(code: int) -> bool: return code in _codes(action)):
-			others.append(other.capitalize())
 	var text: String = Settings.key_name(action)
-	return text if others.is_empty() else "%s (also %s)" % [text, ", ".join(others)]
+	var shared: PackedStringArray = []
+	for code: int in _codes(action):
+		var others := _keys.keys().filter(func(other: String) -> bool: return other != action and code in _codes(other))
+		if others:
+			var key := OS.get_keycode_string(code)
+			var names := ", ".join(others.map(func(other: String) -> String: return other.capitalize()))
+			shared.append(("also %s" if key == text else key + ": also %s") % names)
+	return text if shared.is_empty() else "%s (%s)" % [text, "; ".join(shared)]
 
 
 func _codes(action: String) -> Array:

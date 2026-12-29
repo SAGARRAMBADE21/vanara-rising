@@ -34,6 +34,18 @@ func tap(code: int, pad := false) -> void:
 		await process_frame
 
 
+## Settings for this run only: the defaults, and nothing written over the player's own file.
+## The node stays the same, because scripts hold on to the autoload.
+func own_settings() -> Node:
+	var script := GDScript.new()
+	script.source_code = "extends \"res://core/settings.gd\"\nfunc _store() -> void: pass"
+	script.reload()
+	var settings := root.get_node("Settings")
+	settings.set_script(script)
+	settings.register_actions()
+	return settings
+
+
 ## Everything readable lies on the screen and is not cut off.
 func check_fits(top: Node) -> void:
 	for node: Control in top.find_children("*", "Control", true, false):
@@ -64,6 +76,7 @@ class Player extends Node:
 func _initialize() -> void:
 	root.size = Vector2i(1920, 1080)
 	await process_frame
+	own_settings()
 	var player := Player.new()
 	root.add_child(player)
 	var pause: Node = load("res://ui/pause.tscn").instantiate()

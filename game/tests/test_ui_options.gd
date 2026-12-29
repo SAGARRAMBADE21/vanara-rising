@@ -34,6 +34,18 @@ func tap(code: int, pad := false) -> void:
 		await process_frame
 
 
+## Settings for this run only: the defaults, and nothing written over the player's own file.
+## The node stays the same, because scripts hold on to the autoload.
+func own_settings() -> Node:
+	var script := GDScript.new()
+	script.source_code = "extends \"res://core/settings.gd\"\nfunc _store() -> void: pass"
+	script.reload()
+	var settings := root.get_node("Settings")
+	settings.set_script(script)
+	settings.register_actions()
+	return settings
+
+
 ## Everything readable lies on the screen and is not cut off.
 func check_fits(top: Node) -> void:
 	for node: Control in top.find_children("*", "Control", true, false):
@@ -52,11 +64,9 @@ func check_fits(top: Node) -> void:
 func _initialize() -> void:
 	root.size = Vector2i(1920, 1080)
 	await process_frame
-	var settings := root.get_node("Settings")
+	var saved := FileAccess.get_file_as_string("user://settings.json") if FileAccess.file_exists("user://settings.json") else ""
+	var settings := own_settings()
 	var defaults: Dictionary = settings.DEFAULTS
-	for key: String in defaults:
-		settings.set_value(key, defaults[key])
-	settings.reset_remaps()
 	var closed := [0]
 	var options: Control = load("res://ui/options.tscn").instantiate()
 	options.closed.connect(func() -> void: closed[0] += 1)
@@ -129,6 +139,18 @@ func _initialize() -> void:
 	await tap(KEY_E)
 	check(jump.text == "E (also Interact)", "a shared key is named: " + jump.text)
 	check(options._keys["interact"].text == "E (also Jump)", "on both rows")
+	# The second key of an action is shared, not the one shown first.
+	settings.reset_remaps()
+	settings.remap("jump", KEY_UP)
+	settings.remap("guard", KEY_TAB)
+	check(options._keys["move_forward"].text == "W (Up: also Jump)", "Up is named: " + options._keys["move_forward"].text)
+	check(jump.text == "Up (also Move Forward)", "and on the other row: " + jump.text)
+	check(options._keys["journal"].text == "J (Tab: also Guard)", "Tab is named: " + options._keys["journal"].text)
+	settings.remap("sprint", KEY_W)
+	check(options._keys["move_forward"].text == "W (also Sprint; Up: also Jump)", "both keys are named: " + options._keys["move_forward"].text)
+	check_fits(options)
+	settings.reset_remaps()
+	check(options._keys["move_forward"].text == "W", "nothing is shared after a reset")
 	var pause: Button = options._keys["pause"]
 	pause.grab_focus()
 	await tap(KEY_ENTER)
@@ -149,4 +171,6 @@ func _initialize() -> void:
 	options.get_node("%Back").grab_focus()
 	await tap(KEY_ENTER)
 	check(closed[0] == 2, "Back closes")
+	var after := FileAccess.get_file_as_string("user://settings.json") if FileAccess.file_exists("user://settings.json") else ""
+	check(after == saved, "the player's own settings are untouched")
 	finish("ui_options")

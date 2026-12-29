@@ -2,6 +2,7 @@ extends SceneTree
 
 var checks := 0
 var failed := 0
+var folder := DirAccess.create_temp("ui_journal")  # gone when the test ends
 
 
 func check(good: bool, what: String) -> void:
@@ -46,6 +47,18 @@ func fake(service: String, source: String) -> Node:
 	return node
 
 
+## Settings for this run only: the defaults, and nothing written over the player's own file.
+## The node stays the same, because scripts hold on to the autoload.
+func own_settings() -> Node:
+	var script := GDScript.new()
+	script.source_code = "extends \"res://core/settings.gd\"\nfunc _store() -> void: pass"
+	script.reload()
+	var settings := root.get_node("Settings")
+	settings.set_script(script)
+	settings.register_actions()
+	return settings
+
+
 ## Everything readable lies on the screen and is not cut off.
 func check_fits(top: Node) -> void:
 	for node: Control in top.find_children("*", "Control", true, false):
@@ -79,27 +92,28 @@ var flags := Flags.new()
 func _initialize() -> void:
 	root.size = Vector2i(1920, 1080)
 	await process_frame
+	own_settings()
 	fake("Save", "extends Node")
 	fake("Quests", "extends Node")
-	var journal := await show_journal("user://missing.json")
+	var journal := await show_journal("res://missing.json")
 	check(texts(journal).contains("No chapter"), "empty services and no codex are no trouble")
 	check(root.gui_get_focus_owner() == journal.get_node("%Back"), "Back has the focus")
 	journal.free()
 
 	fake("Save", SAVE)
 	var quests := fake("Quests", QUESTS)
-	journal = await show_journal("user://missing.json")
+	journal = await show_journal("res://missing.json")
 	check(texts(journal).contains("No chapter"), "no chapter before the start or after the end")
 	journal.free()
 
 	# Answers in a shape nobody expects show nothing, and never the whole story.
 	for strange: Dictionary in [{"chapter": "b"}, {"chapter_id": "zz", "step_id": "b2"}, {"chapter_id": null}]:
 		quests.now = strange
-		journal = await show_journal("user://missing.json")
+		journal = await show_journal("res://missing.json")
 		check(texts(journal).contains("No chapter"), "%s shows no chapter" % strange)
 		journal.free()
 	quests.now = {"chapter_id": "b", "step_id": "zz"}
-	journal = await show_journal("user://missing.json")
+	journal = await show_journal("res://missing.json")
 	check(journal.get_node("%EntryTitle").text == "Second", "an unknown step still shows its chapter")
 	check(journal.get_node("%EntryText").text.is_empty(), "but gives no steps away")
 	journal.free()
@@ -107,18 +121,18 @@ func _initialize() -> void:
 			"func current(): return {'chapter_id': 'a'}\nfunc chapters(): return null",
 			"func current(): return {'chapter_id': 'a'}\nfunc chapters(): return [7, {}, {'id': 'x'}]"]:
 		fake("Quests", "extends Node\n" + source)
-		journal = await show_journal("user://missing.json")
+		journal = await show_journal("res://missing.json")
 		check(texts(journal).contains("No chapter"), "no trouble with: " + source)
 		journal.free()
 	quests = fake("Quests", QUESTS)
 
 	quests.now = {"chapter_id": "b", "step_id": "b2"}
-	write("user://codex.json", JSON.stringify([
+	write(folder.get_current_dir().path_join("codex.json"), JSON.stringify([
 		{"id": "x", "title": "The Sun", "text": "word ".repeat(80), "unlock": "a/prayed"},
 		{"id": "y", "title": "Unmet", "text": "Not yet", "unlock": "c/met"},
 		{"id": "z", "title": "Odd", "text": "A chapter id", "unlock": "a"},
 		{"id": "n", "title": "Bare"}, {"title": "Number", "unlock": 3}, 7]))
-	journal = await show_journal("user://codex.json")
+	journal = await show_journal(folder.get_current_dir().path_join("codex.json"))
 	var all := texts(journal)
 	check(all.contains("First") and all.contains("Second"), "chapters so far are listed")
 	check(not all.contains("Third"), "a later chapter is not given away")
@@ -147,8 +161,8 @@ func _initialize() -> void:
 	var many: Array = []
 	for i in 30:
 		many.append({"id": str(i), "title": "Entry %d" % i, "text": "Text", "unlock": "a/prayed"})
-	write("user://codex.json", JSON.stringify(many))
-	journal = await show_journal("user://codex.json")
+	write(folder.get_current_dir().path_join("codex.json"), JSON.stringify(many))
+	journal = await show_journal(folder.get_current_dir().path_join("codex.json"))
 	for code: int in [KEY_DOWN, KEY_UP]:
 		for i in 28:
 			await tap(code)
@@ -156,8 +170,8 @@ func _initialize() -> void:
 			check(journal.get_node("%Scroll").get_global_rect().encloses(at.get_global_rect().grow(3.0)), at.text + " is in view")
 	journal.free()
 
-	write("user://codex.json", "[{ broken")
-	journal = await show_journal("user://codex.json")
+	write(folder.get_current_dir().path_join("codex.json"), "[{ broken")
+	journal = await show_journal(folder.get_current_dir().path_join("codex.json"))
 	check(texts(journal).contains("Nothing is written"), "a broken codex is no trouble")
 	journal.free()
 
