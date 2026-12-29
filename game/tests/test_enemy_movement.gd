@@ -3,6 +3,8 @@ extends "res://tests/fixtures/enemies/enemy_test.gd"
 
 func run() -> void:
 	await _drop()
+	await _shelf()
+	await _corner()
 	await _wall()
 	await _slope()
 	await _apart()
@@ -40,6 +42,43 @@ func _drop() -> void:
 	foe = enemy(&"raider", Vector3(0.0, 0.0, -6.0))
 	fighter(Vector3(0.0, -2.0, -18.0))
 	check(await until(func() -> bool: return foe.position.y < -1.8, 8.0), "it jumps down 2 m")
+
+
+## Down a step and over a short shelf, with a deep drop behind it.
+func _shelf() -> void:
+	for kind: StringName in [&"shade_wolf", &"raider"]:
+		for depth: float in [0.5, 1.0, 2.0, 3.0]:
+			fresh(0.0)
+			block(Vector3(0.0, -5.0, 0.0), Vector3(20.0, 10.0, 20.0))
+			block(Vector3(0.0, -2.0, -10.0 - depth * 0.5), Vector3(20.0, 1.0, depth))
+			block(Vector3(0.0, -10.5, 0.0), Vector3(100.0, 1.0, 100.0))
+			block(Vector3(0.0, -5.0, -25.0), Vector3(20.0, 10.0, 20.0))
+			var foe := enemy(kind, Vector3.ZERO)
+			var hero := fighter(Vector3(0.0, 0.0, -18.0 if kind == &"raider" else -21.0))
+			var lowest := 0.0
+			for i in 480:
+				await physics_frame
+				lowest = minf(lowest, foe.position.y)
+				if i > 240 and i % 30 == 0:
+					strike(hero, foe, 0.0, 0.0, true)
+			check(foe.position.z < -8.0, "%s runs to the edge of a %.1f m shelf" % [kind, depth])
+			check(lowest > -2.0, "%s stays on a %.1f m shelf, lowest %.1f" % [kind, depth, lowest])
+
+
+## A wall leads it along towards an edge.
+func _corner() -> void:
+	fresh(0.0)
+	block(Vector3(0.0, -5.0, 0.0), Vector3(20.0, 10.0, 20.0))
+	block(Vector3(0.0, -10.5, 0.0), Vector3(100.0, 1.0, 100.0))
+	var wall := block(Vector3(5.0, 1.0, -6.0), Vector3(16.0, 2.0, 0.5))
+	wall.rotation.y = 0.5
+	var foe := enemy(&"shade_wolf", Vector3(4.0, 0.0, 0.0))
+	fighter(Vector3(16.0, 3.0, -9.0))
+	var lowest := 0.0
+	for i in 60 * 8:
+		await physics_frame
+		lowest = minf(lowest, foe.position.y)
+	check(lowest > -0.5, "a wall doesn't lead it over the edge, lowest %.1f" % lowest)
 
 
 func _wall() -> void:

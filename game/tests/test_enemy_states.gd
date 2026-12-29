@@ -4,6 +4,7 @@ extends "res://tests/fixtures/enemies/enemy_test.gd"
 func run() -> void:
 	await _attack_cycle()
 	await _sight()
+	await _cover()
 	await _memory()
 	await _wakes()
 	await _leash()
@@ -67,6 +68,47 @@ func _sight() -> void:
 	fighter(Vector3(0.0, 0.0, -9.0))
 	await ticks(20)
 	check(foe.brain.state == APPROACH, "it sees what stands in front of it")
+
+
+## The target slips behind a wall: before the attack, and in the middle of it.
+func _cover() -> void:
+	for kind: StringName in [&"raider", &"spear", &"brute", &"shade_wolf"]:
+		var far := kind == &"spear"
+		fresh()
+		block(Vector3(-4.92, 2.0, -1.9 if far else -1.1), Vector3(10.0, 4.0, 0.2))
+		var foe := enemy(kind, Vector3.ZERO)
+		var hero := fighter(Vector3(0.36, 0.0, -3.8 if far else -2.2))
+		var blind := [0]
+		foe.brain.changed.connect(func(_from: int, to: int) -> void: blind[0] += int(to == TELEGRAPH and not foe.clear_to(hero)))
+		await reaches(foe, APPROACH, 2.0)
+		for i in 10:
+			hero.position.x -= 0.12
+			await physics_frame
+		var health: float = hero.combatant.health
+		for i in 240:
+			await physics_frame
+			if foe.clear_to(hero):  # It found its way round the wall.
+				break
+		check(blind[0] == 0, "%s doesn't start an attack without seeing the target" % kind)
+		check(hero.combatant.health == health, "%s doesn't strike through a wall" % kind)
+
+		fresh()
+		foe = enemy(kind, Vector3.ZERO)
+		hero = fighter(Vector3(0.0, 0.0, -4.0))
+		await reaches(foe, TELEGRAPH, 15.0)
+		await ticks(3)
+		health = hero.combatant.health
+		var middle: Vector3 = (foe.position + hero.position) * 0.5 + Vector3.UP * 2.0
+		var wall := block(middle, Vector3(8.0, 4.0, 0.1))
+		wall.look_at(Vector3(hero.position.x, 2.0, hero.position.z))
+		await ticks(2)
+		var seen_at: Vector3 = hero.position
+		hero.position += wall.global_basis.x * 1.5
+		await reaches(foe, STRIKE, 2.0)
+		check(foe.senses.lead().distance_to(seen_at) < 0.1, "%s doesn't follow the target behind a wall" % kind)
+		hero.position = seen_at
+		await reaches(foe, RECOVER, 1.0)
+		check(hero.combatant.health == health, "%s doesn't land a blow through a new wall" % kind)
 
 
 func _memory() -> void:

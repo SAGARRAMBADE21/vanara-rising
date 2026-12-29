@@ -138,7 +138,7 @@ func _approach() -> void:
 	if not target or not _enemy.senses.visible:
 		_resume()
 		return
-	var there := target.global_position
+	var there := _enemy.senses.lead()
 	var distance := _enemy.flat_distance(there)
 	if not _enemy.director().holds(_enemy):
 		if not _attack.is_empty():  # It took too long. Somebody else may try first.
@@ -157,7 +157,7 @@ func _approach() -> void:
 	elif distance < _attack.range[0]:
 		_enemy.move_to(_place(target), _enemy.data.circle * 1.5)
 		_enemy.face(there)
-	elif _enemy.facing(there):
+	elif _enemy.facing(there) and _enemy.senses.clear:
 		_begin()
 
 
@@ -166,7 +166,7 @@ func _circle(delta: float) -> void:
 	if not target or not _enemy.senses.visible:
 		_resume()
 		return
-	var there := target.global_position
+	var there := _enemy.senses.lead()
 	if _feint > 0.0:
 		_run_feint(there, delta)
 		return
@@ -251,7 +251,7 @@ func _tire() -> void:
 
 
 func _place(target: Node3D) -> Vector3:
-	return target.global_position + _enemy.director().side(_enemy, target) * _enemy.data.ring
+	return _enemy.senses.lead() + _enemy.director().side(_enemy, target) * _enemy.data.ring
 
 
 ## One of the attacks that reach from here, or any attack when none does.

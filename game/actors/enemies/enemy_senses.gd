@@ -17,6 +17,7 @@ class Trace:
 
 var target: Node3D
 var visible := false
+var clear := false  # In sight at this very moment, without GRACE. Only then does an attack start.
 
 var _enemy: Enemy
 var _traces: Dictionary[int, Trace] = {}
@@ -37,6 +38,8 @@ func update(delta: float) -> void:
 		_traces[id].age += delta
 		if _traces[id].age > MEMORY:
 			_traces.erase(id)
+	if visible and standing(target) and _sees(target):
+		_keep(target.get_instance_id(), target.global_position, true)
 	_until_look -= 1
 	if _until_look <= 0:
 		_until_look = LOOK_EVERY
@@ -56,16 +59,17 @@ func forget() -> void:
 	_traces.clear()
 	target = null
 	visible = false
+	clear = false
 
 
 func has_lead() -> bool:
 	return not _traces.is_empty()
 
 
-## Where the target is, or was when it was last seen. Without a target, the freshest noise.
+## Where the target was last seen, which is where it is while in sight. Without a target, the freshest noise.
 func lead() -> Vector3:
 	if target:
-		return target.global_position if visible else _traces[target.get_instance_id()].position
+		return _traces[target.get_instance_id()].position
 	var freshest: Trace
 	for trace: Trace in _traces.values():
 		if not freshest or trace.age < freshest.age:
@@ -101,13 +105,14 @@ func _choose() -> void:
 			nearest = distance
 			target = body
 	visible = target != null and _in_sight(_traces[target.get_instance_id()])
+	clear = visible and _traces[target.get_instance_id()].age == 0.0
 	if visible:
 		_traces.erase(NOISE)
 
 
 func _sees(body: Node3D) -> bool:
 	var eye := _enemy.eye()
-	var there := body.global_position + Vector3.UP * 1.2
+	var there := Enemy.chest(body)
 	var distance := eye.distance_to(there)
 	if distance > _enemy.data.sight:
 		return false
@@ -115,4 +120,4 @@ func _sees(body: Node3D) -> bool:
 		var flat := (there - eye) * Vector3(1.0, 0.0, 1.0)
 		if flat.angle_to(_enemy.forward()) > deg_to_rad(_enemy.data.fov) * 0.5:
 			return false
-	return _enemy.ray(eye, there, WALLS).is_empty()
+	return _enemy.clear_to(body)

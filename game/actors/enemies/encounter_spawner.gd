@@ -63,9 +63,9 @@ func _physics_process(_delta: float) -> void:
             if player.global_position.distance_to(_ground(fight.center)) > fight.radius:
                 continue
             Events.encounter_started.emit(fight.id)
-        _next_wave(fight)
+        _next_wave(fight, player.global_position)
 
-func _next_wave(fight: Encounter) -> void:
+func _next_wave(fight: Encounter, player_at: Vector3) -> void:
     fight.wave += 1
     var wave: Array = fight.waves[fight.wave]
     fight.remaining = wave.size()
@@ -80,6 +80,8 @@ func _next_wave(fight: Encounter) -> void:
         enemy.position = to_local(_ground(fight.center + _vector(entry.offset)))
         enemy.out_of_fight.connect(_finished.bind(fight, reward_key), CONNECT_ONE_SHOT)
         add_child(enemy)
+        if fight.wave > 0:  # The first wave waits to be found, the others come looking.
+            enemy.senses.note(EnemySenses.NOISE, player_at)
 
 func _finished(enemy: Node, fight: Encounter, reward_key: String) -> void:
     # A final hit can pay out during the tick in which kneeling cancelled the wave.

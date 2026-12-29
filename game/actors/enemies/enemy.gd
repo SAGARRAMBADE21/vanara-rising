@@ -32,13 +32,14 @@ var data: Dictionary
 var home: Vector3
 var model: CharacterModel
 var combatant := EnemyCombatant.new()
-var executor := StrikeExecutor.new()
+var executor := EnemyStrike.new()
 var attacks: Dictionary[String, AttackDef] = {}
 var senses: EnemySenses
 var brain: EnemyBrain
 var random := RandomNumberGenerator.new()
 
 var _at_home := false
+var _floor_y := 0.0  # Height of the last ground under its feet
 var _wish := Vector3.ZERO  # The wanted velocity for this tick
 var _walk := Vector3.ZERO
 var _push := Vector3.ZERO
@@ -153,6 +154,16 @@ func eye() -> Vector3:
 	return global_position + Vector3.UP * data.height * 0.85
 
 
+## The middle of a fighter, where an enemy looks.
+static func chest(body: Node3D) -> Vector3:
+	return body.global_position + Vector3.UP * 1.2
+
+
+## Whether no wall stands between the two.
+func clear_to(body: Node3D) -> bool:
+	return ray(eye(), chest(body), EnemySenses.WALLS).is_empty()
+
+
 func from_home() -> float:
 	return flat_distance(home)
 
@@ -174,6 +185,7 @@ func _physics_process(delta: float) -> void:
 	if not _at_home:  # The spawner may place it after adding it.
 		_at_home = true
 		home = global_position
+		_floor_y = home.y
 	if brain.state == EnemyBrain.State.DEFEATED:
 		_fade(delta)
 		return
@@ -194,11 +206,9 @@ func _move(delta: float) -> void:
 	_walk = _walk.move_toward(_around_wall(_wish, delta), ACCELERATION * delta)
 	_push = _push.move_toward(Vector3.ZERO, 14.0 * delta)
 	var flat := _walk + _push
-	if _lunge > 0.0 and not (senses.target and flat_distance(senses.target.global_position) < _lunge_until):
+	if _lunge > 0.0 and not (senses.target and flat_distance(senses.lead()) < _lunge_until):
 		flat += forward() * _lunge
-	flat = _off_the_edge(_apart(flat))
-	velocity = Vector3(flat.x, velocity.y - GRAVITY * delta, flat.z)
-	move_and_slide()
+	_step(_apart(flat), delta)
 	if global_position.y < home.y - LOST_DEPTH:
 		# Out of the world, for example because the ground was not loaded yet. Its encounter must stay winnable.
 		global_position = home
@@ -278,9 +288,25 @@ func _apart(flat: Vector3) -> Vector3:
 	return flat + away.limit_length(6.0)
 
 
-## Nothing it does, not even a lunge or a blow it takes, carries it over a deep drop.
+## Nothing it does, not even a lunge, a blow it takes or a jump, carries it over a deep drop.
+func _step(flat: Vector3, delta: float) -> void:
+	flat = _off_the_edge(flat)
+	velocity = Vector3(flat.x, velocity.y - GRAVITY * delta, flat.z)
+	var before := global_position
+	move_and_slide()
+	if is_on_floor():
+		_floor_y = global_position.y
+	elif not _ground_at(global_position) and _ground_at(before):
+		# A wall or a corner turned it towards the edge.
+		global_position = Vector3(before.x, global_position.y, before.z)
+		_walk = Vector3.ZERO
+
+
 func _off_the_edge(flat: Vector3) -> Vector3:
-	if not is_on_floor() or flat.length() < 0.05 or _ground_ahead(flat):
+	var way := flat
+	if is_on_wall() and flat.dot(get_wall_normal()) < 0.0:  # It will slide along, so that is the way to look.
+		way = flat.slide((get_wall_normal() * Vector3(1.0, 0.0, 1.0)).normalized())
+	if way.length() < 0.05 or _ground_ahead(way):
 		return flat
 	for angle: float in [0.7, -0.7, 1.2, -1.2]:
 		var other := flat.rotated(Vector3.UP, angle * _detour_side) * cos(angle)
@@ -291,13 +317,18 @@ func _off_the_edge(flat: Vector3) -> Vector3:
 
 
 func _ground_ahead(way: Vector3) -> bool:
-	var ahead: Vector3 = global_position + way.normalized() * (data.radius + 0.45)
-	var hit := ray(ahead + Vector3.UP * 2.0, ahead + Vector3.DOWN * DEEPEST_DROP, EnemySenses.WALLS)
-	if hit.is_empty():
-		# Rising ground can hide the start of the ray. That is a wall, not a drop.
-		var chest: Vector3 = Vector3.UP * data.height * 0.5
-		return not ray(global_position + chest, ahead + chest, EnemySenses.WALLS).is_empty()
-	return hit.position.y > global_position.y - 0.5 or hit.normal.angle_to(Vector3.UP) <= floor_max_angle
+	var reach: Vector3 = way.normalized() * (data.radius + 0.45)
+	if _ground_at(global_position + reach) and _ground_at(global_position + reach * 0.5):
+		return true
+	# Rising ground can hide the start of the ray. That is a wall, not a drop.
+	var middle: Vector3 = global_position + Vector3.UP * data.height * 0.5
+	return not ray(middle, middle + reach, EnemySenses.WALLS).is_empty()
+
+
+## Whether there is ground to stand on here, measured from where it last stood and not from where it is falling.
+func _ground_at(point: Vector3) -> bool:
+	var hit := ray(point + Vector3.UP * 2.0, Vector3(point.x, _floor_y - DEEPEST_DROP, point.z), EnemySenses.WALLS)
+	return not hit.is_empty() and (hit.position.y > _floor_y - 0.5 or hit.normal.angle_to(Vector3.UP) <= floor_max_angle)
 
 
 func _on_combat_outcome(outcome: Dictionary) -> void:
@@ -342,9 +373,7 @@ func _on_defeated() -> void:
 func _fade(delta: float) -> void:
 	_gone_in -= delta
 	_push = _push.move_toward(Vector3.ZERO, 14.0 * delta)  # The last blow still throws it back.
-	var flat := _off_the_edge(_push)
-	velocity = Vector3(flat.x, velocity.y - GRAVITY * delta, flat.z)
-	move_and_slide()
+	_step(_push, delta)
 	for mesh in model.meshes:
 		mesh.transparency = clampf(1.0 - _gone_in / (ASH_SECONDS * 0.6), 0.0, 1.0)
 	if _gone_in <= 0.0:

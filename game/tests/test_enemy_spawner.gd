@@ -60,6 +60,7 @@ func _initialize() -> void:
     await physics_frame
     _check(started == [&"scouts"] and spawner.get_child_count() == 1, "trigger once at radius")
     var first = spawner.get_child(0)
+    _check(first.senses.noises.is_empty(), "first wave waits to be found")
     _check(first.configured and first.kind == &"raider" and first.encounter_id == &"scouts", "configured before ready")
     _check(first.global_position.distance_to(Vector3(14, 2, -3)) < 0.01, "world offset on cave floor beneath roof")
     events.actor_defeated.emit(&"raider", &"scouts")
@@ -70,6 +71,8 @@ func _initialize() -> void:
     await physics_frame
     await physics_frame
     _check(spawner.get_child_count() == 2 and shards == 1, "second wave")
+    for enemy in spawner.get_children():
+        _check(enemy.senses.noises == ([player.global_position] as Array[Vector3]), "second wave knows where to look")
     spawner.get_child(0).health = 1
     events.player_kneeling.emit()
     spawner.get_child(1).finish()
