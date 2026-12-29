@@ -19,7 +19,6 @@ DISTANCES = (1.5, 6, 25)
 
 def plant_material(folder):
     mat = bpy.data.materials.new("Undergrowth")
-    mat.use_nodes = True
     nodes = mat.node_tree.nodes
     link = mat.node_tree.links.new
 
@@ -91,7 +90,9 @@ def figure():
     obj = bpy.data.objects.new("2.1 m", mesh)
     bpy.context.collection.objects.link(obj)
     mat = bpy.data.materials.new("Slate")
-    mat.diffuse_color = (.075, .095, .105, 1)
+    shader = mat.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = (.055, .072, .085, 1)
+    shader.inputs["Roughness"].default_value = .9
     mesh.materials.append(mat)
     return obj
 
@@ -126,8 +127,6 @@ def studio():
     sun.data.color = (1, .79, .55)
     bpy.ops.mesh.primitive_plane_add(size=300)
     soil = bpy.data.materials.new("Warm grey")
-    soil.diffuse_color = (.28, .24, .195, 1)
-    soil.use_nodes = True
     nodes = soil.node_tree.nodes
     diffuse = nodes.new("ShaderNodeBsdfDiffuse")
     diffuse.inputs["Color"].default_value = (.26, .245, .22, 1)
