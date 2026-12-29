@@ -17,10 +17,22 @@ func _initialize() -> void:
 	var panel: StyleBoxFlat = menu.get_theme_stylebox("panel", "PanelContainer")
 	_check(panel.bg_color.a < 1 and panel.bg_color.get_luminance() < 0.1, "dark ground")
 	_check(panel.border_color == Color("#d9a441"), "brass")
-	for control: Control in [Button.new(), OptionButton.new(), CheckButton.new(), HSlider.new()]:
+	var defaults := ThemeDB.get_default_theme()
+	for control: Control in [Button.new(), OptionButton.new(), CheckButton.new()]:
 		menu.add_child(control)
 		var focus: StyleBoxFlat = control.get_theme_stylebox("focus")
-		_check(not focus.draw_center and focus.border_width_left >= 3, control.get_class())
+		_check(defaults.has_stylebox("focus", control.get_class()) and not focus.draw_center
+				and focus.border_width_left >= 3, control.get_class())
+	for slider: Slider in [HSlider.new(), VSlider.new()]:
+		menu.add_child(slider)
+		slider.grab_focus()
+		var type := slider.get_class()
+		var icon := slider.get_theme_icon("grabber_highlight")
+		_check(slider.has_focus() and defaults.has_icon("grabber_highlight", type)
+				and icon.get_width() > slider.get_theme_icon("grabber").get_width(), type + " thumb")
+		_check(defaults.has_stylebox("grabber_area_highlight", type)
+				and slider.get_theme_stylebox("grabber_area_highlight") !=
+				slider.get_theme_stylebox("grabber_area"), type + " track")
 	var pressed: StyleBoxFlat = menu.get_theme_stylebox("pressed", "Button")
 	_check(pressed.border_color == Color("#e8842c"), "saffron")
 	menu.free()
