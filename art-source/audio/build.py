@@ -9,7 +9,10 @@ import time
 import zlib
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError:
+    sys.exit(f'build.py needs numpy. Install it with: "{sys.executable}" -m pip install numpy')
 
 import ambience
 import music
@@ -32,7 +35,10 @@ def render(kind, name, folder):
 
 
 def main(arguments):
-    if not arguments:
+    if "-h" in arguments or "--help" in arguments:
+        print(__doc__)
+        return
+    if not arguments or arguments[0].startswith("-"):
         sys.exit(__doc__)
     folder, wanted = Path(arguments[0]), set(arguments[1:])
     jobs = [(kind, name) for kind, pieces in KINDS.items() for name in pieces
