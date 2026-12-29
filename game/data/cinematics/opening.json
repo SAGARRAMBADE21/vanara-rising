@@ -1,0 +1,30 @@
+{
+  "origin": [-580, 62, -395],
+  "ground": false,
+  "yaw": -118,
+  "actors": [
+    {"id": "hanuman", "model": "hanuman", "at": [0, -1, 0], "yaw": 0}
+  ],
+  "shots": [
+    {"seconds": 8, "from": {"at": [30, 24, -62], "look": [-32, 16, 18], "fov": 52}, "to": {"at": [22, 15, -46], "look": [-32, 13, 18], "fov": 48}, "ease": "in_out", "sway": 0.1},
+    {"seconds": 7, "from": {"at": [1.7, 0.6, 2.6], "look": [-0.3, 1.6, -8], "fov": 46}, "to": {"at": [0.9, 0.75, 1.9], "look": [-0.2, 1.7, -8], "fov": 42}, "ease": "in_out", "sway": 0.2},
+    {"seconds": 6, "from": {"at": [1.5, 0.35, -1.9], "look": [-0.1, 0.62, -0.25], "fov": 34}, "to": {"at": [1.1, 0.4, -1.75], "look": [-0.05, 0.68, -0.25], "fov": 32}, "ease": "in_out", "sway": 0.25},
+    {"seconds": 8, "from": {"at": [4.6, 0.7, -4.4], "look": [-1.6, 1.7, 1.2], "fov": 44}, "to": {"at": [2.7, 0.55, -2.9], "look": [-1.0, 1.15, 0.8], "fov": 42}, "ease": "in_out", "sway": 0.15},
+    {"seconds": 11, "from": {"at": [0.8, 1.5, 4.6], "look": [0, 2.4, -20], "fov": 46}, "to": {"at": [1.2, 6.2, 11.5], "look": [0, 7.2, -20], "fov": 58}, "ease": "in_out", "sway": 0.1}
+  ],
+  "cues": [
+    {"time": 0, "actor": "hanuman", "do": "hold", "anim": "pray"}
+  ],
+  "events": [
+    {"time": 0, "fade": 1, "seconds": 0, "color": "#000000", "mood": "dawn"},
+    {"time": 0.4, "fade": 0, "seconds": 3.5},
+    {"time": 1.5, "effect": "egrets", "at": [16, 3, -30], "to": [-44, 15, -2], "seconds": 13},
+    {"time": 14.2, "sfx": "step_water", "at": [0, 0, -0.5]},
+    {"time": 15, "effect": "water_offering", "at": [0, 0.45, -0.45], "to": [0, 0, -0.55], "seconds": 6},
+    {"time": 21.5, "sfx": "bell", "at": [-20, 6, 14]},
+    {"time": 27, "effect": "egrets", "at": [-10, 1, -14], "to": [26, 26, -90], "seconds": 13},
+    {"time": 31, "effect": "title", "at": [0, 0, 0], "seconds": 8},
+    {"time": 31, "sfx": "conch", "at": [0, 8, -40]},
+    {"time": 38.4, "fade": 1, "seconds": 1.5}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "place": "rishyamuka_court",
+  "yaw": 0,
+  "actors": [
+    {"id": "vow_fire", "model": "vow_fire", "at": [0, 0, 0], "yaw": 0, "prop": true},
+    {"id": "rama", "model": "rama", "at": [-1.15, 0, 0.15], "yaw": -90.0},
+    {"id": "sugriva", "model": "sugriva", "at": [1.15, 0, 0.15], "yaw": 90.0},
+    {"id": "hanuman", "model": "hanuman", "at": [0.3, 0, -2.6], "yaw": 180},
+    {"id": "lakshmana", "model": "lakshmana", "at": [-2.6, 0, -2.0], "yaw": -127.6}
+  ],
+  "shots": [
+    {"seconds": 5, "from": {"at": [0.5, 0.75, 4.6], "look": [0, 1.05, 0], "fov": 40}, "to": {"at": [0.25, 1.0, 3.9], "look": [0, 1.15, 0], "fov": 38}, "ease": "in_out", "sway": 0.1},
+    {"seconds": 5, "from": {"at": [1.5, 1.3, 3.9], "look": [-0.05, 1.3, 0.4], "fov": 34}, "to": {"at": [0.8, 1.35, 3.7], "look": [0, 1.35, 0.8], "fov": 30}, "ease": "in_out", "sway": 0.1},
+    {"seconds": 5, "from": {"at": [-0.1, 1.1, 3.1], "look": [0, 1.2, 0.9], "fov": 34}, "to": {"at": [-0.5, 2.6, 7.2], "look": [0, 1.2, 0], "fov": 40}, "ease": "in_out", "sway": 0.05}
+  ],
+  "cues": [
+    {"time": 0, "actor": "rama", "do": "hold", "anim": "pray"},
+    {"time": 0, "actor": "sugriva", "do": "hold", "anim": "pray"},
+    {"time": 0, "actor": "hanuman", "do": "hold", "anim": "pray"},
+    {"time": 0, "actor": "lakshmana", "do": "look", "target": "sugriva"},
+    {"time": 5.4, "actor": "rama", "do": "release", "anim": "pray"},
+    {"time": 5.4, "actor": "rama", "do": "look", "target": "sugriva"},
+    {"time": 5.4, "actor": "sugriva", "do": "look", "target": "rama"},
+    {"time": 5.8, "actor": "sugriva", "do": "release", "anim": "pray"},
+    {"time": 5.8, "actor": "rama", "do": "move", "to": [-0.42, 0, 0.95], "seconds": 1.6},
+    {"time": 5.8, "actor": "sugriva", "do": "move", "to": [0.42, 0, 0.95], "seconds": 1.6},
+    {"time": 7.5, "actor": "rama", "do": "act", "anim": "talk", "seconds": 5.5},
+    {"time": 7.7, "actor": "sugriva", "do": "act", "anim": "talk", "seconds": 5.3},
+    {"time": 11, "actor": "hanuman", "do": "release", "anim": "pray"}
+  ],
+  "events": [
+    {"time": 0, "mood": "dawn", "seconds": 0},
+    {"time": 0, "fade": 1, "seconds": 0, "color": "#000000"},
+    {"time": 0, "effect": "sacred_fire", "at": [0, 0.35, 0], "seconds": 15},
+    {"time": 0.1, "fade": 0, "seconds": 1.2},
+    {"time": 0.4, "sfx": "fire_crackle", "at": [0, 0.4, 0]},
+    {"time": 5.5, "sfx": "fire_crackle", "at": [0, 0.4, 0]},
+    {"time": 8.2, "sfx": "bell", "at": [0, 2, -4]},
+    {"time": 10.6, "sfx": "fire_crackle", "at": [0, 0.4, 0]},
+    {"time": 14, "fade": 1, "seconds": 0.9}
+  ]
+}
