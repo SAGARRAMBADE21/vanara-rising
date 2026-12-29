@@ -30,11 +30,12 @@ func _initialize() -> void:
 	_check(is_equal_approx(hud.objective.modulate.a, 0.5), "objective fading")
 	hud._process(0.25)
 	_check(not hud.objective.visible, "objective faded")
-	var journal := InputEventAction.new()
-	journal.action = &"journal"
-	journal.pressed = true
-	root.push_input(journal)
-	_check(hud.objective.visible and hud.objective.modulate.a == 1, "journal restores")
+	for action: StringName in [&"journal", &"pause"]:
+		var press := InputEventAction.new()
+		press.action = action
+		press.pressed = true
+		root.push_input(press)
+	_check(not hud.objective.visible, "journal and pause leave the faded objective hidden")
 	events.zone_entered.emit(&"pampa_river")
 	events.toast.emit("Offering made")
 	var zone: Label = hud.get_node("Overlay/Zone")

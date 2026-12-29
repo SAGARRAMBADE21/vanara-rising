@@ -119,11 +119,6 @@ func _step(_chapter: StringName, _id: StringName, text: String) -> void:
 	_show_for(objective, text, 6.0)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("journal"):
-		_show_for(objective, objective.text, 6.0)
-
-
 func _enter_zone(id: StringName) -> void:
 	if zone != id:
 		zone = id
