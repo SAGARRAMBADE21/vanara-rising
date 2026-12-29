@@ -2,6 +2,7 @@ extends Node
 
 const MOODS := preload("res://audio/moods.json")
 const FADE_SECONDS := 2.5
+const WARNING_DUCK_RANGE := 40.0
 const WARNINGS := [&"raider_shout", &"brute_roar", &"wolf_growl", &"watcher_hum"]
 const VOLUMES := {
 	"volume_master": &"Master", "volume_music": &"Music", "volume_effects": &"Effects",
@@ -30,11 +31,15 @@ func _ready() -> void:
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 		if bus != &"Master":
 			AudioServer.set_bus_send(AudioServer.get_bus_index(bus), &"Master")
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = -1.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Master"), limiter)
 	for key: String in VOLUMES:
 		_on_setting(key)
 	Settings.changed.connect(_on_setting)
 	for i in 24:
 		var player := AudioStreamPlayer3D.new()
+		player.max_db = 0.0
 		add_child(player)
 		player.finished.connect(_end_warning.bind(player))
 		_pool.append(player)
@@ -44,6 +49,12 @@ func _ready() -> void:
 	Events.sfx.connect(_play_effect)
 	Events.music.connect(_play_music)
 	Events.mood_requested.connect(_on_mood)
+
+
+func _exit_tree() -> void:
+	for player in get_children():
+		player.stop()
+	OS.delay_msec(100)  # the mixer lets go of stopped sounds on its own thread
 
 
 func _on_setting(key: String) -> void:
@@ -74,7 +85,7 @@ func footstep(surface: StringName, position: Vector3, speed: float) -> void:
 		_play_effect(&"step_" + surface, position, remap(clampf(speed, 0, 10), 0, 10, 0.96, 1.06))
 
 
-func _play_effect(id: StringName, position: Vector3, pitch := 1.0) -> void:
+func _effect_clips(id: StringName) -> Array[AudioStream]:
 	if not _variants.has(id):
 		var stem := "res://audio/sfx/%s" % id
 		var clips: Array[AudioStream] = []
@@ -86,9 +97,14 @@ func _play_effect(id: StringName, position: Vector3, pitch := 1.0) -> void:
 		_variants[id] = clips
 		if clips.is_empty():
 			_warn_once(stem)
-	if _variants[id].is_empty():
+	return _variants[id]
+
+
+func _play_effect(id: StringName, position: Vector3, pitch := 1.0) -> void:
+	var clips := _effect_clips(id)
+	if clips.is_empty():
 		return
-	var clip: AudioStream = _variants[id].pick_random()
+	var clip: AudioStream = clips.pick_random()
 	pitch *= randf_range(0.96, 1.04)
 	if id.begins_with("ui_"):
 		_ui.stream = clip
@@ -111,10 +127,18 @@ func _play_effect(id: StringName, position: Vector3, pitch := 1.0) -> void:
 	player.bus = &"Effects"
 	if id in WARNINGS:
 		player.bus = &"Warnings"
-		_warnings[player] = true
-		if _warnings.size() == 1:
-			_fade_ambience_bus(0.35, 0.04)
+		if _near_listener(position):
+			_warnings[player] = true
+			if _warnings.size() == 1:
+				_fade_ambience_bus(0.35, 0.04)
 	player.play()
+
+
+func _near_listener(position: Vector3) -> bool:
+	var listener: Node3D = get_viewport().get_audio_listener_3d()
+	if listener == null:
+		listener = get_viewport().get_camera_3d()
+	return listener != null and listener.global_position.distance_to(position) <= WARNING_DUCK_RANGE
 
 
 func _end_warning(player: AudioStreamPlayer3D) -> void:
@@ -164,7 +188,11 @@ func _load_loop(stem: String) -> AudioStream:
 	elif stream is AudioStreamWAV:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		stream.loop_begin = 0
-		stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
+		var frames := roundi(stream.get_length() * stream.mix_rate)
+		if stream.format == AudioStreamWAV.FORMAT_IMA_ADPCM:
+			# Godot counts the four-byte header per channel as eight samples.
+			frames = stream.loop_end if stream.loop_end > 0 else frames - 8
+		stream.loop_end = frames
 	return stream
 
 
@@ -178,6 +206,7 @@ func _crossfade(active: Dictionary[StringName, Loop], bus: StringName, ids: Arra
 			if stream == null:
 				continue
 			var player := Loop.new()
+			player.process_mode = PROCESS_MODE_ALWAYS
 			player.bus = bus
 			player.stream = stream
 			player.volume_linear = 0.0
@@ -185,8 +214,6 @@ func _crossfade(active: Dictionary[StringName, Loop], bus: StringName, ids: Arra
 			player.play()
 			active[id] = player
 		wanted.append(id)
-	if wanted.is_empty() and not ids.is_empty():
-		return
 	for id: StringName in active:
 		var player := active[id]
 		var target := 1.0 / wanted.size() if id in wanted else 0.0
