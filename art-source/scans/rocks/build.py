@@ -1,6 +1,7 @@
 """Blender 5.3: -b --python build.py -- /tmp/scans [scan or piece id]."""
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from math import pi
 import json
 import sys
 
@@ -16,14 +17,23 @@ sys.path.insert(0, str(HERE.parent))
 import fetch
 from fetch import plan, get
 
-SOURCES = "namaqualand_cliff_01 rock_moss_set_01 rock_face_01 rock_face_02 namaqualand_cliff_02 mountainside rock_moss_set_02 boulder_01 namaqualand_boulder_03 namaqualand_boulder_05 tree_stump_01 tree_stump_02 dead_tree_trunk dead_tree_trunk_02 bark_debris_01 single_root root_cluster_01".split()
-WALLS = {"rock_face_01", "rock_face_02", "namaqualand_cliff_01", "namaqualand_cliff_02", "mountainside"}
-WOOD = set(SOURCES[10:])
+WALLS = ("namaqualand_cliff_01", "namaqualand_cliff_02", "rock_face_01", "rock_face_02", "mountainside")
+WOOD = ("tree_stump_01", "tree_stump_02", "dead_tree_trunk", "dead_tree_trunk_02",
+        "bark_debris_01", "single_root", "root_cluster_01")
+SOURCES = WALLS + ("rock_moss_set_01", "rock_moss_set_02", "boulder_01",
+                   "namaqualand_boulder_03", "namaqualand_boulder_05") + WOOD
 MAPS = {"colour": "diff", "normal": "nor_gl", "arm": "arm"}
 
 
 def fetch_missing(root, ids):
-    missing = [s for s in ids if not (root / "models" / s / f"{s}.gltf").exists()]
+    missing = []
+    for source in ids:
+        path = root / "models" / source / f"{source}.gltf"
+        if path.exists():
+            doc = json.loads(path.read_text())
+            if all((path.parent / part["uri"]).is_file() for part in doc["buffers"] + doc["images"]):
+                continue
+        missing.append(source)
     if missing:
         fetch.MODELS, fetch.TEXTURES, fetch.LEAVES = missing, [], []
         with ThreadPoolExecutor(4) as pool:
@@ -77,7 +87,7 @@ def crop_uv(mesh, source):
 
 def clean_rim(bm):
     # A few scans have pinched boundary loops and fins sharing one edge.
-    for i in range(16):
+    for _ in range(16):
         bad = {v for e in bm.edges if len(e.link_faces) > 2 for v in e.verts}
         rim = {v for e in bm.edges if e.is_boundary for v in e.verts}
         bad.update(v for v in rim if sum(e.is_boundary for e in v.link_edges) != 2)
@@ -224,7 +234,8 @@ def piece(source, obj, name, folder):
     obj.matrix_world = Matrix.Identity(4)
     crop = crop_uv(mesh, source)
     close_scan(mesh, source)
-    mesh.transform(Matrix.Rotation(3.141592653589793, 4, 'Z'))
+    # The scans face -Y in Blender. Turning them maps their front to Godot -Z.
+    mesh.transform(Matrix.Rotation(pi, 4, 'Z'))
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     obj.name = mesh.name = name + "_0"
@@ -286,7 +297,7 @@ def main(root, target=None):
             if target in (None, source, name):
                 rocks[name] = piece(source, o, name, folder)
         manifest.write_text(json.dumps(rocks, indent=2, sort_keys=True) + "\n")
-    if target not in (None, *SOURCES) and target not in rocks:
+    if target and target not in SOURCES and target not in rocks:
         raise ValueError(target)
 
 
