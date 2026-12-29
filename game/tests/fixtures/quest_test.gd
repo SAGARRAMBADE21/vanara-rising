@@ -19,12 +19,8 @@ func set_up() -> void:
 	save = root.get_node("Save")
 	quests = root.get_node("Quests")
 	dialogue = root.get_node("Dialogue")
-	if save.get("flags") == null:
-		save.set_script(load("res://tests/fixtures/save_stub.gd"))
-		save.flags.events = events
 	# Saves of its own accord at the end of a chapter, never in the player's folder.
-	if "folder" in save:
-		save.folder = "user://test_quests_%d" % OS.get_process_id()
+	save.folder = "user://test_quests_%d" % OS.get_process_id()
 	same(quests.load_data(QUESTS), true, "the fixture loads")
 	same(dialogue.load_folder(DIALOGUE), true, "the dialogue fixture loads")
 	events.quest_step_changed.connect(func(c: StringName, s: StringName, _t: String) -> void: heard.append("step %s/%s" % [c, s]))
@@ -85,12 +81,11 @@ func through_json(value: Variant) -> Variant:
 
 
 func finish(title: String) -> void:
-	if "folder" in save:
-		var folder: String = save.folder
-		if folder.begins_with("user://test_quests_") and DirAccess.dir_exists_absolute(folder):
-			for file in DirAccess.get_files_at(folder):
-				DirAccess.remove_absolute(folder.path_join(file))
-			DirAccess.remove_absolute(folder)
+	var folder: String = save.folder
+	if folder.begins_with("user://test_quests_") and DirAccess.dir_exists_absolute(folder):
+		for file in DirAccess.get_files_at(folder):
+			DirAccess.remove_absolute(folder.path_join(file))
+		DirAccess.remove_absolute(folder)
 	if faults == 0:
 		print("OK %s %d" % [title, checks])
 	quit(1 if faults > 0 else 0)

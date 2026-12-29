@@ -161,7 +161,7 @@ States: patrol, investigate, approach, circle, telegraph, strike, recover, stagg
 
 Step types: `reach` (a zone or trigger id), `interact`, `collect`, `clear` (an encounter id), `talk` (a dialogue id), `event` (an id given to `Events.story_event`). `marker` is an id the world knows.
 
-`Quests`: `start()`, `current() -> Dictionary`, `snapshot()`, `restore(value) -> bool`. Dialogue ids are the file's keys in `game/data/dialogue/<chapter_id>.json`:
+`Quests`: `start()`, `current() -> Dictionary`, `snapshot()`, `restore(value) -> bool`, `announce()`. Dialogue ids are the file's keys in `game/data/dialogue/<chapter_id>.json`:
 
 ```json
 { "ch1_wake": [ { "speaker": "hanuman", "text": "…", "mood": "calm" } ] }
@@ -170,6 +170,8 @@ Step types: `reach` (a zone or trigger id), `interact`, `collect`, `clear` (an e
 Speakers: `hanuman rama lakshmana sugriva vali tara angada jambavan nala nila swayamprabha sampati sita rakshasi vikataksha matanga narrator`.
 
 `Dialogue`: `play(id)`, `advance()`, `active() -> bool`, signals `line_shown(speaker, text, mood)`, `closed(id)`. The interface draws it.
+
+A scene built after `Save.load_slot()` or `Save.new_game()` has missed what was announced before it was there. Once it is ready and listening, it calls `Quests.announce()`. That emits `mood_requested` and `quest_step_changed` for the current step again, and `line_shown` for the open dialogue line. It never moves the story on and never repeats `chapter_started`, `chapter_completed` or `game_completed`. Call it once for the whole scene, not from each part.
 
 ## The world as the others see it
 
@@ -256,6 +258,10 @@ An `interact` works once. One that a quest step names, and a `talk`, only while 
 The game rebuilds the world on every load and new game. Call `new_game()` or `load_slot()` before building the new world. Every `saved` node in the tree at that moment, the player included, belongs to the old world and must be freed. None is kept.
 
 Each placed pickup needs a stable, unique flag key. On collection the world calls `Save.flags.record(key)` before emitting `item_collected` or freeing the pickup. When the pickup appears, the world checks `Save.flags.contains(key)` and skips it if already collected.
+
+The game has one journey, in slot 0. Automatic saves always go there, so the title screen offers one Continue and no other slots.
+
+`load_slot()` can return `false` even when `has_save()` is `true`, for example when a save names a step this version does not know. The title screen must handle that: stay open and say that the journey could not be loaded.
 
 ## Tests
 

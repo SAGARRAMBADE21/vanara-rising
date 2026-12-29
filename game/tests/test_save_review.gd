@@ -3,6 +3,7 @@ extends SceneTree
 ## every point a write can stop at, and processes killed in the middle of saving.
 
 const CHILDREN := 6
+const CHILD_SECONDS := 20.0  # far beyond the moment the parent kills it
 
 
 class Zone extends Node:
@@ -183,13 +184,18 @@ func _test_stopped_write() -> void:
 	zone.free()
 
 
+# Ends by itself when the parent is gone, and leaves no files behind.
 func _save_until_killed(folder: String) -> void:
 	save.folder = folder
+	var limit := Time.get_ticks_msec() + int(CHILD_SECONDS * 1000)
 	var zone := _add("z", {"n": 0, "same": 0, "filler": "x".repeat(200_000)})
-	while true:
+	while Time.get_ticks_msec() < limit:
 		zone.state.n += 1
 		zone.state.same = zone.state.n
 		save.save_now()
+	save.delete_slot(0)
+	DirAccess.remove_absolute(folder)
+	quit()
 
 
 func _test_killed(base: String) -> void:
@@ -205,7 +211,7 @@ func _test_killed(base: String) -> void:
 		while not FileAccess.file_exists(_path() + ".bak") and Time.get_ticks_msec() < limit:
 			await create_timer(0.02).timeout
 		await create_timer(0.03 + 0.017 * i).timeout
-		_check(OS.kill(pids[i]) == OK, "process %d was still saving" % i)
+		_check(OS.is_process_running(pids[i]) and OS.kill(pids[i]) == OK, "process %d was still saving" % i)
 		zone.state = {}
 		var loaded: bool = save.load_slot()
 		_check(loaded and zone.state.get("n", 0) > 0 and zone.state.n == zone.state.same,

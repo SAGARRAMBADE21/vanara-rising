@@ -101,12 +101,15 @@ func _effect_clips(id: StringName) -> Array[AudioStream]:
 
 
 func _play_effect(id: StringName, position: Vector3, pitch := 1.0) -> void:
+	var is_ui := id.begins_with("ui_")
+	if get_tree().paused and not is_ui:
+		return
 	var clips := _effect_clips(id)
 	if clips.is_empty():
 		return
 	var clip: AudioStream = clips.pick_random()
 	pitch *= randf_range(0.96, 1.04)
-	if id.begins_with("ui_"):
+	if is_ui:
 		_ui.stream = clip
 		_ui.pitch_scale = pitch
 		_ui.play()
@@ -146,10 +149,17 @@ func _end_warning(player: AudioStreamPlayer3D) -> void:
 		_fade_ambience_bus(1.0, 0.35)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and not _warnings.is_empty():
+		_fade_ambience_bus(1.0, 0.35)
+	elif what == NOTIFICATION_UNPAUSED and not _warnings.is_empty():
+		_fade_ambience_bus(0.35, 0.04)
+
+
 func _fade_ambience_bus(gain: float, seconds: float) -> void:
 	if _duck:
 		_duck.kill()
-	_duck = create_tween()
+	_duck = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_duck.tween_method(_set_gain, _ambience_gain, gain, seconds)
 
 

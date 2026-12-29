@@ -136,11 +136,11 @@ def noise(n, rng, slope=0.0):
     return x * (0.25 / rms(x))
 
 
-def _fast_length(n):
+def fast_length(n):
     size = 1
     while size < n:
         size *= 2
-    return size * 3 // 4 if size >= 4 and size * 3 // 4 >= n else size
+    return min(size * part // 8 for part in (5, 6, 8) if size * part // 8 >= n) if size >= 8 else size
 
 
 def _biquad(kind, cutoff, q, z):
@@ -161,7 +161,7 @@ def _biquad(kind, cutoff, q, z):
 def _filter(x, response, tail, wrap):
     """Multiplies the spectrum by response(z). tail is how long the filter rings, in samples."""
     n = len(x)
-    size = n if wrap else _fast_length(n + int(tail))
+    size = n if wrap else fast_length(n + int(tail))
     z = np.exp(-2j * np.pi * np.arange(size // 2 + 1) / size)
     h = response(z)
     if x.ndim == 2:
@@ -194,6 +194,12 @@ def resonate(x, freq, q, sr, wrap=False):
     """Two-pole resonance, gain 1 at freq: body, vowels, wind whistle."""
     w = 2 * np.pi * freq / sr
     return _filter(x, lambda z: _biquad("band", w, q, z), 6 * q * sr / freq, wrap)
+
+
+def formants(x, peaks, sr, dry=0.0, wrap=False):
+    """Several resonances side by side, as in a wooden body or a voice. peaks: (freq, q, gain)."""
+    return _filter(x, lambda z: dry + sum(gain * _biquad("band", 2 * np.pi * freq / sr, q, z) for freq, q, gain in peaks),
+                   max(6 * q * sr / freq for freq, q, _ in peaks), wrap)
 
 
 def sweep(x, cutoff, sr, kind="low", q=0.707, wrap=False):
@@ -300,7 +306,8 @@ def modal(freqs, amps, decays, n, sr, rng=None):
     for freq, amp, decay in zip(freqs, amps, decays):
         if freq < sr * 0.48:
             start = rng.uniform(0, 2 * np.pi) if rng is not None else 0.0
-            out += amp * 10 ** (-3 * t / decay) * np.sin(2 * np.pi * freq * t + start)
+            heard = t[:samples(1.6 * decay, sr)]  # 96 dB down after that
+            out[:len(heard)] += amp * np.exp(-6.9078 / decay * heard) * np.sin(2 * np.pi * freq * heard + start)
     return out
 
 
@@ -368,7 +375,7 @@ def reverb(x, sr, rng, seconds=1.5, mix=0.25, damping=0.5, predelay=0.012, wrap=
         rooms.append(room / np.sqrt(np.sum(room ** 2)))
     room = rooms[0] if x.ndim == 1 else np.stack(rooms, axis=1)
     full = len(x) + len(room)
-    size = _fast_length(full)
+    size = fast_length(full)
     wet = np.fft.irfft(np.fft.rfft(x, size, axis=0) * np.fft.rfft(room, size, axis=0), size, axis=0)[:full]
     out = np.zeros((len(x) if wrap else full,) + x.shape[1:])
     place(out, x, 0, 1 - mix)
@@ -390,7 +397,7 @@ def limit(x, ceiling, sr, seconds=0.03, wrap=False):
     window = np.lib.stride_tricks.sliding_window_view(gain, 2 * half + 1)
     lowest = np.concatenate([window[i:i + 65536].min(axis=1) for i in range(0, len(window), 65536)])
     shape = np.hanning(2 * half + 3)[1:-1]
-    size = _fast_length(len(lowest) + len(shape))
+    size = fast_length(len(lowest) + len(shape))
     gain = np.fft.irfft(np.fft.rfft(lowest, size) * np.fft.rfft(shape / shape.sum(), size), size)
     gain = np.minimum(gain[2 * half:2 * half + len(x)], 1.0)
     return x * (gain if x.ndim == 1 else gain[:, None])
