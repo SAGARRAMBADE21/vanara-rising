@@ -1,0 +1,113 @@
+extends SceneTree
+
+const FIXTURES := "res://tests/fixtures/enemy_spawner/"
+var checks := 0
+var failures := 0
+var started: Array[StringName] = []
+var cleared: Array[StringName] = []
+var shards := 0
+
+func _check(ok: bool, label: String) -> void:
+    checks += 1
+    if not ok:
+        failures += 1
+        print("FAIL ", label)
+
+func _initialize() -> void:
+    await process_frame
+    var script = load("res://actors/enemies/encounter_spawner.gd")
+    var events := root.get_node("Events")
+    events.encounter_started.connect(func(id): started.append(id))
+    events.encounter_cleared.connect(func(id): cleared.append(id))
+    events.item_collected.connect(func(id, amount):
+        if id == &"ember_shard":
+            shards += amount)
+
+    var floor_body := StaticBody3D.new()
+    var shape := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = Vector3(100, 2, 100)
+    shape.shape = box
+    floor_body.position = Vector3(30, 1, 0)
+    floor_body.add_child(shape)
+    root.add_child(floor_body)
+    var player := CharacterBody3D.new()
+    player.add_to_group(&"player")
+    player.position = Vector3(4.9, 4, 0)
+    root.add_child(player)
+    var missing = script.new()
+    missing.data_path = FIXTURES + "missing.json"
+    root.add_child(missing)
+
+    var spawner = script.new()
+    spawner.data_path = FIXTURES + "encounters.json"
+    spawner.enemy_scene = load(FIXTURES + "enemy.tscn")
+    spawner.flags = load("res://save/world_flags.gd").new()
+    spawner.position = Vector3(15, 2, -4)
+    root.add_child(spawner)
+    await physics_frame
+    await physics_frame
+    _check(started.is_empty(), "outside radius")
+    player.position.x = 5
+    await physics_frame
+    _check(started == [&"scouts"] and spawner.get_child_count() == 1, "trigger once at radius")
+    var first = spawner.get_child(0)
+    _check(first.configured and first.kind == &"raider" and first.encounter_id == &"scouts", "configured before ready")
+    _check(first.global_position.distance_to(Vector3(14, 2, -3)) < 0.01, "world offset grounded by ray")
+    events.actor_defeated.emit(&"raider", &"scouts")
+    await physics_frame
+    _check(spawner.get_child_count() == 1 and cleared.is_empty(), "unrelated defeat ignored")
+    first.finish()
+    await process_frame
+    await physics_frame
+    await physics_frame
+    _check(spawner.get_child_count() == 2 and shards == 1, "second wave")
+    spawner.get_child(1).finish()
+    spawner.get_child(0).health = 1
+    _check(cleared.is_empty() and shards == 2, "one fighter remains")
+    events.player_kneeling.emit()
+    events.player_kneeling.emit()
+    await process_frame
+    await process_frame
+    await physics_frame
+    _check(spawner.get_child_count() == 0 and started.size() == 1, "no restart while kneeling")
+    events.player_restored.emit(&"camp")
+    await physics_frame
+    _check(started == [&"scouts", &"scouts"] and spawner.get_child_count() == 1, "restart once at wave one")
+    spawner.get_child(0).finish()
+    await process_frame
+    await physics_frame
+    await physics_frame
+    _check(spawner.get_child(0).health == 100 and spawner.get_child(0).reward, "fresh health and outstanding reward")
+    _check(not spawner.get_child(1).reward and shards == 2, "previously claimed slots stay spent")
+    spawner.get_child(1).finish()
+    spawner.get_child(0).finish()
+    _check(shards == 3 and cleared == [&"scouts"], "exactly three shards and one clear")
+    _check(spawner.flags.contains("encounter/scouts"), "clear flag recorded")
+    events.player_kneeling.emit()
+    events.player_restored.emit(&"camp")
+    await process_frame
+    await physics_frame
+    await physics_frame
+    _check(started.size() == 2 and spawner.get_child_count() == 0, "no respawn after clear")
+    var snapshot: Dictionary = spawner.flags.snapshot()
+    spawner.queue_free()
+    await process_frame
+    spawner = script.new()
+    spawner.data_path = FIXTURES + "encounters.json"
+    spawner.enemy_scene = load(FIXTURES + "enemy.tscn")
+    spawner.flags = load("res://save/world_flags.gd").new()
+    spawner.flags.restore(snapshot)
+    root.add_child(spawner)
+    await physics_frame
+    await physics_frame
+    _check(spawner.get_child_count() == 0, "saved clear respected")
+    player.position.x = 60
+    await physics_frame
+    spawner.get_child(0).finish()
+    await physics_frame
+    _check(cleared == [&"scouts", &"vali_duel"] and shards == 3, "yield without defeat clears duel")
+    _check(missing.get_child_count() == 0, "absent world data is safe")
+    if failures == 0:
+        print("OK enemy_spawner ", checks)
+    quit(int(failures > 0))
