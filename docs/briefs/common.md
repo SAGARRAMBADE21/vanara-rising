@@ -1,6 +1,6 @@
 # For every project
 
-Read first: [contracts](../contracts.md), [outline](../outline.md), your own brief.
+Read first: [contracts](../contracts.md), the [quality gate](../quality.md), [outline](../outline.md), your own brief.
 
 - Keep to your own files. Another project is changing the rest at this moment.
 - Get Godot 4.8 for Linux only from the official release, `https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip` (63 MB, approved by the owner). Put it in `/tmp/godot48/`, outside the repo. Install nothing else.

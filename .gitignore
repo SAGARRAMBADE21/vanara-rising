@@ -28,3 +28,6 @@ secrets*
 .DS_Store
 Thumbs.db
 art-source/world/terrain_cache.npz
+
+art-source/blender/*.npz
+*.blend1
