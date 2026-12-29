@@ -39,6 +39,16 @@ def seam_click(samples, sr):
     return False
 
 
+def check_ambience_level(samples, sr):
+    # A one-sided fade can leave a large jump without a sample discontinuity.
+    # Music may instead start on a strong downbeat.
+    n = sr // 25  # 40 ms
+    before = samples[-n:].std(axis=0)
+    after = samples[:n].std(axis=0)
+    if np.any(np.maximum(before, after) > 10 ** (12 / 20) * np.minimum(before, after)):
+        raise ValueError("ambience level changes by over 12 dB at loop seam")
+
+
 def check_join(samples, sr):
     if seam_click(samples, sr):
         raise ValueError("possible click at loop seam")
@@ -119,6 +129,8 @@ def check_wav(path, kind):
         raise ValueError("silent or constant channel (below -60 dBFS)")
     if kind in LOOPS:
         check_join(samples, sr)
+        if kind == "ambience":
+            check_ambience_level(samples, sr)
         check_gaps(samples, sr, kind)
     else:
         if np.abs(samples[:sr // 4]).max() < 32:
