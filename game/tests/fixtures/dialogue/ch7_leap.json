@@ -1,0 +1,8 @@
+{
+  "ch7_council": [{"speaker": "narrator", "text": "First line of ch7_council.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch7_council."}],
+  "ch7_remember": [{"speaker": "narrator", "text": "First line of ch7_remember.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch7_remember."}],
+  "ch7_general": [{"speaker": "narrator", "text": "First line of ch7_general.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch7_general."}],
+  "ch7_leap_stone": [{"speaker": "narrator", "text": "First line of ch7_leap_stone.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch7_leap_stone."}],
+  "ch7_visions": [{"speaker": "narrator", "text": "First line of ch7_visions.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch7_visions."}],
+  "ch7_end": [{"speaker": "narrator", "text": "First line of ch7_end.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch7_end."}]
+}

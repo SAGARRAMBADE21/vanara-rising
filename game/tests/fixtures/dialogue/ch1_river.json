@@ -1,0 +1,5 @@
+{
+  "ch1_wake": [{"speaker": "narrator", "text": "First line of ch1_wake.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch1_wake."}],
+  "ch1_strangers": [{"speaker": "narrator", "text": "First line of ch1_strangers.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch1_strangers."}],
+  "ch1_vow": [{"speaker": "narrator", "text": "First line of ch1_vow.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch1_vow."}]
+}
