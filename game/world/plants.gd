@@ -82,13 +82,10 @@ func _material(id: String, from: float, to: float) -> ShaderMaterial:
 		"bark":
 			material.set_shader_parameter("colour_map", _texture("bark_colour.webp"))
 			material.set_shader_parameter("detail_map", _texture("bark_detail.webp"))
-		"cliff":
-			material.set_shader_parameter("size", 7.0)
-			material.set_shader_parameter("colour_map", _texture("ground_colour.webp"))
-			material.set_shader_parameter("detail_map", _texture("ground_detail.webp"))
-		"rock":
-			material.set_shader_parameter("colour_map", _texture("boulder_colour.webp"))
-			material.set_shader_parameter("detail_map", _texture("boulder_detail.webp"))
+		"cliff", "rock":
+			material.set_shader_parameter("colours", _texture("ground_colour.webp"))
+			material.set_shader_parameter("details", _texture("ground_detail.jpg"))
+			material.set_shader_parameter("size", 1.0 if id == "cliff" else 0.7)
 	_materials[key] = material
 	return material
 

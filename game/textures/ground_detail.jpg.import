@@ -2,8 +2,8 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
-uid="uid://d3diugrqtvyn2"
-path.bptc="res://.godot/imported/ground_detail.webp-a122e83f7946639469c95fd3fda620ee.bptc.ctexarray"
+uid="uid://hmwi1c3n0uai"
+path.bptc="res://.godot/imported/ground_detail.jpg-9f82d4f02812570f4f52262c7da0debf.bptc.ctexarray"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://textures/ground_detail.webp"
-dest_files=["res://.godot/imported/ground_detail.webp-a122e83f7946639469c95fd3fda620ee.bptc.ctexarray"]
+source_file="res://textures/ground_detail.jpg"
+dest_files=["res://.godot/imported/ground_detail.jpg-9f82d4f02812570f4f52262c7da0debf.bptc.ctexarray"]
 
 [params]
 
@@ -26,5 +26,5 @@ compress/hdr_compression=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-slices/horizontal=1
-slices/vertical=7
+slices/horizontal=3
+slices/vertical=5
