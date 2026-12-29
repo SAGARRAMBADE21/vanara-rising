@@ -43,8 +43,7 @@ From Places:
 - Player: the fall limit `y = -120` must not hold in the cave, whose floor is near -300 (for example only when `y > -150` a moment before, or below -330).
 - Main: `opening` belongs before `Quests.start()` in a new game, and `ending` after `game_completed`. Neither has a place, so Places does not ask for them. Main also calls `Places.build(world)`, turns the player into Sugriva for `vali_duel`, and starts the flight in step `flight`.
 - Enemies: emit `encounter_cleared(&"vali_duel")` only after `cinematic_finished(&"vali_arrow")`, or Vali's last words begin before the arrow. Places asks for the cinematic when it hears `story_event(&"vali_arrow")` in the duel.
-- Enemies: a fight that a `clear` step names should start only while that step is current, or a walk past the duel ground in chapter 1 starts the duel. Fights that no step names can start at any time.
-- Allies: the `tiger` animal has no `interact_id` of its own. Places owns the spot where Hanuman uses it.
+- Buildings: Places also shows `gajapushpi`, `lotus`, `mango`, `hidden_stone` and `city_doors` (the closed leaves inside `kishkindha_gate`), which are not in the list of props.
 - Story: step `ch5_cave/mouth` has the mood `cave`, which has no sun, while the player still walks over the open hills. `golden` would fit until the player is inside; the travel into the cave asks for `cave`.
 
 ## Contract changes

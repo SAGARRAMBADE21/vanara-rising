@@ -177,22 +177,32 @@ func _show_marker() -> void:
 	var at := Vector3.ZERO
 	if shown:
 		at = marker_position(StringName(_step.marker))
-		# The cave is not under the land: from the other side the way leads through a travel.
-		if _player and _in_cave(at) != _in_cave(_player.global_position):
-			var ways: Array[Vector3] = []
-			for live: Dictionary in _live.values():
-				if live.entry.type == "travel" and _in_cave(_ground(live.entry.to)) == _in_cave(at):
-					ways.append(live.at)
-			if not ways.is_empty():
-				at = _nearest(ways)
+		at = _way(at)
 	if shown != _marker_shown or not at.is_equal_approx(_marker):
 		_marker = at
 		_marker_shown = shown
 		Events.marker_changed.emit(at, shown)
 
 
-func _in_cave(at: Vector3) -> bool:
-	return at.y < CAVE_ROOF
+## The target, or the travel to use first when that saves most of the walk.
+func _way(target: Vector3) -> Vector3:
+	if not _player:
+		return target
+	var here := _player.global_position
+	var best := _walk(here, target) * 0.5
+	var first := target
+	for live: Dictionary in _live.values():
+		if live.entry.type == "travel":
+			var walk := _walk(here, live.at) + _walk(_ground(live.entry.to), target)
+			if walk < best:
+				best = walk
+				first = live.at
+	return first
+
+
+## The cave does not lie under the land: nobody walks from one to the other.
+func _walk(from: Vector3, to: Vector3) -> float:
+	return INF if (from.y < CAVE_ROOF) != (to.y < CAVE_ROOF) else from.distance_to(to)
 
 
 # --- what exists now ---------------------------------------------------------------------------

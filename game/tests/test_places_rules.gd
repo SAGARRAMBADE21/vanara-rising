@@ -14,6 +14,8 @@ const LIST := [
 	{"id": "on", "type": "travel", "prompt": "Go", "at": [700, 0], "to": [900, 0], "yaw": 90, "mood": "forest", "chapter": "", "steps": [], "after": "ch1_river"},
 	{"id": "down", "type": "travel", "prompt": "Enter", "at": [750, 0], "to": [0, -300, 0], "yaw": 0, "mood": "cave", "chapter": "ch5_cave", "steps": []},
 	{"id": "lamp", "type": "interact", "target": "cave_lamp", "at": [0, -304, -70], "chapter": "ch5_cave", "steps": ["lamps"]},
+	{"id": "matanga_forest", "type": "zone", "at": [910, 0], "chapter": "ch2_forest", "steps": ["enter"], "radius": 5},
+	{"id": "tiger", "type": "interact", "at": [1500, 0], "chapter": "ch2_forest", "steps": ["tiger"]},
 	{"id": "vision", "type": "cinematic", "target": "vision_ashoka", "at": [4000, 40, 0], "chapter": "ch6_sampati", "steps": ["vision"], "cinematic": "vision_ashoka", "radius": 40},
 	{"id": "ch6_sampati", "type": "talk", "at": [1000, 0], "chapter": "ch6_sampati", "steps": ["sampati"], "dialogue": "ch6_sampati", "people": [{"model": "sampati", "anim": "sit", "yaw": 0, "offset": [1, 1]}], "cinematic": "after_talk"},
 ]
@@ -173,6 +175,13 @@ func _test_cave_marker() -> void:
 	await go(Vector3(0, -300, 0))
 	await ticks(12)
 	check(markers[-1] == [Vector3(0, -304, -70), true], "in the cave it shows the lamp")
+	await _jump("ch2_forest", "enter")
+	await go(Vector3(690, 10, 0))
+	await ticks(12)
+	check(markers[-1][0] == Vector3(700, 10, 0), "a travel that saves most of the walk comes first")
+	await _jump("ch2_forest", "tiger")
+	await ticks(12)
+	check(markers[-1][0] == Vector3(1500, 10, 0), "one that saves little is no detour")
 	check(places.marker_position(&"scouts") == Vector3(1, 2, 3), "fights answer with their position")
 
 
