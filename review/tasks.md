@@ -63,6 +63,7 @@ From Places:
 - World: add walkable crossings where the trails run under water. The Pampa cuts the trails near (-470, 145), (48, 103), (199, 147) and (120, 655), and the city river crosses near (105, -190). Conch travel can bypass these stretches. The red cliffs need a climb from (420, 70) to (560, 40).
 - Places → Animals: stage the chapter 2 tiger at (-318, -100) during `tiger`. Places supplies the interaction and emits `interacted("tiger")` so the animal can stand aside.
 - Places → Enemies: gate the eight quest encounters on their active `clear` step to avoid early clears while crossing arenas. The three patrols can start freely. Use the cave floor for the Watcher at y = -308.
+- Places → Enemies: please add `vali`, `watcher` and `vikataksha` to `game/data/enemies.json`. At 9ea1c95, `enemy.gd:68` looks up each kind directly, so the `vali_duel`, `watcher` and `vikataksha` encounters cannot spawn their bosses.
 
 ## Contract changes
 

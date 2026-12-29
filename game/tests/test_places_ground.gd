@@ -1,18 +1,22 @@
 extends SceneTree
 
-var terrain: WorldTerrain
+var terrain: Node3D
+var water: Script
 var trails: Image
+var trunks := PackedVector3Array()
 var checks := 0
 var failed := false
 
 
 func _initialize() -> void:
 	await process_frame
-	terrain = WorldTerrain.new()
+	terrain = load("res://world/terrain.gd").new()
+	water = load("res://world/water.gd")
 	terrain.build()
+	_read_trunks()
 	# Read the original red channel before texture import processes transparent pixels.
 	trails = Image.new()
-	_check(trails.load_png_from_buffer(FileAccess.get_file_as_bytes(WorldTerrain.DIR + "ground.png")) == OK,
+	_check(trails.load_png_from_buffer(FileAccess.get_file_as_bytes(terrain.DIR + "ground.png")) == OK,
 			"trail mask")
 	for place: Dictionary in _data("places"):
 		var id: String = place.id
@@ -69,12 +73,13 @@ func _spot(id: String, coords: Array, place: Dictionary, fight := false) -> void
 				"watcher_passage", "ch5_swayamprabha", "cave_gate", "to_ledge"]),
 				label + " unexpected cave coordinates")
 		return
-	var y := terrain.height_at(pos.x, pos.y)
+	var y: float = terrain.height_at(pos.x, pos.y)
 	if fight:
 		_check(coords.size() == 3 and absf(coords[1] - y) < 0.05, label + " wrong height")
 	var slope := _slope(pos)
 	_check(slope <= (10.0 if fight else 35.0), "%s slope %.1f" % [label, slope])
 	_check(_dry(pos, y), label + " underwater")
+	_check(_clear_of_trunks(pos), label + " blocked by tree trunk")
 	if place.get("id") in ["red_cliffs_top", "cliff_summit", "conch_cliffs", "cliff_prince", "to_muster"] and pos.x > 540:
 		_check(pos.distance_to(Vector2(560, 40)) <= 20 and not place.get("exempt", "").is_empty(),
 				label + " outside climbing area")
@@ -82,8 +87,34 @@ func _spot(id: String, coords: Array, place: Dictionary, fight := false) -> void
 		_check(_reachable(pos), label + " no walkable path to trail within 30 m")
 
 
+func _read_trunks() -> void:
+	var plants := load("res://world/plants.gd")
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(plants.DIR + "plants.json"))
+	var packed := FileAccess.get_file_as_bytes(plants.DIR + "plants.bin.gz")
+	var bytes: int = info.count * plants.FLOATS * 4
+	var data := packed.decompress(bytes, FileAccess.COMPRESSION_GZIP).to_float32_array()
+	for kind: String in info.kinds:
+		if not plants.TRUNKS.has(kind):
+			continue
+		var group: Dictionary = info.kinds[kind]
+		for n in int(group.count):
+			var i: int = (int(group.start) + n) * plants.FLOATS
+			# WorldPlants._solid rounds each size before building the collision cylinder.
+			var radius: float = plants.TRUNKS[kind][0] * snappedf(data[i + 14], 0.16)
+			trunks.append(Vector3(data[i + 3], radius, data[i + 11]))
+	_check(not trunks.is_empty(), "missing trunk data")
+
+
+func _clear_of_trunks(pos: Vector2) -> bool:
+	for trunk: Vector3 in trunks:
+		var gap := trunk.y + 0.5
+		if absf(trunk.x - pos.x) < gap and pos.distance_squared_to(Vector2(trunk.x, trunk.z)) < gap * gap:
+			return false
+	return true
+
+
 func _dry(pos: Vector2, y: float) -> bool:
-	return y > WorldWater.level_at(terrain, Vector3(pos.x, y, pos.y))
+	return y > water.level_at(terrain, Vector3(pos.x, y, pos.y))
 
 
 func _slope(pos: Vector2) -> float:

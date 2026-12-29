@@ -7,7 +7,7 @@
     ] },
   { "id": "raiders_forest", "position": [-360,62.812,-39], "radius": 14, "flag": "encounter/raiders_forest",
     "waves": [
-      [{"kind":"raider","offset":[-6,-0.062,-1]},
+      [{"kind":"raider","offset":[-3,0.001,-3]},
        {"kind":"raider","offset":[3,0.094,7]},
        {"kind":"spear","offset":[-7,-0.124,6]}]
     ] },
