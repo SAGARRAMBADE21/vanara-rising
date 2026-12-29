@@ -18,20 +18,62 @@ var checkpoint_position := Vector3.ZERO
 var checkpoint_yaw := 0.0
 var _loading := false
 var _recovered := {}
-# Last committed state of this journey, including zones outside the tree.
+# Includes snapshots taken when a zone leaves between checkpoints.
 var _progress := {}
+var _arrivals: Array[Node] = []
 
 
 func _ready() -> void:
 	Events.checkpoint_reached.connect(_on_checkpoint)
-	Events.chapter_completed.connect(func(_id: StringName) -> void: save_now())
+	Events.chapter_completed.connect(func(_id: StringName) -> void: _autosave())
 	get_tree().node_added.connect(_on_node_added)
 
 
 func _on_node_added(node: Node) -> void:
-	if not _progress.is_empty() and _has_save_methods(node):
-		# Zones may register with the saved group in _ready().
-		node.ready.connect(_restore_arrival.bind(node), CONNECT_ONE_SHOT)
+	if not _has_save_methods(node):
+		return
+	var leaving := _on_leaving.bind(node)
+	var returning := node.tree_exiting.is_connected(leaving)
+	if not returning:
+		node.tree_exiting.connect(leaving)
+	if _loading:
+		_arrivals.append(node)
+	elif not _progress.is_empty():
+		_arrivals.append(node)
+		# A detached node normally gets no second ready signal.
+		if returning:
+			_restore_arrivals()
+			return
+		# Wait for the entire new branch, including siblings in group player.
+		var branch := node
+		while branch.get_parent() and not branch.get_parent().is_node_ready():
+			branch = branch.get_parent()
+		if not branch.ready.is_connected(_restore_arrivals):
+			branch.ready.connect(_restore_arrivals, CONNECT_ONE_SHOT)
+
+
+func _on_leaving(node: Node) -> void:
+	if _loading or not node.is_in_group("saved"):
+		return
+	var key := _key(node)
+	if not key.strip_edges().is_empty():
+		_progress[key] = _copy(node.snapshot())
+
+
+func _restore_arrivals() -> void:
+	var triggers: Array[Node] = []
+	var arrivals := _arrivals
+	_arrivals = []
+	for node in arrivals:
+		if not is_instance_valid(node) or not node.is_inside_tree() or not node.is_in_group("saved"):
+			continue
+		if node.is_in_group("player") or _key(node) == "player":
+			_restore_arrival(node)
+		else:
+			triggers.append(node)
+	for node in triggers:
+		if is_instance_valid(node) and node.is_inside_tree():
+			_restore_arrival(node)
 
 
 func _has_save_methods(node: Node) -> bool:
@@ -74,7 +116,12 @@ func checkpoint(id: StringName, position: Vector3, yaw: float) -> void:
 	checkpoint_id = id
 	checkpoint_position = position
 	checkpoint_yaw = yaw
-	save_now()
+	_autosave()
+
+
+func _autosave() -> void:
+	if not _loading and not save_now():
+		push_warning("Could not autosave to %s" % _path(0))
 
 
 func new_game() -> void:
@@ -163,16 +210,24 @@ func save_now(slot := 0) -> bool:
 	if not _collect_participants(nodes):
 		return false
 	var data := _snapshot(nodes)
-	if not _json_safe(data) or not _can_restore(data, nodes):
-		return false
+	for key: String in data.progress:
+		if not _json_safe(data.progress[key], 2):
+			push_warning("Save key '%s' has a value JSON cannot store" % key)
+			return false
 	if DirAccess.make_dir_recursive_absolute(folder) != OK:
 		return false
 	var path := _path(slot)
 	var primary := _read(path)
 	if not primary.is_empty() and primary.version != VERSION:
 		return false
+	var backup := _read(path + ".bak")
+	if not backup.is_empty() and backup.version != VERSION:
+		return false
 	var temp := path + ".tmp"
 	var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
+	# JSON numbers decode as floats. Validate what restore will receive.
+	if not _can_restore(_decode(bytes, temp), nodes):
+		return false
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if not file:
 		return false
@@ -218,8 +273,17 @@ func _read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var file := FileAccess.open(path, FileAccess.READ)
+	if not file:
+		return {}
+	return _decode(file.get_buffer(file.get_length()), path)
+
+
+func _decode(bytes: PackedByteArray, path: String) -> Dictionary:
+	var contents := bytes.get_string_from_utf8()
+	if contents.to_utf8_buffer() != bytes:
+		return {}
 	var json := JSON.new()
-	if not file or json.parse(file.get_as_text()) != OK or not json.data is Dictionary:
+	if json.parse(contents) != OK or not json.data is Dictionary:
 		return {}
 	var data: Dictionary = json.data
 	var version: Variant = data.get("version")
@@ -265,6 +329,7 @@ func load_slot(slot := 0) -> bool:
 		if loaded:
 			_recovered[path] = primary
 	_loading = false
+	_restore_arrivals()
 	return loaded
 
 
@@ -286,6 +351,7 @@ func _can_restore(data: Dictionary, nodes: Dictionary) -> bool:
 		if not data.progress.has(key):
 			continue
 		if nodes[key].has_method("can_restore") and not nodes[key].can_restore(data.progress[key]):
+			push_warning("Save key '%s' rejected its stored value" % key)
 			return false
 	return true
 

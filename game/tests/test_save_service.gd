@@ -78,6 +78,7 @@ func _initialize() -> void:
 	_test_rejections()
 	_test_interruption()
 	_test_zone_changes()
+	_test_invalid_text()
 
 	quests.free()
 	original.name = "Quests"
@@ -165,6 +166,9 @@ func _test_rejections() -> void:
 	quests.state.count = 11
 	trigger.state.count = INF
 	_check(not save.save_now() and FileAccess.get_file_as_bytes(path) == old, "reject non-finite snapshot")
+	trigger.state.count = Vector3.ONE
+	events.chapter_completed.emit(&"ch1_river")
+	_check(FileAccess.get_file_as_bytes(path) == old, "invalid autosave leaves prior file intact")
 	trigger.state.count = 13
 	trigger.key = player.key
 	_check(not save.save_now() and FileAccess.get_file_as_bytes(path) == old, "reject duplicate save key")
@@ -249,3 +253,20 @@ func _test_zone_changes() -> void:
 	_check(save.load_slot(3) and new_zone.state.count == 31, "ignore new node with no stored state")
 	new_zone.free()
 	_check(save.delete_slot(3) and save.delete_slot(4), "delete zone slots")
+
+
+func _test_invalid_text() -> void:
+	var primary: String = save.folder.path_join("slot_5.json")
+	save.new_game()
+	_check(save.save_now(5), "backup before text damage")
+	save.flags.record("forest/open")
+	_check(save.save_now(5), "primary before text damage")
+	var bytes := FileAccess.get_file_as_bytes(primary)
+	var index := bytes.get_string_from_utf8().find("forest/open")
+	_check(index >= 0, "locate text value")
+	bytes[index] = 0xff
+	var file := FileAccess.open(primary, FileAccess.WRITE)
+	file.store_buffer(bytes)
+	file.close()
+	_check(save.load_slot(5) and not save.flags.contains("forest/open"), "invalid UTF-8 uses backup")
+	_check(save.delete_slot(5), "delete text damage slot")
