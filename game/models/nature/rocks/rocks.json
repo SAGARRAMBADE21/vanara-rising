@@ -1,4 +1,84 @@
 {
+  "boulder_01": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      1.26915,
+      1.00423,
+      1.82918
+    ],
+    "suits": "boulder",
+    "triangles": [
+      8332,
+      2000,
+      500,
+      116
+    ]
+  },
+  "mountainside": {
+    "hull": 390,
+    "pictures": {
+      "arm": 2048,
+      "colour": 2048,
+      "normal": 2048
+    },
+    "size": [
+      10.19775,
+      10.51261,
+      6.0703
+    ],
+    "suits": "wall",
+    "triangles": [
+      25000,
+      6000,
+      1500,
+      350
+    ]
+  },
+  "namaqualand_boulder_03": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      2.40096,
+      1.47702,
+      3.06368
+    ],
+    "suits": "boulder",
+    "triangles": [
+      8332,
+      2000,
+      500,
+      116
+    ]
+  },
+  "namaqualand_boulder_05": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      1.36327,
+      0.53454,
+      0.74585
+    ],
+    "suits": "boulder",
+    "triangles": [
+      8332,
+      2000,
+      500,
+      116
+    ]
+  },
   "namaqualand_cliff_01": {
     "hull": 390,
     "pictures": {
