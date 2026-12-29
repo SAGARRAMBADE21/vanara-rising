@@ -1,6 +1,8 @@
 extends "res://tests/fixtures/quest_test.gd"
 ## Snapshots, bad snapshots, bad quest data, and what the journal reads.
 
+const JUNK: Array = [null, true, 3, [], [1, 2], {}, {"a": 1}]
+
 
 func _initialize() -> void:
 	await set_up()
@@ -77,6 +79,10 @@ func _round_trips() -> void:
 	await process_frame
 	same(news(), [] as Array[String], "the end is not celebrated twice")
 	same(quests.progress()["finished"], true, "still finished")
+	for idle: Dictionary in [ended, through_json(empty)]:
+		idle = idle.duplicate()
+		idle["count"] = 1
+		same(quests.can_restore(idle), false, "nothing is counted without a running step")
 	same(quests.restore(through_json(empty)), true, "a snapshot from before the start")
 	same(quests.progress()["started"], false, "is not started")
 
@@ -89,7 +95,7 @@ func _bad_snapshots() -> void:
 	var bad: Array = [null, 4, "text", [], {}]
 	for change: Array in [
 		["version", 2], ["version", 1.5], ["version", "1"], ["chapter", "ch9"], ["chapter", 1], ["chapter", ""],
-		["step", "nowhere"], ["step", ""], ["step", null], ["count", -1], ["count", 0.5], ["count", "2"], ["count", INF], ["count", NAN],
+		["step", "nowhere"], ["step", ""], ["step", null], ["count", -1], ["count", 0.5], ["count", "2"], ["count", INF], ["count", NAN], ["count", 1],
 		["opened", 1], ["finished", "no"], ["finished", true], ["items", []], ["items", {"gajapushpi": -1}],
 		["items", {"gajapushpi": "3"}], ["items", {"gajapushpi": 1e300}], ["items", {3: 1}],
 	]:
@@ -108,6 +114,36 @@ func _bad_snapshots() -> void:
 	same(quests.snapshot(), good, "live progress is untouched")
 	same(news(), [] as Array[String], "and nothing is announced")
 	same(quests.can_restore(good), true, "the good one is good")
+	for field: String in good:
+		for value: Variant in JUNK:
+			if typeof(value) != typeof(good[field]):
+				var copy := good.duplicate(true)
+				copy[field] = value
+				same(quests.can_restore(copy), false, "%s = %s in a snapshot" % [field, value])
+
+	for case: Array in [["ch1_river", "branch", 1], ["ch1_river", "pray", 1], ["ch1_river", "strangers", 1],
+			["ch1_river", "proof", 1], ["ch1_river", "scouts", 1], ["ch5_cave", "lamps", 3]]:
+		quests.jump_to(case[0], case[1])
+		var full: Dictionary = quests.snapshot()
+		full["count"] = case[2]
+		same(quests.can_restore(full), false, "%s can't be running with a count of %d" % [case[1], case[2]])
+		full["count"] = case[2] - 1
+		same(quests.can_restore(full), true, "%s can with one less" % case[1])
+
+	# Flowers picked early: the save at the end of the step before already holds enough of them.
+	forget()
+	quests.jump_to("ch2_forest", "tiger")
+	events.item_collected.emit(&"gajapushpi", 5)
+	var saved: Array = []
+	var keep := func(_c: StringName, step: StringName, _t: String) -> void:
+		if step == &"flowers":
+			saved.append(through_json(quests.snapshot()))
+	events.quest_step_changed.connect(keep)
+	send("interact", "tiger")
+	events.quest_step_changed.disconnect(keep)
+	same(quests.restore(saved[0]), true, "enough items on a collect step are possible")
+	await process_frame
+	same(at(), "ch2_forest/raiders", "and complete it after the load")
 
 
 func _bad_data() -> void:
@@ -128,6 +164,22 @@ func _bad_data() -> void:
 	var fights := good.duplicate(true)
 	fights["chapters"][0]["steps"][3]["count"] = 2
 	same(quests.check(fights).size(), 1, "an encounter can't be cleared twice")
+
+	for value: Variant in JUNK:
+		for field: String in ["id", "type", "text", "target", "count", "marker", "mood", "start_dialogue", "end_dialogue", "flags"]:
+			if (value is int and field == "count") or (field == "flags" and value is Array and value.is_empty()):
+				continue
+			var copy := good.duplicate(true)
+			copy["chapters"][0]["steps"][0][field] = value
+			same(quests.check(copy).size(), 1, "step %s = %s" % [field, value])
+		for field: String in ["id", "title", "steps"]:
+			var copy := good.duplicate(true)
+			copy["chapters"][0][field] = value
+			same(quests.check(copy).is_empty(), false, "chapter %s = %s" % [field, value])
+		for field: String in ["version", "chapters"]:
+			var copy := good.duplicate(true)
+			copy[field] = value
+			same(quests.check(copy).is_empty(), false, "%s = %s" % [field, value])
 
 	var here := at()
 	same(quests.load_data("res://project.godot"), false, "a file that is not JSON is refused")

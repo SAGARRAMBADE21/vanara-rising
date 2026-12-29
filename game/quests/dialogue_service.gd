@@ -61,7 +61,7 @@ func check_lines(lines: Variant) -> String:
 		if not line is Dictionary:
 			return "has a line that is not an object"
 		if line.get("speaker") not in SPEAKERS:
-			return "has the unknown speaker %s" % line.get("speaker")
+			return "has the unknown speaker %s" % [line.get("speaker")]
 		if not line.get("text") is String or line["text"].strip_edges().is_empty():
 			return "has a line without text"
 		if not line.get("mood", "") is String:

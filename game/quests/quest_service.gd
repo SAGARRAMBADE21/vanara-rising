@@ -14,6 +14,7 @@ var _chapter := -1  # -1 before the start, _chapters.size() after the end
 var _step := 0
 var _count := 0  # events counted for the current step, of every type but `collect` and `clear`
 var _items: Dictionary = {}  # item id -> collected and not yet used by a step
+var _visit := 0  # grows with every change of step
 var _opened := false  # the start dialogue of the current step has been heard
 var _inbox: Array[Callable] = []
 var _busy := false
@@ -95,7 +96,7 @@ func check(data: Variant) -> PackedStringArray:
 func _check_step(step: Dictionary) -> PackedStringArray:
 	var faults := PackedStringArray()
 	if step.get("type") not in TYPES:
-		faults.append("unknown type %s" % step.get("type"))
+		faults.append("unknown type %s" % [step.get("type")])
 	for key: String in ["text", "target"]:
 		if not _is_text(step.get(key)):
 			faults.append("%s is missing" % key)
@@ -105,7 +106,7 @@ func _check_step(step: Dictionary) -> PackedStringArray:
 	var count: Variant = step.get("count", 1)
 	if not _is_whole(count) or count < 1:
 		faults.append("count must be a whole number from 1")
-	elif step.get("type") == "clear" and count != 1:
+	elif step.get("type") is String and step["type"] == "clear" and count != 1:
 		faults.append("an encounter can be cleared only once, count must be 1")
 	var flags: Variant = step.get("flags", [])
 	if not flags is Array or not flags.all(_is_text):
@@ -198,8 +199,14 @@ func can_restore(value: Variant) -> bool:
 		if not (item is String or item is StringName) or not _is_whole(value["items"][item]):
 			return false
 	if value["chapter"] == "" and value["step"] == "":
-		return true
-	return not value["finished"] and _find(value["chapter"], value["step"]).x >= 0
+		return value["count"] == 0
+	var at := _find(value["chapter"], value["step"])
+	if value["finished"] or at.x < 0:
+		return false
+	# A step moves on with its last event, so a running one is always short of its count.
+	# Items can be enough already: a save at the end of a chapter comes before the next step looks at them.
+	var step: Dictionary = _chapters[at.x]["steps"][at.y]
+	return value["count"] == 0 or (step["type"] not in ["collect", "clear"] and value["count"] < step["count"])
 
 
 ## Puts a snapshot back, or answers false and leaves everything as it was.
@@ -232,11 +239,11 @@ func _announce_restored() -> void:
 
 
 func _receive(type: String, id: StringName, amount := 1) -> void:
-	_run(_handle.bind(type, String(id), amount))
+	_run(_handle.bind(type, String(id), amount, _visit))
 
 
 ## Signals can cause new events before they return. Those wait here, so that one step
-## is fully announced before the next one can finish.
+## is fully announced before the next one can finish. They still belong to the step they came in.
 func _run(work: Callable) -> void:
 	_inbox.append(work)
 	if _busy:
@@ -249,7 +256,7 @@ func _run(work: Callable) -> void:
 	_busy = false
 
 
-func _handle(type: String, id: String, amount: int) -> void:
+func _handle(type: String, id: String, amount: int, visit: int) -> void:
 	match type:
 		"collect":
 			if amount > 0:
@@ -258,7 +265,7 @@ func _handle(type: String, id: String, amount: int) -> void:
 		"clear":
 			_flags().record("encounter/" + id)
 			return
-	if not _is_running():
+	if not _is_running() or visit != _visit:
 		return
 	var step := _now()
 	if type == "talk" and id == step["start_dialogue"]:
@@ -319,6 +326,7 @@ func _announce() -> void:
 func _place(chapter: int, step: int) -> void:
 	_chapter = chapter
 	_step = step
+	_visit += 1
 	_count = 0
 	_opened = false
 	_announcing = false

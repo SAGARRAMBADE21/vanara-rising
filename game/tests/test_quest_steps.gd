@@ -145,3 +145,14 @@ func _events_inside_signals() -> void:
 	same(news(), ["flag ch1/vow", "ask ch1_vow", "end ch1_river", "start ch2_forest", "mood forest", "step ch2_forest/enter",
 		"ask ch2_after_first_duel", "flag ch2/enter", "step ch2_forest/tiger"] as Array[String], "and the signals stay in order")
 	listen()
+
+	# Two answers to one step from inside its signal: the second one is not for the step after it.
+	quests.jump_to("ch1_river", "pray")
+	var both := func(_c: StringName, step: StringName, _t: String) -> void:
+		if step == &"branch":
+			send("reach", "great_branch")
+			send("reach", "rishyamuka_court")
+	events.quest_step_changed.connect(both)
+	send("interact", "sun_offering")
+	events.quest_step_changed.disconnect(both)
+	same(at(), "ch1_river/courtyard", "an event is judged by the step it came in")

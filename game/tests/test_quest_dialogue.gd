@@ -72,6 +72,13 @@ func _initialize() -> void:
 	for bad: Variant in [null, [], "text", ["text"], [{"speaker": "nobody", "text": "a"}], [{"text": "a"}],
 			[{"speaker": "rama"}], [{"speaker": "rama", "text": " "}], [{"speaker": "rama", "text": "a", "mood": 1}]]:
 		same(dialogue.check_lines(bad) != "", true, "lines %s" % str(bad))
+	for value: Variant in [null, true, 3, [], [1, 2], {}, {"a": 1}]:
+		for field: String in ["speaker", "text", "mood"]:
+			var line := {"speaker": "rama", "text": "a", "mood": "calm"}
+			line[field] = value
+			same(dialogue.check_lines([line]) != "", true, "%s = %s" % [field, value])
+		same(dialogue.check_lines([value]) != "", true, "a line that is %s" % [value])
+		same(dialogue.check_lines(value) != "", true, "lines that are %s" % [value])
 	if DirAccess.dir_exists_absolute(dialogue.FOLDER):
 		same(dialogue.load_folder(dialogue.FOLDER), true, "the real dialogue")
 	finish("quest_dialogue")
