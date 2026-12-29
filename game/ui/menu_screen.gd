@@ -14,9 +14,11 @@ func _ready() -> void:
 	%Name.add_theme_color_override("font_color", UI.BRASS)
 
 
-## Shows `scene` in place of `menu`. When it closes, the menu is back and `then` is called.
-func open_page(scene: PackedScene, menu: Control, then: Callable) -> void:
-	page = scene.instantiate()
+## Shows the scene at `path` in place of `menu`. When it closes, the menu is back and `then` is
+## called. The page is loaded only now: in Godot 4.8 load_threaded_request() on a scene whose script
+## preloads another scene with a script can wait for ever.
+func open_page(path: String, menu: Control, then: Callable) -> void:
+	page = (load(path) as PackedScene).instantiate()
 	page.connect("closed", _close_page.bind(menu, then), CONNECT_ONE_SHOT)
 	menu.hide()
 	menu.get_parent().add_child(page)
