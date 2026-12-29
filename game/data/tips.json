@@ -1,0 +1,22 @@
+[
+	{"id": "kneel", "text": "At zero health, Hanuman kneels to gather his strength, then wakes at the last checkpoint.", "when": "any"},
+	{"id": "counter", "text": "Tap guard just before a blow lands to counter it.", "when": "any"},
+	{"id": "two_attackers", "text": "No more than two enemies attack at once. Watch for those two first.", "when": "any"},
+	{"id": "healing_food", "text": "A lotus heals you. A mango heals you a little.", "when": "any"},
+	{"id": "ember_shards", "text": "Fallen rakshasas leave ember shards. They make your gada, a heavy mace, stronger.", "when": "any"},
+	{"id": "comfort", "text": "Too much flashing or camera shake? You can turn both down in the options.", "when": "any"},
+	{"id": "remap", "text": "You can change the keyboard controls in the options.", "when": "any"},
+	{"id": "first_prayer", "text": "Go to the marker and press interact to offer water to the sun.", "when": "pray"},
+	{"id": "sprint_jump", "text": "Sprint along the great branch, then jump to cross the gorge.", "when": "branch"},
+	{"id": "great_leap", "text": "Hold jump to charge the great leap. Let go to fly.", "when": "courtyard"},
+	{"id": "raider_axe", "text": "A raider is slow to swing his great axe. Dodge, then strike.", "when": "scouts"},
+	{"id": "flowers", "text": "Find five gajapushpi flowers. They will help Rama tell the two brothers apart.", "when": "flowers"},
+	{"id": "spear_reach", "text": "The spear fighter has a long reach and keeps away. Dodge, then close in.", "when": "raiders"},
+	{"id": "focus", "text": "Hurt? Use focus to heal yourself with prana, your breath of life.", "when": "offering"},
+	{"id": "play_sugriva", "text": "You play as Sugriva in this duel. The controls stay the same.", "when": "duel"},
+	{"id": "wolf_pack", "text": "Shade wolves are fast and hunt together. Try not to let them surround you.", "when": "wolves"},
+	{"id": "brute_armour", "text": "The brute wears armour and swings wide. Dodge first, then hit back.", "when": "grove"},
+	{"id": "cliff_race", "text": "Climb and leap to reach the top of the red cliffs.", "when": "cliffs"},
+	{"id": "shoulder_charge", "text": "New move: press light attack while you sprint to charge with your shoulder.", "when": "mouth"},
+	{"id": "full_strength", "text": "Your strength has returned. You leap farther, and your gada hits harder.", "when": "host"}
+]
