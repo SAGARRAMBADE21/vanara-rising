@@ -14,13 +14,19 @@ Reverence is a rule of the design, not decoration. Hanuman, Rama, Lakshmana, Sit
 
 | Area | Files | Written by |
 | --- | --- | --- |
-| World, terrain, sky, water, effects, models, scenes, integration | `game/world/`, `game/effects/`, `game/models/`, `game/textures/`, `game/main.*`, `game/core/`, `game/actors/character_model.gd`, `art-source/blender/`, `art-source/textures/` | This computer |
+| World, terrain, sky, water, effects, models, scenes, integration | `game/world/`, `game/effects/`, `game/models/characters/`, `game/models/nature/`, `game/textures/`, `game/main.*`, `game/core/`, `game/actors/character_model.gd`, `art-source/blender/`, `art-source/textures/` | This computer |
 | Player and combat | `game/actors/player/`, `game/combat/`, `game/tests/test_player*.gd`, `game/tests/test_combat*.gd` | swarmrun, project `vr-player-combat` |
 | Interface | `game/ui/`, `game/tests/test_ui*.gd` | swarmrun, project `vr-interface` |
 | Enemies and bosses | `game/actors/enemies/`, `game/data/enemies.json`, `game/tests/test_enemy*.gd` | guide, project `vr-enemies` |
 | Quests, dialogue engine, saves | `game/quests/`, `game/save/`, `game/tests/test_quest*.gd`, `game/tests/test_save*.gd` | guide, project `vr-quests-saves` |
 | Sound | `game/audio/`, `art-source/audio/`, `game/tests/test_audio*.gd` | guide, project `vr-sound` |
 | Story, dialogue text, quest data, codex | `review/story.md`, `game/data/quests.json`, `game/data/dialogue/`, `game/data/codex.json`, `game/data/check_data.py` | my-first-space, project `vr-story` |
+| Places in the world: zones, things to use, items, checkpoints, people, fights' positions | `game/places/`, `game/data/places.json`, `game/data/encounters.json`, `game/tests/test_places*.gd` | swarmrun, project `vr-places` |
+| The flight over the ocean | `game/flight/`, `game/tests/test_flight*.gd` | swarmrun, project `vr-flight` |
+| Cinematics | `game/cinematics/`, `game/data/cinematics/`, `game/tests/test_cinematic*.gd` | guide, project `vr-cinematics` |
+| Allies, crowds and animals | `game/actors/allies/`, `game/actors/animals/`, `game/data/allies.json`, `game/data/animals.json`, `game/tests/test_ally*.gd`, `game/tests/test_animal*.gd` | guide, project `vr-allies` |
+| Buildings, ruins, props and weapons | `art-source/props/`, `game/models/props/`, `docs/props.md` | my-first-space, project `vr-buildings` |
+| Whole-game playthrough by a robot, data cross-checks | `tools/playthrough/`, `game/tests/test_flow*.gd`, `review/test-report.md` | swarmrun, project `vr-playthrough` |
 | Player guide and credits | `docs/guide.md`, `docs/credits.md`, `game/data/tips.json` | my-first-space, project `vr-guide` |
 
 Do not edit a file you do not own. Need a change in one? Write it under "Requests" in `review/tasks.md`.
@@ -164,6 +170,38 @@ Step types: `reach` (a zone or trigger id), `interact`, `collect`, `clear` (an e
 Speakers: `hanuman rama lakshmana sugriva vali tara angada jambavan nala nila swayamprabha sampati sita rakshasi vikataksha matanga narrator`.
 
 `Dialogue`: `play(id)`, `advance()`, `active() -> bool`, signals `line_shown(speaker, text, mood)`, `closed(id)`. The interface draws it.
+
+## The world as the others see it
+
+`GameWorld` (`res://world/world.gd`) is a `Node3D` in the group `world`: `terrain.height_at(x, z) -> float`, `terrain.normal_at(x, z) -> Vector3`, `terrain.place(id) -> Vector3`, `terrain.info` (the content of `res://world/terrain/world.json`: named places as `[x, y, z]`, rivers, lakes, falls). The named places, trails and waters are drawn in `art-source/world/layout.py`. A test that needs only heights builds a `WorldTerrain` (`res://world/terrain.gd`, `build()`), which takes under a second.
+
+Three parts lie outside the land:
+
+- **The cave**, floor at about `y = -300`. Entry `(0, -300, 0)`, passage to `(0, -302, -40)`, lamp hall around `(10, -304, -75)` with a radius of 22, lamps at `(-6, -304, -70)`, `(24, -304, -66)`, `(12, -304, -94)`, the watcher's hall around `(-30, -308, -130)` with a radius of 26, the golden garden of Swayamprabha around `(-10, -306, -190)` with a radius of 24, the gate at `(10, -306, -212)`.
+- **The ashoka garden**, open air, centre `(4000, 40, 0)`, radius 40. Seen in a vision only.
+- **The flight**, from `(486, 420, 700)` south over the clouds to `z = 9000`.
+
+Collision layers: 1 world, 2 player, 3 enemy, 4 ally, 5 interact, 6 trigger, 7 climb, 8 water.
+
+## Places
+
+`Places` (`res://places/places.gd`, `Node3D`) builds everything in `game/data/places.json`: `build(world: Node3D)`. It shows only what the present step needs, and it answers `marker_position(id: StringName) -> Vector3` for every marker in `quests.json`. It is the only part that turns the player's presence into `Events.zone_entered`, `interacted`, `item_collected`, `checkpoint_reached`, `dialogue_requested` and `cinematic_requested`.
+
+## Cinematics
+
+`Cinematics` (`res://cinematics/cinematics.gd`, `Node`) listens to `Events.cinematic_requested(id)`, plays `res://data/cinematics/<id>.json`, emits `cinematic_started(id)` and `cinematic_finished(id)`, and then `story_event(<event>)` when the file names one. While it plays, the player has no control (`set_control(false)`) and is `immune`. Ids: `opening`, `rama_test`, `vow`, `vali_arrow`, `army_rally`, `cave_out`, `vision_ashoka`, `wings`, `remember`, `leap`, `ending`.
+
+## Flight
+
+`Flight` (`res://flight/flight.gd`, `Node3D`): `begin(player: Node3D)` takes over the controls and the camera, `finished` is emitted at the end, together with `Events.story_event(&"flight_done")`.
+
+## Allies and animals
+
+`res://actors/allies/ally.tscn`: set `kind` (from `allies.json`) before adding. Team `vanara`, layer 4. `res://actors/animals/animal.tscn`: set `kind` (from `animals.json`). `Crowd` (`res://actors/allies/crowd.gd`): `fill(center, radius, count, kinds)` for hundreds of vanaras that only cheer, sit or run, without physics.
+
+## Props
+
+`res://models/props/<id>.glb`, listed with size, origin and collision in `docs/props.md`. Origin at the middle of the foot, `-Z` is the front. Materials by name: `stone`, `carved`, `gold`, `metal`, `wood`, `bark`, `cloth`, `bone`, `clay`, `leaf`, `glow`, `water`. The game puts its own shaders on these names.
 
 ## Saves
 
