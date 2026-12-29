@@ -7,6 +7,8 @@ const JUNK: Array = [null, true, 3, [], [1, 2], {}, {"a": 1}]
 func _initialize() -> void:
 	await set_up()
 	await _round_trips()
+	await _unheard()
+	await _announce()
 	await _bad_snapshots()
 	_bad_data()
 	_journal()
@@ -87,6 +89,99 @@ func _round_trips() -> void:
 	same(quests.progress()["started"], false, "is not started")
 
 
+## End dialogues come back until they have been heard to the end.
+func _unheard() -> void:
+	forget()
+	quests.start()
+	listen()
+	quests.jump_to("ch1_river", "vow")
+	send("interact", "vow_fire")
+	var saved: Dictionary = through_json(quests.snapshot())
+	same(saved["unheard"], ["ch1_vow"], "the snapshot names the end dialogue")
+	dialogue.advance()
+	dialogue.advance()
+	same(quests.snapshot()["unheard"].is_empty(), true, "heard to the end")
+	quests.restore(saved)
+	news()
+	await process_frame
+	same(news(), ["ask ch1_vow", "mood forest", "step ch2_forest/enter", "ask ch2_after_first_duel"] as Array[String],
+		"the end dialogue comes back before the next start dialogue")
+	listen()
+	same(news(), ["closed ch1_vow", "finished ch1_vow", "closed ch2_after_first_duel", "finished ch2_after_first_duel"] as Array[String],
+		"both are heard, in order")
+
+	quests.restore(saved)
+	news()
+	send("reach", "matanga_forest")
+	await process_frame
+	same(news(), ["flag ch2/enter", "step ch2_forest/tiger", "ask ch1_vow"] as Array[String], "not lost when the step ends in the frame of the load")
+	quests.start()
+	same(quests.snapshot()["unheard"].is_empty(), true, "a new journey owes nothing")
+
+	var old := saved.duplicate(true)
+	old.erase("unheard")
+	same(quests.restore(old), true, "a snapshot from before there was an unheard list")
+	news()
+	await process_frame
+	same(news(), ["mood forest", "step ch2_forest/enter", "ask ch2_after_first_duel"] as Array[String], "loads as it did")
+
+	listen()
+	quests.jump_to("ch7_leap", "flight")
+	listen()
+	send("event", "flight_done")
+	quests.restore(through_json(quests.snapshot()))
+	news()
+	await process_frame
+	same(news(), ["ask ch7_end"] as Array[String], "the last dialogue comes back after the end too, without completing again")
+	listen()
+
+
+## A scene built after a load or a new game asks to hear it again.
+func _announce() -> void:
+	var shown: Array[String] = []
+	var note := func(_s: String, text: String, _m: String) -> void: shown.append(text)
+	forget()
+	quests.start()
+	dialogue.advance()
+	news()
+	dialogue.line_shown.connect(note)
+	var before: Dictionary = quests.snapshot()
+	quests.announce()
+	same(news(), ["mood dawn", "step ch1_river/pray"] as Array[String], "mood and step, no chapter card and no new request")
+	same(shown, ["Last line of ch1_wake."] as Array[String], "the open line, not the first one")
+	same(quests.snapshot(), before, "nothing moved")
+	listen()
+	shown.clear()
+	news()
+	quests.announce()
+	same(shown.is_empty(), true, "no line when no dialogue is open")
+	same(news(), ["mood dawn", "step ch1_river/pray"] as Array[String], "a heard dialogue is not asked for again")
+
+	quests.restore(through_json(before))
+	news()
+	quests.announce()
+	same(news(), [] as Array[String], "in the frame of a load it waits")
+	await process_frame
+	same(news(), ["mood dawn", "step ch1_river/pray", "ask ch1_wake"] as Array[String], "so that all is announced once")
+	listen()
+
+	quests.jump_to("ch1_river", "scouts")
+	save.flags.record("encounter/scouts")
+	news()
+	quests.announce()
+	same(at(), "ch1_river/scouts", "it does not finish a step")
+	same(news(), ["step ch1_river/scouts"] as Array[String], "not even one that is ready to finish")
+
+	quests.jump_to("ch7_leap", "flight")
+	listen()
+	send("event", "flight_done")
+	listen()
+	news()
+	quests.announce()
+	same(news(), [] as Array[String], "nothing to announce after the end")
+	dialogue.line_shown.disconnect(note)
+
+
 func _bad_snapshots() -> void:
 	quests.jump_to("ch2_forest", "flowers")
 	send("collect", "gajapushpi")
@@ -97,12 +192,14 @@ func _bad_snapshots() -> void:
 		["version", 2], ["version", 1.5], ["version", "1"], ["chapter", "ch9"], ["chapter", 1], ["chapter", ""],
 		["step", "nowhere"], ["step", ""], ["step", null], ["count", -1], ["count", 0.5], ["count", "2"], ["count", INF], ["count", NAN], ["count", 1],
 		["opened", 1], ["finished", "no"], ["finished", true], ["items", []], ["items", {"gajapushpi": -1}],
-		["items", {"gajapushpi": "3"}], ["items", {"gajapushpi": 1e300}], ["items", {3: 1}],
+		["items", {"gajapushpi": "3"}], ["items", {"gajapushpi": 1e300}], ["items", {3: 1}], ["unheard", [1]], ["unheard", [""]],
 	]:
 		var copy := good.duplicate(true)
 		copy[change[0]] = change[1]
 		bad.append(copy)
 	for key: String in good:
+		if key == "unheard":
+			continue
 		var copy := good.duplicate(true)
 		copy.erase(key)
 		bad.append(copy)

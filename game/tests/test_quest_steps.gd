@@ -9,6 +9,7 @@ func _initialize() -> void:
 	_order_of_signals()
 	_out_of_order()
 	_collecting()
+	_saved_at_once()
 	_events_inside_signals()
 	finish("quest_steps")
 
@@ -128,6 +129,27 @@ func _collecting() -> void:
 	same(at(), "ch2_forest/raiders", "seven were left, five of them pay for a second round")
 	quests.jump_to("ch2_forest", "flowers")
 	same(quests.current()["done"], 2, "used flowers are not counted again")
+
+
+## What a listener finds in a snapshot made while a step is being announced.
+func _saved_at_once() -> void:
+	forget()
+	quests.start()
+	quests.jump_to("ch1_river", "vow")
+	var saved: Array = []
+	var world := func(key: String) -> void:
+		if key == "ch1/vow":
+			send("collect", "mango")
+			send("clear", "ambush")
+	var keep := func(_c: StringName) -> void: saved.append([quests.snapshot()["items"].get("mango", 0), save.flags.contains("encounter/ambush")])
+	events.flag_recorded.connect(world)
+	events.chapter_completed.connect(keep)
+	send("interact", "vow_fire")
+	events.flag_recorded.disconnect(world)
+	events.chapter_completed.disconnect(keep)
+	same(saved, [[1, true]], "an item and a fight that answer the last flag are in the save")
+	same(at(), "ch2_forest/enter", "and move nothing on")
+	listen()
 
 
 func _events_inside_signals() -> void:

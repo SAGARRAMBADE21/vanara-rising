@@ -98,6 +98,12 @@ func active() -> bool:
 	return _id != &""
 
 
+## Shows the open line again, for an interface that was not there the first time.
+func repeat_line() -> void:
+	if active():
+		_show_line()
+
+
 ## Drops the open dialogue and the queue. `closed` is emitted for the interface,
 ## but not `Events.dialogue_finished`, because nobody heard it to the end.
 func clear() -> void:

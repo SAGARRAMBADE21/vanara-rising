@@ -16,9 +16,11 @@ var _count := 0  # events counted for the current step, of every type but `colle
 var _items: Dictionary = {}  # item id -> collected and not yet used by a step
 var _visit := 0  # grows with every change of step
 var _opened := false  # the start dialogue of the current step has been heard
+var _unheard: Array[String] = []  # end dialogues asked for and not yet heard to the end
 var _inbox: Array[Callable] = []
 var _busy := false
-var _announcing := false
+var _announcing := false  # a restored step has not been announced yet
+var _deferred := false
 
 
 func _ready() -> void:
@@ -26,7 +28,9 @@ func _ready() -> void:
 	Events.interacted.connect(func(id: StringName) -> void: _receive("interact", id))
 	Events.item_collected.connect(func(id: StringName, amount: int) -> void: _receive("collect", id, amount))
 	Events.encounter_cleared.connect(func(id: StringName) -> void: _receive("clear", id))
-	Events.dialogue_finished.connect(func(id: StringName) -> void: _receive("talk", id))
+	Events.dialogue_finished.connect(func(id: StringName) -> void:
+		_unheard.erase(String(id))
+		_receive("talk", id))
 	Events.story_event.connect(func(id: StringName) -> void: _receive("event", id))
 	if FileAccess.file_exists(SOURCE):
 		load_data(SOURCE)
@@ -52,6 +56,7 @@ func load_data(path: String) -> bool:
 				step[key] = step.get(key, "")
 	_place(-1, 0)
 	_items = {}
+	_unheard = []
 	return true
 
 
@@ -121,6 +126,7 @@ func start() -> void:
 		return
 	_run(func() -> void:
 		_items = {}
+		_unheard = []
 		_place(0, 0)
 		Dialogue.clear()
 		_enter())
@@ -173,6 +179,7 @@ func jump_to(chapter_id: String, step_id: String) -> bool:
 	if at.x < 0:
 		return false
 	_run(func() -> void:
+		_unheard = []
 		_place(at.x, at.y)
 		Dialogue.clear()
 		_enter())
@@ -182,7 +189,7 @@ func jump_to(chapter_id: String, step_id: String) -> bool:
 func snapshot() -> Dictionary:
 	var at := current()
 	return {"version": VERSION, "chapter": at.get("chapter_id", ""), "step": at.get("id", ""),
-		"count": _count, "opened": _opened, "items": _items.duplicate(), "finished": _is_finished()}
+		"count": _count, "opened": _opened, "unheard": _unheard.duplicate(), "items": _items.duplicate(), "finished": _is_finished()}
 
 
 ## True when `restore` would accept this value. Changes nothing.
@@ -198,6 +205,9 @@ func can_restore(value: Variant) -> bool:
 	for item: Variant in value["items"]:
 		if not (item is String or item is StringName) or not _is_whole(value["items"][item]):
 			return false
+	var unheard: Variant = value.get("unheard", [])  # missing in saves from before there was one
+	if not unheard is Array or not unheard.all(_is_text):
+		return false
 	if value["chapter"] == "" and value["step"] == "":
 		return value["count"] == 0
 	var at := _find(value["chapter"], value["step"])
@@ -223,23 +233,51 @@ func restore(value: Variant) -> bool:
 		_place(at.x, at.y)
 	_count = int(value["count"])
 	_opened = value["opened"]
+	_unheard.assign(value.get("unheard", []))
 	_items = {}
 	for item: Variant in value["items"]:
 		_items[String(item)] = int(value["items"][item])
 	Dialogue.clear()
 	_announcing = true
-	_announce_restored.call_deferred()
+	if not _deferred:
+		_deferred = true
+		_run.bind(_announce_restored).call_deferred()
 	return true
 
 
+## For a scene that has just been built: emits the mood, the step and the open dialogue line again.
+## Moves nothing on. In the frame of a restore it does nothing, because the announcement is still to come.
+func announce() -> void:
+	if not _announcing:
+		_run(_repeat)
+
+
+func _repeat() -> void:
+	if _is_running():
+		_announce_step()
+	Dialogue.repeat_line()
+
+
 func _announce_restored() -> void:
+	_deferred = false
+	for id: String in _unheard.duplicate():
+		Events.dialogue_requested.emit(StringName(id))
 	if _announcing and _is_running():
-		_run(_announce)
+		_announce()
 	_announcing = false
 
 
 func _receive(type: String, id: StringName, amount := 1) -> void:
-	_run(_handle.bind(type, String(id), amount, _visit))
+	# Items and fights count whenever they come. They are noted at once,
+	# or a save made while a step is being announced would miss them.
+	if type == "collect" and amount > 0:
+		_items[String(id)] = mini(_items.get(String(id), 0) + amount, MOST)
+	elif type == "clear":
+		var was_busy := _busy
+		_busy = true  # what a listener of the flag sends has to wait
+		Save.flags.record("encounter/" + id)
+		_busy = was_busy
+	_run(_handle.bind(type, String(id), _visit))
 
 
 ## Signals can cause new events before they return. Those wait here, so that one step
@@ -250,22 +288,15 @@ func _run(work: Callable) -> void:
 		return
 	_busy = true
 	while not _inbox.is_empty():
-		_inbox.pop_front().call()
-		while _is_running() and _done() >= _now()["count"]:
+		var next: Callable = _inbox.pop_front()
+		next.call()
+		while next != _repeat and _is_running() and _done() >= _now()["count"]:
 			_complete()
 	_busy = false
 
 
-func _handle(type: String, id: String, amount: int, visit: int) -> void:
-	match type:
-		"collect":
-			if amount > 0:
-				_items[id] = mini(_items.get(id, 0) + amount, MOST)
-			return
-		"clear":
-			_flags().record("encounter/" + id)
-			return
-	if not _is_running() or visit != _visit:
+func _handle(type: String, id: String, visit: int) -> void:
+	if type in ["collect", "clear"] or not _is_running() or visit != _visit:
 		return
 	var step := _now()
 	if type == "talk" and id == step["start_dialogue"]:
@@ -280,7 +311,7 @@ func _done() -> int:
 		"collect":
 			return _items.get(step["target"], 0)
 		"clear":
-			return 1 if _flags().contains("encounter/" + step["target"]) else 0
+			return 1 if Save.flags.contains("encounter/" + step["target"]) else 0
 	return _count
 
 
@@ -296,8 +327,9 @@ func _complete() -> void:
 	else:
 		_place(_chapter, _step + 1)
 	for flag: String in step["flags"]:
-		_flags().record(flag)
+		Save.flags.record(flag)
 	if step["end_dialogue"] != "":
+		_unheard.append(step["end_dialogue"])
 		Events.dialogue_requested.emit(StringName(step["end_dialogue"]))
 	if ends_chapter:
 		Events.chapter_completed.emit(StringName(chapter["id"]))
@@ -316,11 +348,16 @@ func _enter() -> void:
 
 func _announce() -> void:
 	var step := _now()
+	_announce_step()
+	if step["start_dialogue"] != "" and not _opened:
+		Events.dialogue_requested.emit(StringName(step["start_dialogue"]))
+
+
+func _announce_step() -> void:
+	var step := _now()
 	if step["mood"] != "":
 		Events.mood_requested.emit(StringName(step["mood"]), MOOD_SECONDS)
 	Events.quest_step_changed.emit(StringName(_chapters[_chapter]["id"]), StringName(step["id"]), step["text"])
-	if step["start_dialogue"] != "" and not _opened:
-		Events.dialogue_requested.emit(StringName(step["start_dialogue"]))
 
 
 func _place(chapter: int, step: int) -> void:
@@ -343,10 +380,6 @@ func _find(chapter_id: String, step_id: String) -> Vector2i:
 
 func _now() -> Dictionary:
 	return _chapters[_chapter]["steps"][_step]
-
-
-func _flags() -> WorldFlags:
-	return Save.get("flags")
 
 
 func _is_running() -> bool:
