@@ -75,12 +75,8 @@ func check_fits(top: Node) -> void:
 
 
 const QUESTS := """extends Node
-var now := {}
-func current() -> Dictionary: return now
-func chapters() -> Array: return [
-	{"id": "a", "title": "First", "steps": [{"id": "a1", "text": "Pray"}, {"id": "a2", "text": "Leap"}]},
-	{"id": "b", "title": "Second", "steps": [{"id": "b1", "text": "Enter"}, {"id": "b2", "text": "Gather"}, {"id": "b3", "text": "Secret"}]},
-	{"id": "c", "title": "Third", "steps": [{"id": "c1", "text": "Hidden"}]}]
+var list: Variant = []
+func chapters() -> Variant: return list
 """
 const SAVE := """extends Node
 class Flags:
@@ -93,41 +89,54 @@ func _initialize() -> void:
 	root.size = Vector2i(1920, 1080)
 	await process_frame
 	own_settings()
+
+	# The real service with the game's own quests.
+	var real := root.get_node("Quests")
+	var journal := await show_journal("res://missing.json")
+	check(texts(journal).contains("No chapter") and not journal.get_node("%Objective").visible, "nothing before the start")
+	journal.free()
+	check(real.jump_to("ch2_forest", "flowers"), "the service knows the outline")
+	journal = await show_journal("res://missing.json")
+	var now: Dictionary = real.current()
+	check(journal.get_node("%Objective").text == "Objective:  " + now["text"], "the objective is the current step")
+	check(journal.get_node("%EntryTitle").text == now["chapter_title"], "it opens at the current chapter")
+	check(journal.get_node("%EntryText").text.count("Done:") == 2 and journal.get_node("%EntryText").text.ends_with("Now:  " + now["text"]),
+			"two steps done and one current: " + journal.get_node("%EntryText").text)
+	check(journal.get_node("%List").find_children("*", "Button", true, false).size() == 2, "two chapters so far")
+	check_fits(journal)
+	journal.free()
+	check(real.restore({"version": 1, "chapter": "", "step": "", "count": 0, "opened": false, "items": {}, "finished": true}), "the end")
+	journal = await show_journal("res://missing.json")
+	check(journal.get_node("%List").find_children("*", "Button", true, false).size() == 7, "all seven chapters after the end")
+	check(not journal.get_node("%Objective").visible and not journal.get_node("%EntryText").text.contains("Now:"), "and no objective")
+	check_fits(journal)
+	journal.free()
+
 	fake("Save", "extends Node")
 	fake("Quests", "extends Node")
-	var journal := await show_journal("res://missing.json")
+	journal = await show_journal("res://missing.json")
 	check(texts(journal).contains("No chapter"), "empty services and no codex are no trouble")
 	check(root.gui_get_focus_owner() == journal.get_node("%Back"), "Back has the focus")
 	journal.free()
 
 	fake("Save", SAVE)
 	var quests := fake("Quests", QUESTS)
-	journal = await show_journal("res://missing.json")
-	check(texts(journal).contains("No chapter"), "no chapter before the start or after the end")
-	journal.free()
-
 	# Answers in a shape nobody expects show nothing, and never the whole story.
-	for strange: Dictionary in [{"chapter": "b"}, {"chapter_id": "zz", "step_id": "b2"}, {"chapter_id": null}]:
-		quests.now = strange
+	for strange: Variant in [null, 7, {}, [7, {}, {"title": "Secret"}, {"title": "Secret", "state": "odd"}]]:
+		quests.list = strange
 		journal = await show_journal("res://missing.json")
-		check(texts(journal).contains("No chapter"), "%s shows no chapter" % strange)
+		check(texts(journal).contains("No chapter") and not texts(journal).contains("Secret"), "no trouble with %s" % [strange])
 		journal.free()
-	quests.now = {"chapter_id": "b", "step_id": "zz"}
+	quests.list = [{"title": "Bare", "state": "current"}]
 	journal = await show_journal("res://missing.json")
-	check(journal.get_node("%EntryTitle").text == "Second", "an unknown step still shows its chapter")
-	check(journal.get_node("%EntryText").text.is_empty(), "but gives no steps away")
-	check(not journal.get_node("%Objective").visible, "and no objective")
+	check(journal.get_node("%EntryTitle").text == "Bare" and not journal.get_node("%Objective").visible, "a chapter without steps")
 	journal.free()
-	for source: String in ["func current(): return null\nfunc chapters(): return []",
-			"func current(): return {'chapter_id': 'a'}\nfunc chapters(): return null",
-			"func current(): return {'chapter_id': 'a'}\nfunc chapters(): return [7, {}, {'id': 'x'}]"]:
-		fake("Quests", "extends Node\n" + source)
-		journal = await show_journal("res://missing.json")
-		check(texts(journal).contains("No chapter"), "no trouble with: " + source)
-		journal.free()
-	quests = fake("Quests", QUESTS)
 
-	quests.now = {"chapter_id": "b", "step_id": "b2"}
+	quests.list = [
+		{"title": "First", "state": "done", "steps": [{"text": "Pray", "state": "done"}, {"text": "Leap", "state": "done"}]},
+		{"title": "Second", "state": "current", "steps": [{"text": "Enter", "state": "done"},
+			{"text": "Gather", "state": "current"}, {"text": "Secret", "state": "ahead"}]},
+		{"title": "Third", "state": "ahead", "steps": [{"text": "Hidden", "state": "ahead"}]}]
 	write(folder.get_current_dir().path_join("codex.json"), JSON.stringify([
 		{"id": "x", "title": "The Sun", "text": "word ".repeat(80), "unlock": "a/prayed"},
 		{"id": "y", "title": "Unmet", "text": "Not yet", "unlock": "c/met"},

@@ -1,45 +1,30 @@
 extends RefCounted
-## The only place in the interface that knows the shapes Quests answers with.
-## They are not settled yet, so anything missing or unknown counts as nothing to show.
+## The only place in the interface that knows the shape of Quests.chapters().
+## Anything missing or unknown counts as still ahead, so that it gives nothing away.
 
 
 ## The chapters up to the current one: [{title, steps: [{text, done}]}]. Later steps are left out.
 static func so_far(quests: Node) -> Array[Dictionary]:
-	var nothing: Array[Dictionary] = []
-	if not quests or not quests.has_method("chapters") or not quests.has_method("current"):
-		return nothing
-	var now: Variant = quests.call("current")
-	var chapters: Variant = quests.call("chapters")
-	if not now is Dictionary or not chapters is Array:
-		return nothing
 	var log: Array[Dictionary] = []
-	for chapter: Variant in chapters:
-		if not chapter is Dictionary or not chapter.has("id"):
-			continue
-		var here: bool = str(chapter["id"]) == str(now.get("chapter_id", ""))
-		var steps := _steps(chapter.get("steps"), str(now.get("step_id", "")) if here else "")
-		if here and (steps.is_empty() or steps[-1]["done"]):
-			steps.clear()  # an unknown step: better none than all of them
+	for chapter in _reached(quests.call("chapters") if quests and quests.has_method("chapters") else null):
+		var steps: Array[Dictionary] = []
+		for step in _reached(chapter.get("steps")):
+			steps.append({"text": str(step.get("text", "")), "done": step["state"] == "done"})
 		log.append({"title": str(chapter.get("title", "")), "steps": steps})
-		if here:
-			return log
-	return nothing  # an unknown chapter must not give the whole story away
+	return log
 
 
-## The text of the current step, from what so_far() answered.
+## The text of the current step, from what so_far() answered. Empty when none is under way.
 static func objective(chapters: Array[Dictionary]) -> String:
-	if chapters.is_empty() or chapters[-1]["steps"].is_empty():
+	if chapters.is_empty() or chapters[-1]["steps"].is_empty() or chapters[-1]["steps"][-1]["done"]:
 		return ""
 	return chapters[-1]["steps"][-1]["text"]
 
 
-static func _steps(from: Variant, current: String) -> Array[Dictionary]:
-	var steps: Array[Dictionary] = []
-	if from is Array:
-		for step: Variant in from:
-			if step is Dictionary:
-				var done := current.is_empty() or str(step.get("id", "")) != current
-				steps.append({"text": str(step.get("text", "")), "done": done})
-				if not done:
-					break
-	return steps
+static func _reached(list: Variant) -> Array[Dictionary]:
+	var reached: Array[Dictionary] = []
+	if list is Array:
+		for part: Variant in list:
+			if part is Dictionary and str(part.get("state")) in ["done", "current"]:
+				reached.append(part)
+	return reached
