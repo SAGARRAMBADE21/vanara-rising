@@ -1,0 +1,46 @@
+{
+  "origin": [10, -306, -212],
+  "ground": false,
+  "yaw": 0,
+  "actors": [
+    {"id": "swayamprabha", "model": "swayamprabha", "at": [1.5, 0, -0.9], "yaw": 149.0},
+    {"id": "hanuman", "model": "hanuman", "at": [0, 0, 1.6], "yaw": 0},
+    {"id": "angada", "model": "angada", "at": [-1.1, 0, 3.0], "yaw": 0},
+    {"id": "jambavan", "model": "jambavan", "at": [0.9, 0, 3.7], "yaw": 0}
+  ],
+  "shots": [
+    {"seconds": 4, "from": {"at": [-2.2, 1.5, -1.5], "look": [0.9, 1.4, 0.25], "fov": 46}, "to": {"at": [-1.9, 1.5, -1.4], "look": [0.8, 1.45, 0.35], "fov": 43}, "ease": "in_out", "sway": 0.1},
+    {"seconds": 3.6, "from": {"at": [-0.5, 1.72, -0.9], "look": [0, 1.8, 1.6], "fov": 32}, "to": {"at": [-0.35, 1.76, -0.5], "look": [0, 1.84, 1.6], "fov": 28}, "ease": "in_out", "sway": 0.05},
+    {"seconds": 4.4, "from": {"at": [-107.6, 374.35, 890.4], "look": [-105.4, 373.25, 904], "fov": 52}, "to": {"at": [-107.2, 374.95, 889.4], "look": [-105.6, 373.25, 904], "fov": 54}, "ease": "out", "sway": 0.15}
+  ],
+  "cues": [
+    {"time": 0, "actor": "hanuman", "do": "look", "target": "swayamprabha"},
+    {"time": 0, "actor": "angada", "do": "look", "target": "swayamprabha"},
+    {"time": 0.3, "actor": "swayamprabha", "do": "act", "anim": "talk", "seconds": 3.4},
+    {"time": 3.6, "actor": "swayamprabha", "do": "turn", "yaw": 0, "seconds": 1.4},
+    {"time": 4.2, "actor": "hanuman", "do": "look", "at": [0, 1.6, -6]},
+    {"time": 4.3, "actor": "hanuman", "do": "hold", "anim": "pray"},
+    {"time": 7.4, "actor": "hanuman", "do": "move", "to": [-106, 372.05, 897], "seconds": 0},
+    {"time": 7.4, "actor": "hanuman", "do": "turn", "yaw": 180, "seconds": 0},
+    {"time": 7.4, "actor": "hanuman", "do": "look", "at": [-106, 372.05, 1080]},
+    {"time": 7.4, "actor": "angada", "do": "move", "to": [-108.2, 372.05, 894.6], "seconds": 0},
+    {"time": 7.4, "actor": "angada", "do": "turn", "yaw": 180, "seconds": 0},
+    {"time": 7.4, "actor": "angada", "do": "look", "at": [-106, 372.05, 1080]},
+    {"time": 7.4, "actor": "jambavan", "do": "move", "to": [-103.4, 372.05, 893.8], "seconds": 0},
+    {"time": 7.4, "actor": "jambavan", "do": "turn", "yaw": 180, "seconds": 0},
+    {"time": 7.4, "actor": "jambavan", "do": "look", "at": [-106, 372.05, 1080]},
+    {"time": 7.4, "actor": "hanuman", "do": "release", "anim": "pray"},
+    {"time": 9.6, "actor": "hanuman", "do": "move", "to": [-106, 372.05, 898.6], "seconds": 1.8}
+  ],
+  "events": [
+    {"time": 0, "mood": "cave", "seconds": 0},
+    {"time": 0, "fade": 1, "seconds": 0, "color": "#000000"},
+    {"time": 0.05, "fade": 0, "seconds": 0.7},
+    {"time": 2.6, "effect": "gate_light", "at": [0, 2.2, -5], "seconds": 4.6},
+    {"time": 3.4, "sfx": "bell", "at": [0, 2, -5]},
+    {"time": 5.4, "fade": 1, "seconds": 0.9},
+    {"time": 6.6, "mood": "golden", "seconds": 0},
+    {"time": 7.3, "fade": 1, "seconds": 0.9, "color": "#ffffff"},
+    {"time": 8.6, "fade": 0, "seconds": 1.8, "color": "#ffffff"}
+  ]
+}
