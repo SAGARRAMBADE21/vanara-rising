@@ -23,7 +23,7 @@ Reverence is a rule of the design, not decoration. Hanuman, Rama, Lakshmana, Sit
 | Story, dialogue text, quest data, codex | `review/story.md`, `game/data/quests.json`, `game/data/dialogue/`, `game/data/codex.json`, `game/data/check_data.py` | my-first-space, project `vr-story` |
 | Places in the world: zones, things to use, items, checkpoints, people, fights' positions | `game/places/`, `game/data/places.json`, `game/data/encounters.json`, `game/tests/test_places*.gd` | swarmrun, project `vr-places` |
 | The flight over the ocean | `game/flight/`, `game/tests/test_flight*.gd` | swarmrun, project `vr-flight` |
-| Cinematics | `game/cinematics/`, `game/data/cinematics/`, `game/tests/test_cinematic*.gd` | guide, project `vr-cinematics` |
+| Cinematics | `game/cinematics/`, `game/data/cinematics/`, `game/tests/test_cinematic*.gd` | my-first-space, project `vr-cinematics` |
 | Allies, crowds and animals | `game/actors/allies/`, `game/actors/animals/`, `game/data/allies.json`, `game/data/animals.json`, `game/tests/test_ally*.gd`, `game/tests/test_animal*.gd` | guide, project `vr-allies` |
 | Buildings, ruins, props and weapons | `art-source/props/`, `game/models/props/`, `docs/props.md` | my-first-space, project `vr-buildings` |
 | Whole-game playthrough by a robot, data cross-checks | `tools/playthrough/`, `game/tests/test_flow*.gd`, `review/test-report.md` | swarmrun, project `vr-playthrough` |

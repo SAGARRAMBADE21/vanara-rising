@@ -20,3 +20,7 @@ for path in list((GAME / "textures").glob("*.webp")) + list((GAME / "textures").
     write(path, "texture", "CompressedTexture2D", compress__mode=2, compress__high_quality=True, compress__normal_map=2, mipmaps__generate=True, detect_3d__compress_to=0)
 for path in (GAME / "world/terrain").glob("*.png"):
     write(path, "texture", "CompressedTexture2D", compress__mode=0, compress__normal_map=2, mipmaps__generate=True, detect_3d__compress_to=0)
+for path in (GAME / "models/nature").glob("*.png"):
+    write(path, "texture", "CompressedTexture2D", compress__mode=2, compress__high_quality=True, compress__normal_map=2, mipmaps__generate=True, detect_3d__compress_to=0)
+for path in (GAME / "models").rglob("*.glb"):
+    write(path, "scene", "PackedScene", meshes__generate_lods=False, meshes__ensure_tangents=False, meshes__create_shadow_meshes=True, meshes__light_baking=0)

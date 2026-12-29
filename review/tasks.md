@@ -12,9 +12,9 @@ Who does what. Each project keeps to its own files, listed in [docs/contracts.md
 | Enemies and bosses | guide, `vr-enemies` | Claude Code and Codex | in progress |
 | Quests, dialogue engine, saves | guide, `vr-quests-saves` | Codex and Claude Code | in progress |
 | Sound | guide, `vr-sound` | Claude Code and Codex | in progress |
-| Story, dialogue, quest data | my-first-space, `vr-story` | Claude Code | in progress |
+| Story, dialogue, quest data | my-first-space, `vr-story` | Claude Code | done |
 | Player guide and credits | my-first-space, `vr-guide` | Claude Code | done, to revisit when the player code is in |
-| Zones, things to use, items, checkpoints, fights' positions | swarmrun, `vr-places` | Claude Code and Codex | starting |
+| Zones, things to use, items, checkpoints, fights' positions | swarmrun, `vr-places` | Claude Code and Codex | in progress |
 | The flight over the ocean | swarmrun, `vr-flight` | Claude Code and Codex | in progress |
 | Playthrough by a robot, data cross-checks | swarmrun, `vr-playthrough` | Codex and Claude Code | in progress |
 | Cinematics | guide, `vr-cinematics` | Claude Code and Codex | in progress |

@@ -28,8 +28,7 @@ func _initialize() -> void:
 	await process_frame
 	var first := root.get_node_or_null("Fade")
 	_check(first != null and first.get_child(0).color.a > 0, "starts black while root is busy")
-	await create_timer(0.15).timeout
-	_check(startup.done, "startup fade returns")
+	await _check_eventually(func() -> bool: return startup.done, "startup fade returns")
 	startup.free()
 	if first == null:
 		quit(1)
@@ -37,8 +36,8 @@ func _initialize() -> void:
 	paused = true
 	Engine.time_scale = 0
 	fades.to_black(0.02)
-	await create_timer(0.1, true, false, true).timeout
-	_check(first.get_child(0).color == Color.BLACK, "unscaled fade")
+	await _check_eventually(func() -> bool: return first.get_child(0).color == Color.BLACK,
+			"unscaled fade")
 	Engine.time_scale = 1
 	root.remove_child(first)
 	await fades.to_black(0.05)
@@ -51,10 +50,8 @@ func _initialize() -> void:
 	OS.delay_msec(250)  # The new scene keeps building after starting its fade.
 	await process_frame
 	_check(ground.color.a > 0 and ground.color.a < 1, "long first frame preserves fade")
-	var deadline := Time.get_ticks_msec() + 2000
-	while layer.visible and Time.get_ticks_msec() < deadline:
-		await process_frame
-	_check(not layer.visible and ground.color.a == 0, "hidden when transparent")
+	await _check_eventually(func() -> bool: return not layer.visible and ground.color.a == 0,
+			"hidden when transparent")
 	await fades.to_white(0.02)
 	_check(layer.visible and ground.color == Color.WHITE, "white")
 	settings.get("_values")["reduced_flash"] = true
@@ -79,6 +76,14 @@ func _initialize() -> void:
 	if not failed:
 		print("OK ui_fade ", checks)
 	quit(int(failed))
+
+
+# A SceneTreeTimer counts the frame that created it. Fades cap each frame's progress.
+func _check_eventually(condition: Callable, what: String) -> void:
+	var deadline := Time.get_ticks_msec() + 2000
+	while not condition.call() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_check(condition.call(), what)
 
 
 func _check(ok: bool, what: String) -> void:
