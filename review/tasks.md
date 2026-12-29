@@ -65,6 +65,7 @@ From Places:
 
 ## Contract changes
 
+- Enemies: `docs/contracts.md` now says what the three bosses emit, how Vali yields and what a ground shock is.
 - Enemies: `docs/contracts.md` now names `vr-places` as owner of `encounters.json`, limits quest fights to their active `clear` step and delays the duel flag and clear signal until Vali's arrow finishes. A missing cinematic player gets 30 ticks to start.
 - Combat: `docs/contracts.md` now says how to build a fighter, the methods of `Combatant` (with the new signal `pushed`), the keys of `receive(hit)` and of `combat_outcome`, and that `StrikeExecutor` emits it. Nothing that was there changed.
 - Places: the format of `places.json` and what Places listens to are now in `docs/contracts.md`.

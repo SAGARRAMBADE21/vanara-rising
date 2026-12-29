@@ -80,6 +80,11 @@ func _roar(done: Callable) -> void:
 	Events.camera_shake.emit(0.4)
 
 
+## A boss runs in for a short blow, or it would only use its long ones from where it circles.
+func _fits(attack: Dictionary, distance: float) -> bool:
+	return distance >= attack.range[0]
+
+
 func _finished() -> void:
 	if _attack.has("then") and _enemy.senses.clear and not _phase_due():
 		_attack = _named(_attack.then)
@@ -132,8 +137,6 @@ func _show() -> void:
 	_shown = true
 	Events.boss_shown.emit(_enemy.kind, _enemy.data.title)
 	Events.boss_health.emit(_enemy.combatant.health, _enemy.combatant.max_health)
-	if phase > 1:
-		Events.boss_phase.emit(_enemy.kind, phase)
 
 
 func _hide() -> void:

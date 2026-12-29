@@ -276,8 +276,7 @@ func _place(target: Node3D) -> Vector3:
 ## One of the attacks that reach from here, or any attack when none does.
 func _pick(distance: float) -> Dictionary:
 	var openers: Array = _enemy.data.attacks.filter(_opens)
-	var fitting := openers.filter(
-		func(attack: Dictionary) -> bool: return distance >= attack.range[0] and distance <= attack.range[1])
+	var fitting := openers.filter(_fits.bind(distance))
 	if fitting.is_empty():
 		fitting = openers
 	var total := 0.0
@@ -294,6 +293,10 @@ func _pick(distance: float) -> Dictionary:
 ## Whether it may begin with this attack. One without a weight only follows another.
 func _opens(attack: Dictionary) -> bool:
 	return attack.weight > 0
+
+
+func _fits(attack: Dictionary, distance: float) -> bool:
+	return distance >= attack.range[0] and distance <= attack.range[1]
 
 
 func _ask_for_feint() -> void:
