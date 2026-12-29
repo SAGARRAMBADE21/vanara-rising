@@ -1,0 +1,50 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="Vanara Rising"
+config/description="The rise of the Vanara army. A third-person action adventure after the Kishkindha Kand."
+config/version="0.1.0"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[autoload]
+
+Events="*res://core/events.gd"
+Settings="*res://core/settings.gd"
+Save="*res://save/save_service.gd"
+Quests="*res://quests/quest_service.gd"
+Dialogue="*res://quests/dialogue_service.gd"
+Sound="*res://audio/sound_service.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="player"
+3d_physics/layer_3="enemy"
+3d_physics/layer_4="ally"
+3d_physics/layer_5="interact"
+3d_physics/layer_6="trigger"
+3d_physics/layer_7="climb"
+3d_physics/layer_8="water"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+common/physics_interpolation=true
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/use_taa=false
+textures/canvas_textures/default_texture_filter=1
