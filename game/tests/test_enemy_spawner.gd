@@ -64,6 +64,7 @@ func _initialize() -> void:
     _check(spawner.get_child_count() == 2 and shards == 1, "second wave")
     spawner.get_child(1).finish()
     spawner.get_child(0).health = 1
+    var partial: Dictionary = spawner.flags.snapshot()
     _check(cleared.is_empty() and shards == 2, "one fighter remains")
     events.player_kneeling.emit()
     events.player_kneeling.emit()
@@ -84,13 +85,20 @@ func _initialize() -> void:
     spawner.get_child(0).finish()
     _check(shards == 3 and cleared == [&"scouts"], "exactly three shards and one clear")
     _check(spawner.flags.contains("encounter/scouts"), "clear flag recorded")
+    var snapshot: Dictionary = spawner.flags.snapshot()
+    spawner.flags.restore(partial)
+    await process_frame
+    await physics_frame
+    await physics_frame
+    _check(started.size() == 3 and spawner.get_child_count() == 1 and
+        not spawner.get_child(0).reward, "older save restarts wave one without another shard")
+    spawner.flags.restore(snapshot)
     events.player_kneeling.emit()
     events.player_restored.emit(&"camp")
     await process_frame
     await physics_frame
     await physics_frame
-    _check(started.size() == 2 and spawner.get_child_count() == 0, "no respawn after clear")
-    var snapshot: Dictionary = spawner.flags.snapshot()
+    _check(started.size() == 3 and spawner.get_child_count() == 0, "no respawn after clear")
     spawner.queue_free()
     await process_frame
     spawner = script.new()

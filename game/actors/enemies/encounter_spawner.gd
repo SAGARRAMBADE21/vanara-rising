@@ -85,6 +85,7 @@ func _finished(enemy: Node, fight: Encounter, reward_key: String) -> void:
     if enemy.kind != &"vali":
         _record(reward_key)
     if fight.remaining == 0 and fight.wave == fight.waves.size() - 1:
+        fight.wave = -1
         _record(fight.flag)
         Events.encounter_cleared.emit(fight.id)
 
