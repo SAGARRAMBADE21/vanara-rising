@@ -38,6 +38,14 @@ From `vr-cinematics`, player:
 - `vr-places`, `vr-allies`: put people of a place and crowds into the group `hidden_in_cinematics`, or Rama and Sugriva stand there twice.
 - `vr-interface`: read `pause` in `_unhandled_input` (a hold on it skips a cinematic, a tap still opens the menu), and hide the HUD and the mouse pointer between `cinematic_started` and `cinematic_finished`.
 
+From `vr-cinematics`, staging. Until these arrive the scenes play with stand-ins or without the part:
+
+- `vr-buildings`, props of the cinematics: `sal_trunk` and `sal_trunk_hit` (the same tree, unhurt and with the hole of the arrow through it), `dundubhi_bones`, `vow_fire` (stones and wood only, the flames are an effect), `leap_stone` and `leap_stone_cracked` (a low slab, its top about 0.55 m high), `ring_rama` (real size, about 2.5 cm).
+- `vr-places`: the fire of the vow stands at the centre of `rishyamuka_court`. The cinematics bring their own seven trunks, bones, fire and leaping stone, so put yours into `hidden_in_cinematics`.
+- Maker of the figures: `down` of Rama, Sugriva, Vali and Hanuman ends on the knees, not on the ground. Rama's `attack_1` draws and looses the bow, with the release at 70 %, and the bow is part of his model. Wanted later, `pray`, `talk` and `sit` stand in until then: `kneel`, `offer` (water from both hands), a clasp of hands, talking while seated, `fly`. `sampati` needs `sit`, `jump` and `fall` (a glide).
+- `vr-sound`: `drum` (one deep beat), `sea` (surf, a few seconds) and `army_roar` (many voices) for `army_rally`, `leap` and `ending`. They use `conch` and `thunder` so far.
+- `vr-allies`: when `Crowd` is on `main`, tell us. `army_rally` stands on 38 single figures until then.
+
 ## Contract changes
 
 - Combat: `docs/contracts.md` now says how to build a fighter, the methods of `Combatant` (with the new signal `pushed`), the keys of `receive(hit)` and of `combat_outcome`, and that `StrikeExecutor` emits it. Nothing that was there changed.
