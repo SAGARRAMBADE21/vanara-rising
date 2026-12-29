@@ -184,25 +184,20 @@ func _show_marker() -> void:
 		Events.marker_changed.emit(at, shown)
 
 
-## The target, or the travel to use first when that saves most of the walk.
+## The cave does not lie under the land: from the other side the way leads through a travel.
+## Travels on the land are shortcuts, the marker stays with the target.
 func _way(target: Vector3) -> Vector3:
-	if not _player:
+	if not _player or _in_cave(target) == _in_cave(_player.global_position):
 		return target
-	var here := _player.global_position
-	var best := _walk(here, target) * 0.5
-	var first := target
+	var ways: Array[Vector3] = []
 	for live: Dictionary in _live.values():
-		if live.entry.type == "travel":
-			var walk := _walk(here, live.at) + _walk(_ground(live.entry.to), target)
-			if walk < best:
-				best = walk
-				first = live.at
-	return first
+		if live.entry.type == "travel" and _in_cave(_ground(live.entry.to)) == _in_cave(target):
+			ways.append(live.at)
+	return target if ways.is_empty() else _nearest(ways)
 
 
-## The cave does not lie under the land: nobody walks from one to the other.
-func _walk(from: Vector3, to: Vector3) -> float:
-	return INF if (from.y < CAVE_ROOF) != (to.y < CAVE_ROOF) else from.distance_to(to)
+func _in_cave(at: Vector3) -> bool:
+	return at.y < CAVE_ROOF
 
 
 # --- what exists now ---------------------------------------------------------------------------
