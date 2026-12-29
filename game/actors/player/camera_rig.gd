@@ -26,6 +26,8 @@ var _shake := 0.0
 var _phase := 0.0
 var _extension := 1.0
 var _shoulder := ARM.x
+var _diagonal := 1.0
+var _aligning := false
 var _aim := Quaternion.IDENTITY
 var _snap := true
 var _probe := PhysicsShapeQueryParameters3D.new()
@@ -59,11 +61,13 @@ func reset(direction: float) -> void:
 	_pitch = 0.0
 	_mouse = Vector2.ZERO
 	_stick_ready = true
+	_swipe_idle = 1.0
 	_shake = 0.0
 	_fast = false
 	fov = BASE_FOV
 	_extension = 1.0
 	_shoulder = ARM.x
+	_diagonal = 1.0
 	_aim = Quaternion.IDENTITY
 	_snap = true
 
@@ -110,6 +114,14 @@ func _physics_process(delta: float) -> void:
 		var to_player := eye.direction_to(_player.global_position + Vector3.UP)
 		var to_enemy := eye.direction_to(lock_target.global_position + Vector3.UP)
 		var framed := Basis.looking_at(to_player + to_enemy)
+		if _aligning:
+			var from := global_basis.get_rotation_quaternion()
+			var to := framed.get_rotation_quaternion()
+			var angle := from.angle_to(to)
+			var step := 14.0 * delta
+			_aligning = angle > step
+			if _aligning:
+				framed = Basis(from.slerp(to, step / angle))
 		_aim = (orbit.inverse() * framed).get_rotation_quaternion()
 	else:
 		_aim = _aim.slerp(Quaternion.IDENTITY, 1.0 - exp(-18.0 * delta)).normalized()
@@ -135,10 +147,17 @@ func _camera_position(space: PhysicsDirectSpaceState3D, orbit: Basis, delta: flo
 	# Slide along a rear wall to frame both fighters. A side wall only takes
 	# away the shoulder offset, leaving the full depth of the arm available.
 	var desired := maxf(ARM.x, 3.2 - back.length()) if lock_target else ARM.x
-	_shoulder = move_toward(_shoulder, desired, delta * 12.0)
+	if lock_target and back.length() < 1.6:
+		var right := _sweep(space, pivot + back, orbit.x * desired)
+		if right < 0.7 and _sweep(space, pivot + back, -orbit.x * desired) > right:
+			desired = -desired
+	_shoulder = move_toward(_shoulder, desired, delta * 8.0)
 	var side := orbit.x * _shoulder
-	var arm := back + side * _sweep(space, pivot + back, side)
-	return pivot + arm * _sweep(space, pivot, arm)
+	_shoulder *= _sweep(space, pivot + back, side)
+	var arm := back + orbit.x * _shoulder
+	var clear := _sweep(space, pivot, arm)
+	_diagonal = minf(clear, move_toward(_diagonal, 1.0, delta * 2.0))
+	return pivot + arm * _diagonal
 
 
 func _sweep(space: PhysicsDirectSpaceState3D, start: Vector3, motion: Vector3) -> float:
@@ -149,8 +168,16 @@ func _sweep(space: PhysicsDirectSpaceState3D, start: Vector3, motion: Vector3) -
 
 func _look(delta: float) -> void:
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	var mouse := _mouse * float(Settings.get_value("mouse_sensitivity"))
+	if _swipe_idle >= 0.08:
+		_swipe = 0.0
+		_switched = false
+	_swipe_idle = _swipe_idle + delta if mouse.x == 0.0 else 0.0
 	if Input.is_action_just_pressed("lock_on"):
 		_set_lock(null if lock_target else _pick(0))
+		# Turning into a lock is not a request to switch away from it.
+		_stick_ready = absf(stick.x) < 0.25
+		_switched = _swipe_idle < 0.08
 	elif lock_target:
 		if not _eligible(lock_target):
 			_set_lock(null)
@@ -158,7 +185,6 @@ func _look(delta: float) -> void:
 			_hidden_time = _hidden_time + delta if _blocked(lock_target) else 0.0
 			if _hidden_time >= 0.25:
 				_set_lock(null)
-	var mouse := _mouse * float(Settings.get_value("mouse_sensitivity"))
 	if lock_target:
 		var side := _flick(stick.x, mouse.x, delta)
 		if side:
@@ -185,14 +211,9 @@ func _flick(stick: float, mouse: float, delta: float) -> int:
 	elif _stick_ready and absf(stick) > 0.7:
 		_stick_ready = false
 		return 1 if stick > 0.0 else -1
-	# At 30 fps a single gesture can span alternating full and empty ticks.
-	_swipe_idle += delta
-	if _swipe_idle > 0.08 or _swipe * mouse < 0.0:
-		_swipe = 0.0
-		_switched = false
-	if mouse != 0.0:
-		_swipe_idle = 0.0
-		_swipe += mouse
+	# Decay old movement so slow drift cannot build into a flick. Only a
+	# pause re-arms the mouse, even if the gesture reverses direction.
+	_swipe = _swipe * exp(-16.0 * delta) + mouse
 	if not _switched and absf(_swipe) >= 40.0:
 		_switched = true
 		return 1 if _swipe > 0.0 else -1
@@ -243,6 +264,7 @@ func _set_lock(target: Node3D) -> void:
 	if lock_target:
 		lock_target.tree_exiting.disconnect(_set_lock.bind(null))
 	lock_target = target
+	_aligning = target != null
 	_hidden_time = 0.0
 	if target:
 		target.tree_exiting.connect(_set_lock.bind(null))

@@ -44,6 +44,7 @@ func _initialize() -> void:
 	await physics_frame
 	await _follow()
 	await _walls()
+	await _post()
 	await _look()
 	await _cinematic()
 	await _along_wall()
@@ -136,6 +137,21 @@ func _mouse(motion: Vector2) -> void:
 	rig._unhandled_input(event)
 
 
+func _post() -> void:
+	var post := _box(Vector3(0.35, 1.7, 2.0), Vector3(0.18, 4, 0.2))
+	await physics_frame
+	await physics_frame
+	var close: float = rig.position.z
+	_check(close > 1.4 and close < 1.9, "off-center post obstructs the diagonal")
+	post.free()
+	await physics_frame
+	await physics_frame
+	_check(rig.position.z > close and rig.position.z < close + 0.4, "ease past cleared post")
+	for i in 30:
+		await physics_frame
+	_check(is_equal_approx(rig.position.z, 4.6), "recover after post")
+
+
 func _look() -> void:
 	_mouse(Vector2(10, 10))
 	_mouse(Vector2(10, 10))
@@ -219,6 +235,9 @@ func _along_wall() -> void:
 	_check(observer.count == 0, "no interpolation resets moving parallel to a wall (%d)" % observer.count)
 	observer.free()
 	wall.free()
+	await physics_frame
+	await physics_frame
+	_check(rig.position.x > 0.22 and rig.position.x < 0.6, "ease back to shoulder after side wall")
 	player.position = Vector3.ZERO
 	rig.reset(0.0)
 	await physics_frame
@@ -290,6 +309,15 @@ func _lock() -> void:
 	await physics_frame
 
 
+func _sweep_mouse(fps: int, speed: float, ticks: int) -> void:
+	# Batch the motion per render frame and deliver it to the 60 Hz simulation.
+	for tick in ticks:
+		var frames := floori((tick + 1) * fps / 60.0) - floori(tick * fps / 60.0)
+		for frame in frames:
+			_mouse(Vector2(speed / fps, 0))
+		await physics_frame
+
+
 func _switch_rate() -> void:
 	var center := _fighter(Vector3(0, 0, -5))
 	var right := _fighter(Vector3(3, 0, -5))
@@ -299,13 +327,30 @@ func _switch_rate() -> void:
 		rig.reset(0.0)
 		await _toggle_lock()
 		var before := locks.size()
-		# Deliver a 1,200 px/s sweep in render-frame batches to a 60 Hz simulation.
-		for tick in 12:
-			var frames := floori((tick + 1) * fps / 60.0) - floori(tick * fps / 60.0)
-			for frame in frames:
-				_mouse(Vector2(1200.0 / fps, 0))
-			await physics_frame
+		await _sweep_mouse(fps, 1200, 12)
 		_check(rig.lock_target == right and locks.size() == before + 1, "one mouse flick at %d fps" % fps)
+		await _sweep_mouse(fps, -1200, 12)
+		_check(rig.lock_target == right, "ignore return stroke at %d fps" % fps)
+		for i in 7:
+			await physics_frame
+		await _sweep_mouse(fps, -1200, 6)
+		_check(rig.lock_target == center, "new gesture after rest at %d fps" % fps)
+		rig.reset(0.0)
+		await _toggle_lock()
+		await _sweep_mouse(fps, 120, 30)
+		_check(rig.lock_target == center, "ignore drift at %d fps" % fps)
+		rig.reset(0.0)
+		await _sweep_mouse(fps, 1200, 2)
+		Input.action_press("lock_on")
+		await _sweep_mouse(fps, 1200, 6)
+		Input.action_release("lock_on")
+		_check(rig.lock_target == center, "lock during mouse turn at %d fps" % fps)
+		rig.reset(0.0)
+		Input.action_press("look_right")
+		await _toggle_lock()
+		Input.action_release("look_right")
+		_check(rig.lock_target == center, "lock with held stick at %d fps" % fps)
+		await physics_frame
 	rig.reset(0.0)
 	await _toggle_lock()
 	options.mouse_sensitivity = 0.25
@@ -336,6 +381,14 @@ func _near_wall() -> void:
 			var point: Vector3 = actor.global_position + Vector3.UP * height
 			_check(rig.is_position_in_frustum(point), "back to wall frames %s" % point)
 	_check(rig.position.z < 0.24, "locked view clears rear wall")
+	var side := _box(Vector3(0.52, 2, 0), Vector3(0.2, 10, 20))
+	for i in 34:
+		await physics_frame
+	for actor in [player, foe]:
+		for height in [0.0, 2.1]:
+			var point: Vector3 = actor.global_position + Vector3.UP * height
+			_check(rig.is_position_in_frustum(point), "corner frames %s" % point)
+	side.free()
 	wall.free()
 	foe.free()
 	rig.reset(0.0)
@@ -345,14 +398,15 @@ func _near_wall() -> void:
 func _target_lifetime() -> void:
 	var attacker: Node = combatant_script.new()
 	player.add_child(attacker)
-	var foe := _fighter(Vector3(5, 0, -3))
+	var foe := _fighter(Vector3(20, 0, -3))
 	var start: Quaternion = rig.quaternion
 	Input.action_press("lock_on")
 	await physics_frame
 	Input.action_release("lock_on")
 	if not rig.lock_target:
 		await physics_frame
-	_check(start.angle_to(rig.quaternion) < 0.4, "acquisition eases into target")
+	var turn := start.angle_to(rig.quaternion)
+	_check(turn < 0.4, "acquisition eases into distant target (%.1f degrees)" % rad_to_deg(turn))
 	for i in 20:
 		await physics_frame
 	_check(rig.lock_target == foe and rig.is_position_in_frustum(foe.position), "lock settles")
