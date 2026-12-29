@@ -5,8 +5,8 @@ extends "res://ui/menu_screen.gd"
 signal back_to_checkpoint
 signal back_to_title
 
-const OPTIONS := preload("res://ui/options.tscn")
-const JOURNAL := preload("res://ui/journal.tscn")
+const OPTIONS := "res://ui/options.tscn"
+const JOURNAL := "res://ui/journal.tscn"
 
 var _mouse_before := Input.MOUSE_MODE_VISIBLE
 

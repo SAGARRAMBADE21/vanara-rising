@@ -4,7 +4,7 @@ extends "res://ui/menu_screen.gd"
 signal new_game
 signal continue_game
 
-const OPTIONS := preload("res://ui/options.tscn")
+const OPTIONS := "res://ui/options.tscn"
 
 var _has_save := false
 var _sure := false
