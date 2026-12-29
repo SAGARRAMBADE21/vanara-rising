@@ -209,6 +209,8 @@ Collision layers: 1 world, 2 player, 3 enemy, 4 ally, 5 interact, 6 trigger, 7 c
 
 An `interact` works once. One that a quest step names, and a `talk`, only while that step is current. Facts in `Save.flags`: `place/<id>` for used things and opened gates, `place/<id>/<spot>` for items.
 
+The file of a cinematic for an `event` step must name the step's target as its `event`. Shown without it, Places takes it for broken off (`abort()`) and plays it again. Without a file or a player of cinematics, Places tells the event itself, once.
+
 ## Cinematics
 
 `Cinematics` (`res://cinematics/cinematics.gd`, `Node`) listens to `Events.cinematic_requested(id)`, plays `res://data/cinematics/<id>.json`, emits `cinematic_started(id)` and `cinematic_finished(id)`, and then `story_event(<event>)` when the file names one. While it plays, the player has no control (`set_control(false)`) and is `immune`. Ids: `opening`, `rama_test`, `vow`, `vali_arrow`, `army_rally`, `cave_out`, `vision_ashoka`, `wings`, `remember`, `leap`, `ending`.
