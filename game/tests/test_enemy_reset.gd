@@ -17,6 +17,7 @@ func run() -> void:
 		await _ring(removed)
 		await _boulder(removed)
 		await _phase(removed)
+	await _target_gone()
 	finish("enemy_reset")
 
 
@@ -96,3 +97,41 @@ func _phase(removed: bool) -> void:
 		foe.queue_free()
 	await ticks(1)
 	_judge("the second phase", removed, said(&"phase") > 0)
+
+
+## The one it fights is taken out of the world, in any part of the attack. An error here fails the test.
+func _target_gone() -> void:
+	for kind: String in load("res://actors/enemies/enemy.gd").kinds():
+		for state: int in [APPROACH, CIRCLE, TELEGRAPH, STRIKE, RECOVER]:
+			for at_once: bool in [false, true]:
+				fresh()
+				var foe := enemy(StringName(kind), Vector3.ZERO)
+				foe.brain.set("_called", true)
+				var hero := fighter(Vector3(0.0, 0.0, -4.5))
+				check(await reaches(foe, state, 15.0) and foe.senses.target == hero, "%s has its target" % kind)
+				if at_once:
+					hero.free()
+				else:
+					hero.queue_free()
+				await ticks(40)
+				check(foe.senses.target == null, "%s forgets who is gone" % kind)
+				check(await reaches(foe, PATROL, 9.0), "%s goes back to its place" % kind)
+	# A boulder and a ring on their way.
+	for at_once: bool in [false, true]:
+		fresh()
+		var thrower := enemy(&"vikataksha", Vector3.ZERO)
+		thrower.brain._called = true
+		only(thrower, ["vikataksha_throw"])
+		thrower.data.ring = 9.0
+		var hero := fighter(Vector3(0.0, 0.0, -10.0))
+		await until(func() -> bool: return world.has_node(^"Boulder"), 15.0)
+		var ring: Node3D = load("res://actors/enemies/shock_ring.gd").new()
+		ring.source = thrower
+		ring.wave = {"radius": 9.0, "speed": 8.0, "damage": 1, "poise": 1, "knockback": 1.0}
+		world.add_child(ring)
+		if at_once:
+			hero.free()
+		else:
+			hero.queue_free()
+		await ticks(90)
+		check(not world.has_node(^"Boulder") and not is_instance_valid(ring), "a boulder and a ring end without a target")

@@ -3,7 +3,6 @@ extends Combatant
 ## A Combatant with armour, which takes its share of every hit. It can have a weak back, and a limit it never falls below.
 
 const BACK := -0.5  # Cosine: 60 degrees to each side of straight behind.
-const HAIR := 0.001  # Health this close to a mark is at it, not below: 55 % of 420 is not exactly 231.
 
 var armour := 0.0
 var behind := 0.0  # Multiplies a blow in the back, which armour doesn't soften. 0 is no weak back.
@@ -16,11 +15,11 @@ func receive(hit: Dictionary) -> StringName:
 		hit["damage"] *= behind
 	else:
 		hit["damage"] *= 1.0 - armour
-	var room := maxf(health - least, 0.0)
-	var beyond: bool = least > 0.0 and hit["damage"] > room + HAIR
+	var beyond: bool = least > 0.0 and hit["damage"] > 0.0 and hit["damage"] > health - least
 	if beyond:
-		hit["damage"] = room
+		hit["damage"] = maxf(health - least, 0.0)
 	var result := super(hit)
+	health = maxf(health, least)  # The subtraction can miss it by the last digit.
 	if beyond and result == &"hit":
 		spent = true
 		immune = true

@@ -15,6 +15,7 @@ func run() -> void:
 	await _limit()
 	await _both_kneel()
 	await _marks()
+	await _tiny()
 	finish("enemy_vali")
 
 
@@ -257,3 +258,42 @@ func _marks() -> void:
 	strike(hero, foe, 0.1)
 	await ticks(3)
 	check(foe.brain.state == YIELDED and story.size() == 1 and foe.combatant.health > 50.399, "the smallest blow after that makes him yield")
+
+
+## No blow is too small for the limit, wherever it finds him.
+func _tiny() -> void:
+	var least := 420.0 * 0.12
+	for row: Array in [
+			[420.0, [369.6005], true], [420.0, [369.6], false], [420.0, [369.5995], false], [420.0, [369.5995, 0.0005, 0.0005], true],
+			[50.4, [0.001], true], [50.4, [0.0000001], true], [50.4, [0.0, 0.0, 0.0], false], [50.4005, [0.0004], false], [50.4005, [0.0006], true],
+			[50.45, [0.001], true]]:
+		fresh()
+		story.clear()
+		var fallen := [0]
+		var on_fallen := func(_kind: StringName, _id: StringName) -> void: fallen[0] += 1
+		events.actor_defeated.connect(on_fallen)
+		var foe := enemy(&"vali", Vector3.ZERO)
+		var hero := fighter(Vector3(0.0, 0.0, -30.0))
+		await ticks(3)
+		foe.combatant.health = row[0]
+		foe.brain.phase = 2  # Or his roar would shield him.
+		var out := [0]
+		foe.out_of_fight.connect(func(_who: Node) -> void: out[0] += 1)
+		for damage: float in row[1]:
+			strike(hero, foe, damage)
+		var lowest: float = foe.combatant.health
+		if row[0] == 50.45:  # Many of them, in one tick and one after the other.
+			for i in 200:
+				strike(hero, foe, 0.001)
+				lowest = minf(lowest, foe.combatant.health)
+				if i % 4 == 0:
+					await physics_frame
+		await ticks(3)
+		check(lowest >= least and foe.combatant.health >= least, "%s: never below his limit, was %.17f" % [row, lowest])
+		check((foe.brain.state == YIELDED) == row[2] and out[0] == int(row[2]) and story.size() == int(row[2]), "%s: he %s" % [row, "yields once" if row[2] else "fights on"])
+		if row[2]:
+			check(foe.combatant.health == least, "%s: exactly at his limit" % [row])
+			for i in 5:
+				check(strike(hero, foe, 50.0) == &"ignored", "nothing more hurts him")
+		check(fallen[0] == 0, "%s: never defeated" % [row])
+		events.actor_defeated.disconnect(on_fallen)

@@ -20,6 +20,7 @@ func tick(delta: float) -> void:
 func go(next: State) -> void:
 	super(next)
 	if state == State.DEFEATED:
+		_enemy.senses.hold = false
 		if is_instance_valid(_boulder):
 			_boulder.queue_free()
 		for raider: Variant in raiders:
@@ -70,7 +71,7 @@ func _can_hit(target: Node3D) -> bool:
 func _strike() -> void:
 	super()
 	var target := _enemy.senses.target as CharacterBody3D
-	if not _attack.get("throws", false) or not _can_hit(target):
+	if not _attack.get("throws", false) or not _can_hit(target) or not _enemy.senses.clear:
 		return
 	var hand := _enemy.model.bone_position(&"hand_r")
 	_boulder = BOULDER.instantiate()

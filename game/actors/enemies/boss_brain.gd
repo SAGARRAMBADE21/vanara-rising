@@ -60,7 +60,8 @@ func _free() -> bool:
 func _phase_due() -> bool:
 	if phase > 1 or not _enemy.data.has("second"):
 		return false
-	return _enemy.combatant.health < _enemy.combatant.max_health * _enemy.data.second.below - EnemyCombatant.HAIR
+	# As a share: 55 % of 420 is a little more than 231 in the computer.
+	return _enemy.combatant.health / _enemy.combatant.max_health < _enemy.data.second.below
 
 
 func _change_phase() -> void:

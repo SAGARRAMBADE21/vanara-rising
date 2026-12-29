@@ -140,6 +140,26 @@ func _boulder() -> void:
 		await ticks(60)
 		check(aimed.combatant.health < aimed.combatant.max_health, "state %d: and hits" % when)
 		check(await until(func() -> bool: return thrower.senses.target == friend, 3.0), "state %d: afterwards he is free to turn to the nearer one" % when)
+	# Out of sight at the moment of release, there is nothing to throw at.
+	for hidden: String in ["behind cover", "far away", "in sight"]:
+		fresh()
+		var thrower := enemy(&"vikataksha", Vector3.ZERO)
+		thrower.brain._called = true
+		only(thrower, ["vikataksha_throw"])
+		thrower.data.ring = 9.0
+		var aimed := fighter(Vector3(0.0, 0.0, -10.0))
+		await reaches(thrower, TELEGRAPH, 15.0)
+		await ticks(44)
+		if hidden == "behind cover":
+			block((thrower.position + aimed.position) * 0.5 + Vector3.UP * 3.0, Vector3(12.0, 6.0, 0.4))
+		elif hidden == "far away":
+			aimed.position = thrower.position + Vector3(0.0, 0.0, -60.0)
+		await reaches(thrower, STRIKE, 2.0)
+		await ticks(1)
+		check(world.has_node(^"Boulder") == (hidden == "in sight"), "a boulder only at a player he sees: %s" % hidden)
+		check(thrower.senses.hold, "he holds on to his target")
+		strike(aimed, thrower, 50000.0)
+		check(not thrower.senses.hold, "and lets go when he falls")
 	# An ally in front of him gets no boulder: it would fly through.
 	fresh()
 	var foe := enemy(&"vikataksha", Vector3.ZERO)

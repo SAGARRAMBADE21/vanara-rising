@@ -25,7 +25,8 @@ var _traces: Dictionary[int, Trace] = {}
 var _until_look := 0
 
 
-static func standing(body: Node3D) -> bool:
+## Without a type, because a typed parameter refuses somebody who has been freed.
+static func standing(body: Variant) -> bool:
 	return is_instance_valid(body) and body.is_inside_tree() and not body.get_combatant().is_defeated()
 
 
