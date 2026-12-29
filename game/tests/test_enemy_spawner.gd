@@ -13,6 +13,16 @@ func _check(ok: bool, label: String) -> void:
         failures += 1
         print("FAIL ", label)
 
+func _platform(center: Vector3, size: Vector3) -> void:
+    var body := StaticBody3D.new()
+    var shape := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = size
+    shape.shape = box
+    body.position = center
+    body.add_child(shape)
+    root.add_child(body)
+
 func _initialize() -> void:
     await process_frame
     var script = load("res://actors/enemies/encounter_spawner.gd")
@@ -23,17 +33,12 @@ func _initialize() -> void:
         if id == &"ember_shard":
             shards += amount)
 
-    var floor_body := StaticBody3D.new()
-    var shape := CollisionShape3D.new()
-    var box := BoxShape3D.new()
-    box.size = Vector3(100, 2, 100)
-    shape.shape = box
-    floor_body.position = Vector3(30, 1, 0)
-    floor_body.add_child(shape)
-    root.add_child(floor_body)
+    _platform(Vector3(30, 1, 0), Vector3(100, 2, 100))
+    _platform(Vector3(14, 11, -3), Vector3(6, 2, 6))
+    _platform(Vector3(120, 59, 0), Vector3(20, 2, 20))
     var player := CharacterBody3D.new()
     player.add_to_group(&"player")
-    player.position = Vector3(4.9, 4, 0)
+    player.position = Vector3(4.9, 2, 0)
     root.add_child(player)
     var missing = script.new()
     missing.data_path = FIXTURES + "missing.json"
@@ -53,7 +58,7 @@ func _initialize() -> void:
     _check(started == [&"scouts"] and spawner.get_child_count() == 1, "trigger once at radius")
     var first = spawner.get_child(0)
     _check(first.configured and first.kind == &"raider" and first.encounter_id == &"scouts", "configured before ready")
-    _check(first.global_position.distance_to(Vector3(14, 2, -3)) < 0.01, "world offset grounded by ray")
+    _check(first.global_position.distance_to(Vector3(14, 2, -3)) < 0.01, "world offset on cave floor beneath roof")
     events.actor_defeated.emit(&"raider", &"scouts")
     await physics_frame
     _check(spawner.get_child_count() == 1 and cleared.is_empty(), "unrelated defeat ignored")
@@ -62,11 +67,11 @@ func _initialize() -> void:
     await physics_frame
     await physics_frame
     _check(spawner.get_child_count() == 2 and shards == 1, "second wave")
-    spawner.get_child(1).finish()
     spawner.get_child(0).health = 1
+    events.player_kneeling.emit()
+    spawner.get_child(1).finish()
     var partial: Dictionary = spawner.flags.snapshot()
     _check(cleared.is_empty() and shards == 2, "one fighter remains")
-    events.player_kneeling.emit()
     events.player_kneeling.emit()
     await process_frame
     await process_frame
@@ -80,7 +85,7 @@ func _initialize() -> void:
     await physics_frame
     await physics_frame
     _check(spawner.get_child(0).health == 100 and spawner.get_child(0).reward, "fresh health and outstanding reward")
-    _check(not spawner.get_child(1).reward and shards == 2, "previously claimed slots stay spent")
+    _check(not spawner.get_child(1).reward and shards == 2, "defeat on kneeling tick stays rewarded")
     spawner.get_child(1).finish()
     spawner.get_child(0).finish()
     _check(shards == 3 and cleared == [&"scouts"], "exactly three shards and one clear")
@@ -92,13 +97,29 @@ func _initialize() -> void:
     await physics_frame
     _check(started.size() == 3 and spawner.get_child_count() == 1 and
         not spawner.get_child(0).reward, "older save restarts wave one without another shard")
+    spawner.get_child(0).finish()
+    await process_frame
+    await physics_frame
+    await physics_frame
+    var stale = spawner.get_child(0)
+    spawner.flags.restore(partial)
+    events.player_restored.emit(&"camp")
+    await process_frame
+    await process_frame
+    await physics_frame
+    _check(started.size() == 4 and not is_instance_valid(stale) and spawner.get_child_count() == 1,
+        "restore during wave two replaces old actors and starts wave one")
+    if spawner.get_child_count() == 1:
+        spawner.get_child(0).finish()
+        await process_frame
+        await physics_frame
+        await physics_frame
     spawner.flags.restore(snapshot)
-    events.player_kneeling.emit()
     events.player_restored.emit(&"camp")
     await process_frame
     await physics_frame
     await physics_frame
-    _check(started.size() == 3 and spawner.get_child_count() == 0, "no respawn after clear")
+    _check(spawner.get_child_count() == 0 and cleared.size() == 1, "restored clear removes wave two silently")
     spawner.queue_free()
     await process_frame
     spawner = script.new()
@@ -116,6 +137,11 @@ func _initialize() -> void:
     await physics_frame
     _check(cleared == [&"scouts", &"vali_duel"] and shards == 3, "yield without defeat clears duel")
     _check(missing.get_child_count() == 0, "absent world data is safe")
+    player.position = Vector3(121, 60, 0)
+    await physics_frame
+    _check(started.back() == &"peak", "radius uses ground height when data y is far below terrain")
+    _check(spawner.get_child(-1).global_position.distance_to(Vector3(122, 60, 0)) < 0.01,
+        "high terrain fallback reaches above 50 metres")
     if failures == 0:
         print("OK enemy_spawner ", checks)
     quit(int(failures > 0))
