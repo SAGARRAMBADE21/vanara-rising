@@ -12,6 +12,7 @@ const ARC := deg_to_rad(70.0)
 const ARC_HEIGHT := 1.2
 const ARC_SHOULDER := 0.4
 const MARGIN := 0.02
+const MOST_SHAPES := 256
 
 ## Multiplies the damage of every strike: a stronger gada, a charged blow.
 var power := 1.0
@@ -90,18 +91,14 @@ func tick() -> void:
 	_show_phase()
 
 
-func _contact(target: Node3D, center: Vector3) -> void:
+func _contact(target: Node3D, point: Vector3) -> void:
 	var other: Combatant = target.call(&"get_combatant")
 	if other == _combatant or other.team == _combatant.team or not _window.claim(target.get_instance_id()):
 		return
-	var middle := Vector3(target.global_position.x, center.y, target.global_position.z)
-	var hit := {
-		"attacker": _combatant, "strike": _def, "damage": _def.damage * power,
-		"position": center.move_toward(middle, _def.radius),
-	}
+	var hit := {"attacker": _combatant, "strike": _def, "damage": _def.damage * power, "position": point}
 	var outcome := {
 		"attacker_id": _body.get_instance_id(), "target_id": target.get_instance_id(), "strike": _def.id, "tick": _tick,
-		"position": hit["position"], "surface": other.surface, "heavy": _def.heavy,
+		"position": point, "surface": other.surface, "heavy": _def.heavy,
 	}
 	outcome["result"] = other.receive(hit)
 	outcome["damage"] = hit["damage"] if outcome["result"] == &"hit" else 0.0
@@ -109,39 +106,55 @@ func _contact(target: Node3D, center: Vector3) -> void:
 	Events.combat_outcome.emit(outcome)
 
 
-## Every fighter the ball touches on its way, in order, with the middle of the ball at that moment.
+## Every fighter the ball touches on its way, in order, with the point of contact on the shape that was struck.
 func _sweep(from: Vector3, to: Vector3) -> Dictionary[Node3D, Vector3]:
-	var touched: Dictionary[Node3D, Vector3] = {}
 	var space := _body.get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = _ball
 	query.collision_mask = TARGET_LAYERS
 	query.collide_with_areas = true
-	var passed: Array[RID] = [_body.get_rid()]
-	var share := 0.0
-	var resting := true
-	while true:
-		query.exclude = passed
-		query.transform.origin = from.lerp(to, share)
-		query.motion = Vector3.ZERO
-		query.margin = 0.0 if resting or share >= 1.0 else MARGIN
-		var rows := space.intersect_shape(query)
-		for row in rows:
-			passed.append(row["rid"])
-			var target := _fighter(row["collider"])
-			if target and not touched.has(target):
-				touched[target] = query.transform.origin
-		if rows.is_empty() and not resting:
-			if share >= 1.0:
-				break
-			share = 1.0
+	query.exclude = [_body.get_rid()]
+	# A ball on a straight way fills a capsule. That says who is touched, the cast then says when and where.
+	query.shape = _ball
+	query.transform.origin = from
+	var way := to - from
+	if way.length() > 0.001:
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = _ball.radius
+		capsule.height = way.length() + _ball.radius * 2.0
+		query.shape = capsule
+		query.transform = Transform3D(Basis(Quaternion(Vector3.UP, way.normalized())), from + way * 0.5)
+	var struck: Dictionary[RID, Node3D] = {}  # null for things that are no fighter
+	for row in space.intersect_shape(query, MOST_SHAPES):
+		struck[row["rid"]] = _fighter(row["collider"])
+	query.shape = _ball
+	query.transform = Transform3D(Basis.IDENTITY, from)
+	# The cast passes over what the ball already touches where it starts.
+	var at_start: Dictionary[RID, bool] = {}
+	for row in space.intersect_shape(query, MOST_SHAPES):
+		at_start[row["rid"]] = true
+	var contacts: Array[Dictionary] = []
+	for rid in struck:
+		if struck[rid] == null:
 			continue
-		resting = false
-		query.exclude = passed
+		var others: Array[RID] = struck.keys()
+		others.erase(rid)
+		others.append(_body.get_rid())
+		query.exclude = others
 		query.transform.origin = from
-		query.motion = to - from
+		query.motion = way
 		query.margin = 0.0
-		share = space.cast_motion(query)[1]
+		var share := 0.0 if at_start.has(rid) else space.cast_motion(query)[1]
+		query.transform.origin = from + way * share
+		query.motion = Vector3.ZERO
+		query.margin = MARGIN  # only to read the point: that this one is touched is already known
+		var rest := space.get_rest_info(query)
+		var point: Vector3 = rest["point"] if rest.get("rid") == rid else query.transform.origin
+		contacts.append({"target": struck[rid], "share": share, "point": point})
+	contacts.sort_custom(func(one: Dictionary, two: Dictionary) -> bool: return one["share"] < two["share"])
+	var touched: Dictionary[Node3D, Vector3] = {}
+	for contact in contacts:
+		if not touched.has(contact["target"]):
+			touched[contact["target"]] = contact["point"]
 	return touched
 
 

@@ -1,0 +1,7 @@
+{
+  "ch4_remind": [{"speaker": "narrator", "text": "First line of ch4_remind.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch4_remind."}],
+  "ch4_wolves": [{"speaker": "narrator", "text": "First line of ch4_wolves.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch4_wolves."}],
+  "ch4_jambavan": [{"speaker": "narrator", "text": "First line of ch4_jambavan.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch4_jambavan."}],
+  "ch4_angada": [{"speaker": "narrator", "text": "First line of ch4_angada.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch4_angada."}],
+  "ch4_rally": [{"speaker": "narrator", "text": "First line of ch4_rally.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch4_rally."}]
+}

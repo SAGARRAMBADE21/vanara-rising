@@ -1,0 +1,5 @@
+{
+  "ch6_sampati": [{"speaker": "narrator", "text": "First line of ch6_sampati.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch6_sampati."}],
+  "ch6_vision": [{"speaker": "narrator", "text": "First line of ch6_vision.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch6_vision."}],
+  "ch6_wings": [{"speaker": "narrator", "text": "First line of ch6_wings.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch6_wings."}]
+}

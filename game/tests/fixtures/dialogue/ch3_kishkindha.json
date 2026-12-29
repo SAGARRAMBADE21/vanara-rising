@@ -1,0 +1,6 @@
+{
+  "ch3_gate": [{"speaker": "narrator", "text": "First line of ch3_gate.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch3_gate."}],
+  "ch3_tara": [{"speaker": "narrator", "text": "First line of ch3_tara.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch3_tara."}],
+  "ch3_vali_last_words": [{"speaker": "narrator", "text": "First line of ch3_vali_last_words.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch3_vali_last_words."}],
+  "ch3_crown": [{"speaker": "narrator", "text": "First line of ch3_crown.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch3_crown."}]
+}
