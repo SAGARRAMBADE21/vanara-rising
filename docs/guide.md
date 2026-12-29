@@ -24,7 +24,7 @@ A pad is a game controller. The button names are for Xbox pads, with PlayStation
 | Counter | Tap F at the right moment | Tap LB (L1) at the right moment |
 | Lock on to an enemy | Q or middle mouse button | Press the right stick (R3) |
 | Talk, pick up, use | E | RB (R1) |
-| Focus (heal) | R | D-pad up |
+| Focus (heal) | Hold R | Hold D-pad up |
 | Journal | J or Tab | View (Create or Share) |
 | Pause | Esc | Menu (Options) |
 
@@ -54,7 +54,7 @@ You have **health** and **stamina**. Attacks use stamina, so do not swing withou
 
 **Countering.** Tap guard at the right moment, as the blow is about to land. This takes practice. Some attacks cannot be countered, so be ready to dodge.
 
-**Focus.** Focus turns prana, the breath of life, into health. You learn it at the shrine in chapter 2. Use it when there is space around you, not in front of an enemy.
+**Focus.** Hold focus to turn prana, the breath of life, into health. You learn it at the shrine in chapter 2. Use it when there is space around you, not in front of an enemy.
 
 **When your health runs out.** Hanuman kneels to gather his strength and wakes at the last checkpoint. A fight you have already won does not come back.
 
@@ -109,7 +109,7 @@ This part tells you where to go and what to expect. It does not tell you how the
 
 1. Your group is lost and thirsty. Look for the dark hole where birds with wet wings fly out.
 2. Go in and light three lamps.
-3. Face the Watcher, a cave guardian with white eyes. It is stronger than the enemies before it. Be patient and strike after it does.
+3. Face the Watcher, a cave guardian with white eyes. It is stronger than a common enemy. Be patient and strike after it does.
 4. Talk to the holy woman, Swayamprabha.
 5. Go to the cave gate to leave.
 
@@ -166,7 +166,7 @@ The game is made for a 1920 by 1080 screen and a laptop with an RTX 5050 graphic
 4. You need a graphics card that can use Vulkan. Update its driver and restart the computer.
 5. If the files look incomplete, download the whole project again.
 
-If it stopped working after you changed an option, reset your options. Close the game and delete only the file `settings.json`. The game makes a new one, and your own key choices go back to the start too. You will find it here:
+If it stopped working after you changed an option, reset your options. Close the game and delete only the file `settings.json`. The game then goes back to its starting options and keys. You will find it here:
 
 - Windows: `%APPDATA%\Godot\app_userdata\Vanara Rising`
 - Linux: `~/.local/share/godot/app_userdata/Vanara Rising`
