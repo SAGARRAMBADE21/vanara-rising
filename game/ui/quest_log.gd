@@ -26,6 +26,13 @@ static func so_far(quests: Node) -> Array[Dictionary]:
 	return nothing  # an unknown chapter must not give the whole story away
 
 
+## The text of the current step, from what so_far() answered.
+static func objective(chapters: Array[Dictionary]) -> String:
+	if chapters.is_empty() or chapters[-1]["steps"].is_empty():
+		return ""
+	return chapters[-1]["steps"][-1]["text"]
+
+
 static func _steps(from: Variant, current: String) -> Array[Dictionary]:
 	var steps: Array[Dictionary] = []
 	if from is Array:

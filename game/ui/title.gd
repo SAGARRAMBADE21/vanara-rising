@@ -24,7 +24,7 @@ func _ready() -> void:
 	_continue.pressed.connect(continue_game.emit)
 	_new.pressed.connect(_on_new)
 	_new.focus_exited.connect(_ask.bind(false))
-	_options.pressed.connect(func() -> void: open_page(OPTIONS, _menu, _options))
+	_options.pressed.connect(func() -> void: open_page(OPTIONS, _menu, _options.grab_focus))
 	%Leave.pressed.connect(get_tree().quit)
 	(_continue if _has_save else _new).grab_focus()
 

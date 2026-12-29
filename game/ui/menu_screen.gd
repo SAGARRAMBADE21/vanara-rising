@@ -14,16 +14,16 @@ func _ready() -> void:
 	%Name.add_theme_color_override("font_color", UI.BRASS)
 
 
-## Shows `scene` in place of `menu`, and returns to `opener` when it closes.
-func open_page(scene: PackedScene, menu: Control, opener: Control) -> void:
+## Shows `scene` in place of `menu`. When it closes, the menu is back and `then` is called.
+func open_page(scene: PackedScene, menu: Control, then: Callable) -> void:
 	page = scene.instantiate()
-	page.connect("closed", _close_page.bind(menu, opener))
+	page.connect("closed", _close_page.bind(menu, then))
 	menu.hide()
 	menu.get_parent().add_child(page)
 
 
-func _close_page(menu: Control, opener: Control) -> void:
+func _close_page(menu: Control, then: Callable) -> void:
 	page.queue_free()
 	page = null
 	menu.show()
-	opener.grab_focus()
+	then.call()

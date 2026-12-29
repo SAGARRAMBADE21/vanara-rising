@@ -1,5 +1,6 @@
 extends "res://ui/menu_screen.gd"
-## The pause menu. Stays in the tree during play and opens on the `pause` action.
+## The pause menu, and the journal over the game. Stays in the tree during play and opens on the
+## `pause` and `journal` actions.
 
 signal back_to_checkpoint
 signal back_to_title
@@ -20,8 +21,8 @@ func _ready() -> void:
 	super()
 	_screen.hide()
 	_continue.pressed.connect(close)
-	_journal.pressed.connect(func() -> void: open_page(JOURNAL, _menu, _journal))
-	_options.pressed.connect(func() -> void: open_page(OPTIONS, _menu, _options))
+	_journal.pressed.connect(func() -> void: open_page(JOURNAL, _menu, _journal.grab_focus))
+	_options.pressed.connect(func() -> void: open_page(OPTIONS, _menu, _options.grab_focus))
 	%Checkpoint.pressed.connect(_leave_by.bind(back_to_checkpoint))
 	%Title.pressed.connect(_leave_by.bind(back_to_title))
 
@@ -36,17 +37,31 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		open()
+	elif event.is_action_pressed("journal"):
+		get_viewport().set_input_as_handled()
+		open_journal()
 
 
 func open() -> void:
+	if _stop_game():
+		_continue.grab_focus()
+
+
+## Straight to the journal, and straight back to the game when it closes.
+func open_journal() -> void:
+	if _stop_game():
+		open_page(JOURNAL, _menu, close)
+
+
+func _stop_game() -> bool:
 	# Someone else holds the pause, or the menu is still closing.
 	if get_tree().paused:
-		return
+		return false
 	get_tree().paused = true
 	_mouse_before = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_screen.show()
-	_continue.grab_focus()
+	return true
 
 
 func close() -> void:

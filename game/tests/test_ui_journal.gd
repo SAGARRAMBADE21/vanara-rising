@@ -116,6 +116,7 @@ func _initialize() -> void:
 	journal = await show_journal("res://missing.json")
 	check(journal.get_node("%EntryTitle").text == "Second", "an unknown step still shows its chapter")
 	check(journal.get_node("%EntryText").text.is_empty(), "but gives no steps away")
+	check(not journal.get_node("%Objective").visible, "and no objective")
 	journal.free()
 	for source: String in ["func current(): return null\nfunc chapters(): return []",
 			"func current(): return {'chapter_id': 'a'}\nfunc chapters(): return null",
@@ -137,6 +138,7 @@ func _initialize() -> void:
 	check(all.contains("First") and all.contains("Second"), "chapters so far are listed")
 	check(not all.contains("Third"), "a later chapter is not given away")
 	check(journal.get_node("%EntryTitle").text == "Second", "it opens at the current chapter")
+	check(journal.get_node("%Objective").is_visible_in_tree() and journal.get_node("%Objective").text == "Objective:  Gather", "the objective is at the top")
 	check(journal.get_node("%EntryText").text == "Done:  Enter\nNow:  Gather", "done and current steps, not the next")
 	check(all.contains("The Sun") and not all.contains("Unmet") and not all.contains("Odd")
 			and not all.contains("Bare") and not all.contains("Number"), "only what was found is in the codex")
@@ -155,6 +157,19 @@ func _initialize() -> void:
 	await tap(KEY_ENTER)
 	await tap(KEY_ESCAPE)
 	check(closed[0] == 2, "Back and Escape close")
+	var focus := root.gui_get_focus_owner()
+	await tap(KEY_TAB)
+	await tap(KEY_J)
+	await tap(JOY_BUTTON_BACK, true)
+	check(closed[0] == 5, "so do Tab, J and the pad's button")
+	var held := InputEventKey.new()
+	held.physical_keycode = KEY_TAB
+	held.keycode = KEY_TAB
+	held.pressed = true
+	held.echo = true
+	Input.parse_input_event(held)
+	Input.flush_buffered_events()
+	check(closed[0] == 5 and root.gui_get_focus_owner() == focus, "a held Tab neither closes nor moves the focus")
 	journal.free()
 
 	# A long list scrolls with the focus, ring included.

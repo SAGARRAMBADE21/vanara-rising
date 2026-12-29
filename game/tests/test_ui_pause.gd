@@ -68,7 +68,7 @@ class Player extends Node:
 
 	func _physics_process(_delta: float) -> void:
 		ticks += 1
-		for action: String in ["jump", "dodge", "pause"]:
+		for action: String in ["jump", "dodge", "pause", "journal"]:
 			presses += int(Input.is_action_just_pressed(action))
 			releases += int(Input.is_action_just_released(action))
 
@@ -125,6 +125,41 @@ func _initialize() -> void:
 		check(root.gui_get_focus_owner() == button, "the focus is back on " + name)
 		pause.close()
 		await settle()
+
+	# The journal straight from the game: one press opens it, one press goes back to the game.
+	for way: Array in [[KEY_J, KEY_J, false], [KEY_TAB, KEY_TAB, false], [KEY_J, KEY_ESCAPE, false],
+			[JOY_BUTTON_BACK, JOY_BUTTON_BACK, true], [JOY_BUTTON_BACK, JOY_BUTTON_B, true]]:
+		await tap(way[0], way[2])
+		check(paused and pause.page != null and pause.page.name == "Journal", "%s opens the journal" % [way])
+		check(not pause.get_node("%Menu").visible, "without the menu")
+		check_fits(pause)
+		player.presses = 0
+		await tap(way[1], way[2])
+		check(pause.page == null and not screen.visible, "%s closes it, and pause stays shut" % [way])
+		await settle()
+		check(not paused and not screen.visible, "the game runs after %s" % [way])
+		check(player.presses == 0, "%s does not reach the player" % [way])
+	await tap(KEY_ESCAPE)
+	check(screen.visible and pause.get_node("%Menu").visible and pause.page == null, "then Escape opens the pause menu as before")
+	pause.get_node("%Journal").grab_focus()
+	await tap(KEY_ENTER)
+	await tap(KEY_TAB)
+	check(pause.page == null and paused and root.gui_get_focus_owner() == pause.get_node("%Journal"),
+			"from the menu, Tab goes back to the menu and leaves the focus on Journal")
+	pause.close()
+	await settle()
+
+	# With other keys.
+	var settings := root.get_node("Settings")
+	settings.remap("journal", KEY_K)
+	await tap(KEY_J)
+	check(pause.page == null and not paused, "J does nothing once the journal is on K")
+	await tap(KEY_K)
+	check(pause.page != null and paused, "K opens it")
+	await tap(KEY_K)
+	await settle()
+	check(pause.page == null and not paused, "and closes it")
+	settings.reset_remaps()
 
 	for name: String in ["Checkpoint", "Title"]:
 		pause.open()

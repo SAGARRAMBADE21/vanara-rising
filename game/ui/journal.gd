@@ -26,17 +26,23 @@ func _ready() -> void:
 	(newest if newest else %Back).grab_focus()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+func _input(event: InputEvent) -> void:
+	# Before the buttons see it, because Tab is also the key that moves the focus.
+	if event.is_action("journal") or event.is_action("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		closed.emit()
+		if event.is_action_pressed("journal") or event.is_action_pressed("ui_cancel"):
+			closed.emit()
 
 
 ## Lists the chapters up to the current one and returns its button. Later ones stay unnamed.
 func _add_chapters() -> Button:
 	_add_heading("Journey")
 	var newest: Button = null
-	for chapter in QuestLog.so_far(get_node_or_null("/root/Quests")):
+	var chapters := QuestLog.so_far(get_node_or_null("/root/Quests"))
+	var objective := QuestLog.objective(chapters)
+	%Objective.text = "Objective:  " + objective
+	%Objective.visible = not objective.is_empty()
+	for chapter in chapters:
 		var lines: PackedStringArray = []
 		for step: Dictionary in chapter["steps"]:
 			lines.append(("Done:  " if step["done"] else "Now:  ") + step["text"])
