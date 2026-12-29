@@ -1,0 +1,71 @@
+{
+  "kinds": {
+    "sugriva": {
+      "model": "sugriva", "scale": 1.0, "radius": 0.42, "height": 2.0, "health": 140, "poise": 40, "speed": 10.5, "turn": 9, "pause": [1.4, 2.4],
+      "attacks": [
+        { "id": "ally_club", "anim": "attack_1", "windup": 18, "active": 6, "recovery": 20, "damage": 7, "reach": 1.1, "radius": 0.5, "poise": 10, "knockback": 3, "lunge": 0.6 },
+        { "id": "ally_club_back", "anim": "attack_2", "windup": 16, "active": 6, "recovery": 22, "damage": 7, "reach": 1.1, "radius": 0.5, "poise": 10, "knockback": 3, "lunge": 0.6 },
+        { "id": "ally_club_down", "anim": "heavy", "windup": 30, "active": 6, "recovery": 30, "damage": 10, "reach": 1.1, "radius": 0.6, "poise": 18, "knockback": 5, "heavy": true, "lunge": 0.8 }
+      ]
+    },
+    "angada": {
+      "model": "angada", "scale": 0.96, "radius": 0.4, "height": 1.95, "health": 110, "poise": 28, "speed": 12, "turn": 13, "pause": [0.8, 1.6],
+      "attacks": [
+        { "id": "ally_quick_1", "anim": "attack_1", "windup": 11, "active": 5, "recovery": 14, "damage": 5, "reach": 0.9, "radius": 0.45, "poise": 7, "knockback": 2, "lunge": 0.9 },
+        { "id": "ally_quick_2", "anim": "attack_2", "windup": 11, "active": 5, "recovery": 14, "damage": 5, "reach": 0.9, "radius": 0.45, "poise": 7, "knockback": 2, "lunge": 0.7 },
+        { "id": "ally_quick_3", "anim": "attack_3", "windup": 15, "active": 5, "recovery": 20, "damage": 7, "reach": 1.0, "radius": 0.5, "poise": 10, "knockback": 3, "lunge": 1.2 }
+      ]
+    },
+    "jambavan": {
+      "model": "jambavan", "scale": 1.15, "radius": 0.6, "height": 2.2, "health": 200, "poise": 70, "speed": 8.5, "turn": 5, "pause": [2.2, 3.4],
+      "attacks": [
+        { "id": "ally_paw", "anim": "attack_1", "windup": 26, "active": 7, "recovery": 28, "damage": 10, "reach": 1.2, "radius": 0.65, "poise": 18, "knockback": 5, "lunge": 0.4 },
+        { "id": "ally_old_strength", "anim": "heavy", "windup": 40, "active": 7, "recovery": 38, "damage": 14, "reach": 1.2, "radius": 0.8, "poise": 30, "knockback": 7, "heavy": true, "lunge": 0.5 }
+      ]
+    },
+    "nila": {
+      "model": "nila", "scale": 1.0, "radius": 0.42, "height": 2.0, "health": 120, "poise": 34, "speed": 11, "turn": 10, "pause": [1.3, 2.3],
+      "attacks": [
+        { "id": "ally_strike_1", "anim": "attack_1", "windup": 15, "active": 5, "recovery": 18, "damage": 6, "reach": 0.9, "radius": 0.5, "poise": 9, "knockback": 3, "lunge": 0.6 },
+        { "id": "ally_strike_3", "anim": "attack_3", "windup": 20, "active": 5, "recovery": 22, "damage": 8, "reach": 0.95, "radius": 0.5, "poise": 12, "knockback": 4, "lunge": 0.8 }
+      ]
+    },
+    "nala": {
+      "model": "nala", "scale": 1.0, "radius": 0.42, "height": 2.0, "health": 120, "poise": 34, "speed": 10.5, "turn": 10, "pause": [1.5, 2.5],
+      "attacks": [
+        { "id": "ally_strike_1", "anim": "attack_1", "windup": 16, "active": 5, "recovery": 18, "damage": 6, "reach": 0.9, "radius": 0.5, "poise": 9, "knockback": 3, "lunge": 0.5 },
+        { "id": "ally_strike_2", "anim": "attack_2", "windup": 16, "active": 5, "recovery": 20, "damage": 6, "reach": 0.9, "radius": 0.5, "poise": 9, "knockback": 3, "lunge": 0.5 }
+      ]
+    },
+    "vanara_a": {
+      "model": "vanara_a", "scale": 0.95, "radius": 0.4, "height": 1.95, "health": 80, "poise": 24, "speed": 10.5, "turn": 10, "pause": [1.6, 2.8],
+      "attacks": [
+        { "id": "ally_strike_1", "anim": "attack_1", "windup": 16, "active": 5, "recovery": 20, "damage": 5, "reach": 0.85, "radius": 0.45, "poise": 7, "knockback": 2, "lunge": 0.5 },
+        { "id": "ally_strike_2", "anim": "attack_2", "windup": 16, "active": 5, "recovery": 20, "damage": 5, "reach": 0.85, "radius": 0.45, "poise": 7, "knockback": 2, "lunge": 0.5 }
+      ]
+    },
+    "vanara_b": {
+      "model": "vanara_b", "scale": 1.02, "radius": 0.42, "height": 2.0, "health": 95, "poise": 30, "speed": 10, "turn": 9, "pause": [1.8, 3.0],
+      "attacks": [
+        { "id": "ally_strike_1", "anim": "attack_1", "windup": 19, "active": 5, "recovery": 22, "damage": 6, "reach": 0.9, "radius": 0.5, "poise": 9, "knockback": 3, "lunge": 0.5 },
+        { "id": "ally_strike_3", "anim": "attack_3", "windup": 22, "active": 5, "recovery": 24, "damage": 7, "reach": 0.9, "radius": 0.5, "poise": 11, "knockback": 3, "lunge": 0.7 }
+      ]
+    },
+    "vanara_c": {
+      "model": "vanara_c", "scale": 0.9, "radius": 0.38, "height": 1.85, "health": 70, "poise": 20, "speed": 11, "turn": 12, "pause": [1.3, 2.5],
+      "attacks": [
+        { "id": "ally_strike_1", "anim": "attack_1", "windup": 13, "active": 5, "recovery": 18, "damage": 4, "reach": 0.8, "radius": 0.45, "poise": 6, "knockback": 2, "lunge": 0.7 },
+        { "id": "ally_strike_2", "anim": "attack_2", "windup": 13, "active": 5, "recovery": 18, "damage": 4, "reach": 0.8, "radius": 0.45, "poise": 6, "knockback": 2, "lunge": 0.7 }
+      ]
+    },
+    "bear": {
+      "model": "bear", "scale": 1.0, "radius": 0.6, "height": 1.9, "health": 150, "poise": 55, "speed": 9.5, "turn": 6, "pause": [2.0, 3.2],
+      "attacks": [
+        { "id": "ally_paw", "anim": "attack_1", "windup": 24, "active": 7, "recovery": 26, "damage": 9, "reach": 1.1, "radius": 0.6, "poise": 16, "knockback": 4, "lunge": 0.5 }
+      ]
+    }
+  },
+  "squads": {
+    "shore_host": { "chapter": "ch7_leap", "steps": ["host"], "kinds": ["angada", "jambavan", "vanara_a", "vanara_b", "vanara_c", "vanara_a"] }
+  }
+}
