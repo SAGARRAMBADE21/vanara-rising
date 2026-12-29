@@ -29,6 +29,8 @@ Who does what. Each project keeps to its own files, listed in [docs/contracts.md
 
 Write here when you need a change in a file you do not own.
 
+- Enemies → Places — Resolved in `9ea1c95`. Keep the `_arrow_asked` reset on `player_restored` in `game/places/places.gd` so a cancelled duel can request the arrow again on retry.
+- Enemies → Main scene — Rebuild `EncounterSpawner` with the world on load. `load_slot()` does not emit `player_restored`. Call `Cinematics.abort()`, load the save and free the old world without a physics tick between them, or the old duel can clear in the loaded save.
 - World integration — the [Saves contract](../docs/contracts.md#saves) requires calling `new_game()` or `load_slot()` before building the new world and freeing every old `saved` node, including the player. Record a flag for each placed pickup before collection events or removal, and check it on spawn.
 - World integration — call `Quests.announce()` once when the new scene is ready after `new_game()` or `load_slot()`, or it misses the mood, the step and the first dialogue line. See the [Quests contract](../docs/contracts.md#quests).
 - `vr-interface` — `Save.load_slot()` can return `false` even when `has_save()` is `true`. Please let the title screen handle that. See the [Saves contract](../docs/contracts.md#saves).
@@ -53,6 +55,9 @@ From Places:
 - Enemies: emit `encounter_cleared(&"vali_duel")` only after `cinematic_finished(&"vali_arrow")`, or Vali's last words begin before the arrow. Places asks for the cinematic when it hears `story_event(&"vali_arrow")` in the duel.
 - Buildings: Places also shows `gajapushpi`, `lotus`, `mango`, `hidden_stone` and `city_doors` (the closed leaves inside `kishkindha_gate`), which are not in the list of props.
 - Buildings and whoever places the world's fixed props: chapter 1 needs `giant_branch` standing across the Pampa gorge, with collision the player can walk on. No travel crosses it, so without the branch the game stops at step `ch1_river/branch`. On the line from checkpoint `pampa_river` to `court_path` the west rim is near (-393, -311) at 81 m, the east rim near (-337, -325) at 82 m, and the floor near 51 m: about 58 m to span. It stays there for the whole game.
+- Cinematics: please emit `Events.cinematic_aborted(id)` before the `cinematic_finished(id)` of an `abort()`. Until then Places can't tell an `abort()` from the normal end of a film that names no event.
+- Cinematics: `rama_test.json`, `army_rally.json` and `vision_ashoka.json` must name their step's target as `event`. If one is shown without telling it, Places takes it for broken off and plays it again. `test_places_films.gd` checks this as soon as the files exist.
+- Main: call `Cinematics.abort()` and `Save.load_slot()` in the same tick, not with a fade between them. Otherwise the thing whose film was running (`vow_fire`, `leap_stone`) counts first, and the end of a chapter saves over slot 0.
 - Story: step `ch5_cave/mouth` has the mood `cave`, which has no sun, while the player still walks over the open hills. `golden` would fit until the player is inside; the travel into the cave asks for `cave`.
 - World: add walkable crossings where the trails run under water. The Pampa cuts the trails near (-470, 145), (48, 103), (199, 147) and (120, 655), and the city river crosses near (105, -190). Conch travel can bypass these stretches. The red cliffs need a climb from (420, 70) to (560, 40).
 - Places → Animals: stage the chapter 2 tiger at (-318, -100) during `tiger`. Places supplies the interaction and emits `interacted("tiger")` so the animal can stand aside.
@@ -60,6 +65,7 @@ From Places:
 
 ## Contract changes
 
+- Enemies: `docs/contracts.md` now names `vr-places` as owner of `encounters.json`, limits quest fights to their active `clear` step and delays the duel flag and clear signal until Vali's arrow finishes. A missing cinematic player gets 30 ticks to start.
 - Combat: `docs/contracts.md` now says how to build a fighter, the methods of `Combatant` (with the new signal `pushed`), the keys of `receive(hit)` and of `combat_outcome`, and that `StrikeExecutor` emits it. Nothing that was there changed.
 - Places: the format of `places.json` and what Places listens to are now in `docs/contracts.md`.
 - Added: the world as the others see it, Places, Cinematics, Flight, Allies and animals, Props, and the signal `cinematic_requested(id)`.

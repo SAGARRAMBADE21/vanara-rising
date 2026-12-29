@@ -18,6 +18,7 @@ static func prop(id: String) -> Node3D:
 
 static func person(spec: Dictionary) -> Node3D:
 	var model := CharacterModel.new()
+	model.add_to_group("hidden_in_cinematics")  # the scene brings its own figures
 	model.setup(StringName(spec.model))
 	model.rotation.y = deg_to_rad(spec.get("yaw", 0.0))
 	var anim := StringName(spec.get("anim", "idle"))
