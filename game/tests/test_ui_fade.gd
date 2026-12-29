@@ -47,7 +47,13 @@ func _initialize() -> void:
 	var ground: ColorRect = layer.get_child(0)
 	_check(layer.visible and ground.color == Color.BLACK, "black while paused")
 	_check(ground.size == root.get_visible_rect().size, "covers viewport")
-	await fades.from_black(0.02)
+	fades.from_black(0.2)
+	OS.delay_msec(250)  # The new scene keeps building after starting its fade.
+	await process_frame
+	_check(ground.color.a > 0 and ground.color.a < 1, "long first frame preserves fade")
+	var deadline := Time.get_ticks_msec() + 2000
+	while layer.visible and Time.get_ticks_msec() < deadline:
+		await process_frame
 	_check(not layer.visible and ground.color.a == 0, "hidden when transparent")
 	await fades.to_white(0.02)
 	_check(layer.visible and ground.color == Color.WHITE, "white")

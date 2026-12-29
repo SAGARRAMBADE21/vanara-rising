@@ -112,12 +112,16 @@ func _fade(target: Color, seconds: float) -> void:
 	if start.a == 0:
 		start = Color(target, 0)
 	var elapsed := 0.0
-	var started := Time.get_ticks_usec()
+	# Use real time even when paused, but never spend a whole fade on one loading frame.
+	var max_step := minf(0.1, seconds * 0.5)
+	var previous := Time.get_ticks_usec()
 	while elapsed < seconds:
 		await get_tree().process_frame
 		if _generation != generation or not is_inside_tree():
 			return
-		elapsed = (Time.get_ticks_usec() - started) / 1000000.0
+		var now := Time.get_ticks_usec()
+		elapsed += minf((now - previous) / 1000000.0, max_step)
+		previous = now
 		var color := start.lerp(target, minf(elapsed / seconds, 1.0))
 		_ground.color = Color(Color.BLACK, color.a) if Settings.get_value("reduced_flash") else color
 	_ground.color = Color(Color.BLACK, target.a) if Settings.get_value("reduced_flash") else target
