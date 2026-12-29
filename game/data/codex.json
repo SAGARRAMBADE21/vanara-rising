@@ -1,0 +1,158 @@
+[
+  {
+    "id": "hanuman",
+    "title": "Hanuman",
+    "text": "Son of Anjana and Kesari, and child of the wind. He serves Sugriva as friend and counsellor, and his words are as careful as his hands are strong. As a small child he saw the rising sun, took it for a ripe fruit and leapt into the sky to reach it. He seldom speaks of that day. He offers the sun water now, and asks for nothing.",
+    "unlock": "ch1/prayed"
+  },
+  {
+    "id": "vanaras",
+    "title": "The Vanaras",
+    "text": "The people of the forest and the high rock. They run where others climb, and leap where others turn back. Many are children of the gods, born in an age that would need them. They have kings and laws, songs and quarrels, and long memories. In battle they take up what the earth gives them: stones, trees and their own two hands.",
+    "unlock": "ch1/prayed"
+  },
+  {
+    "id": "rishyamuka",
+    "title": "Rishyamuka Hill",
+    "text": "A steep hill above the lotus water of Pampa. Sugriva lives here in exile with a few loyal friends. He chose it with care, for it is the one place his brother Vali will not enter. From the old courtyard you can see every path that comes up from the water. A hunted king learns to watch paths.",
+    "unlock": "ch1/courtyard"
+  },
+  {
+    "id": "rakshasas",
+    "title": "The Rakshasas",
+    "text": "A strong and ancient people who can change their shape, and who are strongest after dark. Those you meet serve Ravana, the lord of Lanka, and have come north to see who might stand against him. Not all of their kind are cruel. When one falls in battle, the body turns to ash. Sometimes an ember stays behind, still warm.",
+    "unlock": "ch1/scouts"
+  },
+  {
+    "id": "gada",
+    "title": "The Gada",
+    "text": "A mace with a heavy round head, simple and patient. It has no edge, so it asks for strength and good judgement. Embers from fallen rakshasas can be worked into the metal and make its blows heavier. The old poem gives the vanaras rocks and trees to fight with. It is later ages, in stone and in prayer, that placed the gada in Hanuman's hand.",
+    "unlock": "ch1/scouts"
+  },
+  {
+    "id": "rama",
+    "title": "Rama",
+    "text": "The eldest prince of Ayodhya. On the eve of his crowning he was sent into the forest for fourteen years, and he went, so that his father's word would not be broken. There his wife Sita was stolen from him. He has walked south ever since, asking the trees and the rivers for news. His grief is deep. His voice stays gentle.",
+    "unlock": "ch1/strangers"
+  },
+  {
+    "id": "lakshmana",
+    "title": "Lakshmana",
+    "text": "Rama's younger brother, son of Queen Sumitra. No one sent him into exile. He chose it, and left a palace to walk behind his brother. He builds the shelter, finds the water and keeps watch while others sleep. His temper is quick when Rama is wronged, and quick to cool when he hears the truth.",
+    "unlock": "ch1/strangers"
+  },
+  {
+    "id": "dundubhi",
+    "title": "The Bones of Dundubhi",
+    "text": "Dundubhi was a demon in the shape of a great buffalo. He challenged the ocean, then the mountains, and at last Vali, who killed him and hurled the body a full yojana. The bones still lie here like a white hill. Beside them stand seven sal trees. Sugriva asked Rama for proof of his strength, and one arrow passed through all seven.",
+    "unlock": "ch1/proof"
+  },
+  {
+    "id": "sugriva",
+    "title": "Sugriva",
+    "text": "Son of the sun, and younger brother of Vali. Once he waited a year outside a cave where Vali was fighting a demon. When blood ran out he believed his brother dead, closed the cave and took the crown. Vali came home alive and would not hear him. Sugriva lost his city and his wife Ruma. He is brave, but fear has lived with him for a long time.",
+    "unlock": "ch1/vow"
+  },
+  {
+    "id": "gajapushpi",
+    "title": "Gajapushpi",
+    "text": "A flowering creeper of the hill forests. Its name means elephant flower. When Vali and Sugriva fought, they were so alike that Rama could not tell one from the other, and he held back his arrow. So Sugriva will wear a garland of this vine when he fights again. It is a small thing, but bright enough to be seen from far away.",
+    "unlock": "ch2/flowers"
+  },
+  {
+    "id": "matanga",
+    "title": "The Sage Matanga",
+    "text": "The forest around the falls bears his name. When Vali threw the dead Dundubhi, drops of blood fell on the sage's quiet hermitage. Matanga gave his word that Vali would die if he ever set foot here again. That word has sheltered Sugriva through all his exile. The sage's shrine is still tended. Bring water, bring bilva leaves, and breathe slowly.",
+    "unlock": "ch2/offering"
+  },
+  {
+    "id": "kishkindha",
+    "title": "Kishkindha",
+    "text": "The city of the vanaras, hidden in the rock behind falling water. A narrow gate opens on wide streets, gardens and tall houses lit by a thousand lamps. There is always music somewhere. Under Vali no enemy has ever held its gate. Sugriva was born here and knows every stair. For years he has seen it only from a distance.",
+    "unlock": "ch3/gate"
+  },
+  {
+    "id": "tara",
+    "title": "Tara",
+    "text": "Queen of Kishkindha, wife of Vali and mother of Angada. She listens before she speaks, and she sees what others would rather not. When Sugriva came back to fight so soon after a defeat, she knew he had not come alone. She asked Vali to make peace with his brother. It was the wisest counsel given in the city that night.",
+    "unlock": "ch3/tara"
+  },
+  {
+    "id": "vali",
+    "title": "Vali",
+    "text": "Son of Indra and king of Kishkindha, who wore his father's golden necklace. Before each sunrise he crossed from sea to sea to pray, and was not tired. Struck by an arrow from hiding, he asked Rama how that could be just. Rama answered him. People have weighed that answer ever since. Vali spent his last breath on peace, and gave his son into Sugriva's care.",
+    "unlock": "ch3/duel"
+  },
+  {
+    "id": "shade_wolves",
+    "title": "Shade Wolves",
+    "text": "Blue-grey hunters of the high passes, seen best when the snow hides the moon. They do not howl. One shows itself in front of you while the others come round behind. Keep moving, and keep the rock at your back. The old poem does not know them. They belong to this telling, and to the cold.",
+    "unlock": "ch4/wolves"
+  },
+  {
+    "id": "jambavan",
+    "title": "Jambavan",
+    "text": "The old king of the bears, older than any kingdom he has served. When Vishnu crossed the worlds in three strides, Jambavan was young, and walked around him in reverence. His knees ache now and his fur is white. His memory is whole. He knows things about his friends that they have forgotten themselves, and he waits for the right hour to say them.",
+    "unlock": "ch4/bear_conch"
+  },
+  {
+    "id": "angada",
+    "title": "Angada",
+    "text": "Son of Vali and Tara, and heir to the throne of Kishkindha. He is young, fast and proud, and he has his father's shoulders. He serves the uncle who took his father's place, and that is not a light thing to carry. He still answers the call. Those who climb with him find that he always looks back for the last in line.",
+    "unlock": "ch4/cliff_conch"
+  },
+  {
+    "id": "nala_nila",
+    "title": "Nala and Nila",
+    "text": "Two captains of the army. Nila is the son of fire, bright and steady, and Sugriva trusts him to gather the troops and keep them in order. Nala is the son of Vishvakarma, builder of the gods. He cannot pass a river without thinking how to cross it. One day an ocean will lie before him, and he will think the same.",
+    "unlock": "ch4/rally"
+  },
+  {
+    "id": "watcher",
+    "title": "The Watcher",
+    "text": "Two white eyes, high in the dark, and no sound of breath. It stands guard over the inner halls of the cave and tests all who come with weapons in their hands. It holds no hatred. When it had seen enough of Hanuman, it let the dark close over it again. It belongs to this telling and not to the old poem.",
+    "unlock": "ch5/watcher"
+  },
+  {
+    "id": "swayamprabha",
+    "title": "Swayamprabha",
+    "text": "An ascetic in dark bark cloth who shines like a low fire. She keeps the hidden halls for her friend Hema, a dancer of heaven, and has lived alone here for longer than she counts. She gave the lost vanaras fruit and water before she asked who they were. She wanted nothing in return. Her name means one who shines by her own light.",
+    "unlock": "ch5/ascetic"
+  },
+  {
+    "id": "cave_of_eyes",
+    "title": "The Cave of Eyes",
+    "text": "Birds with wet wings flew out of a dry hillside, and so the thirsty vanaras knew there was water below. Beyond the dark lie golden trees and still pools, made long ago by Maya, the great craftsman. It is beautiful, and time goes strangely there. No one who enters finds the way out alone. Close your eyes, take a hand and trust.",
+    "unlock": "ch5/out"
+  },
+  {
+    "id": "sampati",
+    "title": "Sampati",
+    "text": "A vulture of great age, elder brother of Jatayu. When they were young the two raced towards the sun. Jatayu began to fail in the heat, and Sampati spread his wings above him. His brother lived. His own wings burned away. From this ledge he can still see across the ocean. Here he learned that Jatayu had died trying to save Sita.",
+    "unlock": "ch6/sampati"
+  },
+  {
+    "id": "sita",
+    "title": "Sita",
+    "text": "Daughter of King Janaka, who found her in the furrow of a ploughed field. She could have stayed in a palace, and chose the forest with Rama. When Ravana carried her off, she let her ornaments fall among the vanaras on a hilltop, so that someone would know. She is a prisoner in Lanka now. She has refused its king every day.",
+    "unlock": "ch6/vision"
+  },
+  {
+    "id": "ashoka_grove",
+    "title": "The Ashoka Grove",
+    "text": "A garden in Lanka, a hundred yojanas across the sea. The ashoka is the tree without sorrow, and its flowers burn orange in the blue mist. Sita sits beneath one, on bare ground, and will not enter the king's palace. Rakshasis guard her day and night with threats and promises. One of them, old Trijata, has dreamed that Rama will come.",
+    "unlock": "ch6/vision"
+  },
+  {
+    "id": "vikataksha",
+    "title": "Vikataksha",
+    "text": "A tusked general of the rakshasas, grey as wet stone. He was sent to hold the southern shore, so that no one could carry news across the water. He did not boast and he did not run. When his host was broken he fought on alone in the rain. You will not find his name in the old poem. He belongs to this telling.",
+    "unlock": "ch7/general"
+  },
+  {
+    "id": "mahendra",
+    "title": "Mount Mahendra",
+    "text": "The last mountain of the south. Below it the land ends, and a hundred yojanas of ocean begin. The strongest of the vanaras each said how far they could leap, and none could promise to go and return. Then Hanuman climbed this peak. The rock shook under his feet and springs broke from its sides. Behind him, his friends waited and did not speak.",
+    "unlock": "ch7/peak"
+  }
+]
