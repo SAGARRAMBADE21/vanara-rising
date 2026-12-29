@@ -76,6 +76,54 @@ Models never move the body. The controller owns all movement.
 
 First light strike: 12 ticks windup, 5 active, 16 recovery. Contact is eligible on ticks 12 to 16.
 
+### Building a fighter
+
+```gdscript
+var combatant := Combatant.new()          # set team, max_health, max_stamina, max_poise, surface before adding it
+add_child(combatant)                      # changed a maximum later? call combatant.revive()
+var executor := StrikeExecutor.new()
+add_child(executor)
+executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, CharacterModel
+```
+
+- Turn the **body** (`rotation.y`), not only the model: its `-Z` decides what is in front, for strikes, guard and counter.
+- Every physics tick: read input or decide, move, then `executor.tick()`. The first call after `start()` is tick 0.
+- `start()` plays `def.anim` and takes `def.stamina` once. It answers `false` while busy, staggered or defeated, or with too little stamina. `cancel()` also stops the animation. A stagger or a defeat ends the strike by itself, and the controller shows `hit` or `down`.
+- `executor.power` (1.0) multiplies the damage: stronger gada, charged blow.
+- `reach` goes from the hand to the middle of the striking sphere, `radius` is its size. `lunge` is in metres and `knockback` in metres per second. The controller applies both.
+- A strike touches bodies and `Area3D` hurtboxes on layers 2, 3 and 4. A hurtbox is a child of its body. Keep other areas (sight, interact) off those layers. A ground shock is a strike with a wide `radius`.
+
+### Combatant
+
+- `health`, `stamina`, `poise`: read them, change them through the methods.
+- `heal(amount)`, `spend_stamina(amount) -> bool` (all or nothing), `stagger(seconds)`, `revive()` (full, clears every clock, also after a defeat).
+- `set_guard(held)`: safe to call each tick, only the press opens the counter window. `is_guarding()`.
+- `start_dodge()`: starts the clock, tick 0 is this tick, invulnerable on ticks 2 to 14. The controller moves the body and pays the stamina.
+- `immune = true`: every hit is `ignored` (cinematics, kneeling, a boss changing phase).
+- `can_act()`, `is_staggered()`, `is_defeated()`.
+- One more signal: `pushed(velocity)`, which the controller adds to its own movement.
+- Counter: guard pressed 0 to 9 ticks before contact, also when it is already let go. The attacker is staggered for 1.2 s and the defender gets 20 stamina. A strike with `parryable = false` can still be blocked. Counter and block work 75 degrees to each side of the front.
+- Block: costs as much stamina as the blow has damage, no health. Too little stamina breaks the guard: stagger 0.9 s, the result is still `blocked`.
+- Poise: every hit takes `def.poise`. At zero the target is staggered for 0.5 s and pushed, and poise is full again. It also fills after 2 s without a hit. A heavy hit always pushes, but it interrupts through poise like any other, so give heavy strikes a high `poise`.
+- Press and contact in the same tick depend on who acts first. From one tick on the order of the actors in the tree does not matter.
+
+### A hit and its outcome
+
+`receive(hit)` takes `attacker: Combatant`, `strike: AttackDef`, `damage: float`, `position: Vector3`. The executor fills it. Something without an executor (a boulder) calls `receive` itself and emits `Events.combat_outcome` with the same keys. For armour or a limit to health, extend `Combatant`, change `hit["damage"]` in `receive` and return `super(hit)`.
+
+`StrikeExecutor` emits `landed` and then `Events.combat_outcome`, once for each strike and target:
+
+| Key | Value |
+| --- | --- |
+| `attacker_id`, `target_id` | `get_instance_id()` of the two bodies |
+| `strike` | `AttackDef.id` |
+| `tick` | tick of the strike at contact, 12 to 16 for the first light strike |
+| `position` | point of contact in the world |
+| `surface` | `Combatant.surface` of the target: `&"flesh"` or `&"armor"` |
+| `result` | what `receive` answered. Show nothing for `ignored` |
+| `damage` | damage of the blow, 0 unless the result is `hit` |
+| `heavy` | `AttackDef.heavy` |
+
 ## Enemies
 
 `res://actors/enemies/enemy.tscn`, root `CharacterBody3D` with script `enemy.gd`. Set `kind: StringName` and `encounter_id: StringName` before adding it. The kinds come from `game/data/enemies.json`:
