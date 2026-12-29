@@ -4,6 +4,8 @@ extends "res://tests/test_quest_outline.gd"
 
 const FOLDER := "user://test_quest_relaunch_"
 const STOPS := [0, 9, 25, 41, 41] # Three flowers, end of chapter four, ending, reload ending.
+# Each autosave at a chapter's end comes before its last dialogue is heard, so the next process plays that first.
+const UNHEARD: Array[String] = ["", "", "ch4_rally", "ch7_end"]
 
 
 class Gate extends Node:
@@ -125,6 +127,8 @@ func _play(phase: int) -> void:
 	var expected_steps: Array[String] = []
 	var expected_endings: Array[String] = []
 	var expected_dialogue: Array[String] = []
+	if UNHEARD[phase] != "":
+		expected_dialogue.append(UNHEARD[phase])
 	same(quests.progress().steps_done, first, "resume at the saved step")
 	for i in range(first, mini(stop + 1, outline.size())):
 		var row: Dictionary = outline[i]
