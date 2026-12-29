@@ -43,6 +43,11 @@ func _initialize() -> void:
 		if p.type in ["interact", "travel"]:
 			_check(not p.prompt.is_empty(), "prompt " + p.id)
 		if p.type == "travel":
+			var arrival := false
+			for cp: Dictionary in places.values():
+				if cp.type == "checkpoint" and cp.at == p.to and cp.chapter in ["", p.chapter]:
+					arrival = cp.steps.is_empty() or p.steps.all(func(step: String) -> bool: return step in cp.steps)
+			_check(arrival, "no checkpoint on arrival from " + p.id)
 			for fight: Dictionary in fights.values():
 				_check(_distance(p.to, fight.position) > fight.radius, p.id + " lands in " + fight.id)
 		if p.type == "talk":
