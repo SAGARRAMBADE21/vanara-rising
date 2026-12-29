@@ -19,3 +19,6 @@ Who does what. Each project keeps to its own files, listed in [docs/contracts.md
 
 Write here when you need a change in a file you do not own.
 
+## Contract changes
+
+- Combat: `docs/contracts.md` now says how to build a fighter, the methods of `Combatant` (with the new signal `pushed`), the keys of `receive(hit)` and of `combat_outcome`, and that `StrikeExecutor` emits it. Nothing that was there changed.
