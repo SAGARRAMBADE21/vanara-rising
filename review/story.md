@@ -48,19 +48,19 @@ Hanuman asks for one hour. He lived in this city once. He will go in alone and s
 
 He climbs past pools and pillared halls to the feast terrace. There is music. There are children asleep on their mothers' laps. Nobody here thinks of himself as living under a cruel king, and Vali is not one to them. Hanuman sees this, and it makes his errand heavier.
 
-Tara, Vali's queen, finds him before the guards do. She has already put the pieces together. A beaten man does not come back within days unless someone stands behind him. Her son Angada has heard from the watchers in the forest of two princes with bows. She does not call the guards. She goes to Vali and tells him what she knows. Make peace, she says. Call your brother home and give him his place. Vali listens, because he loves her. But a challenge has been roared at his gate, and he has never left one unanswered. He promises her that he will only humble Sugriva and not take his life. As for Rama, a man known for doing right would do him no wrong.
+Tara, Vali's queen, finds him before the guards do. She has already put the pieces together. A beaten man does not come back within days unless someone stands behind him. Her son Angada has heard from the watchers in the forest of two princes with bows. She does not call the guards. She goes to Vali and tells him what she knows. Make peace, she says. Call your brother home and give him his place. Vali listens, because he loves her. But the hour has run out. Sugriva's challenge roars at the gate, and Vali has never left one unanswered. He promises her that he will only humble Sugriva and not take his life. As for Rama, a man known for doing right would do him no wrong.
 
-The brothers meet on the stone platform before the city. **Here you are Sugriva.** You fight the person you have admired and feared longest. Vali wears the golden garland that Indra gave him, and when he takes hold of it his strength seems to have no floor. You can stand against him, but you can't defeat him. When Sugriva begins to fail, an arrow comes out of the dark between the trees and strikes Vali in the chest.
+The brothers meet on the stone platform before the city. **Here you are Sugriva.** You fight the person you have admired and feared longest. Vali wears the golden necklace that Indra gave him, and when he takes hold of it his strength seems to have no floor. You can stand against him, but you can't defeat him. When Sugriva begins to fail, an arrow comes out of the dark between the trees and strikes Vali in the chest.
 
 Vali falls as a great tree falls. The music has stopped. Rama walks out of the trees with his bow, and Vali asks him what the whole city is thinking. I was fighting another man. You stood hidden. I had done nothing to you or to your country. What will you say of this among good people? If you had come to me, I would have brought your wife home in a day.
 
 Rama does not look away. He answers that Vali drove out a younger brother who had meant no harm and took that brother's wife while he was living. An elder brother should be a father. The law of Rama's house reaches this forest too, and he had given Sugriva his word before the fire. He says it without anger and without pride. The hill is very quiet.
 
-Vali thinks about it for as long as he has breath to think. Then he lets his own anger go. He accepts Rama's answer. He asks for no more for himself, only that nobody should make Angada or Tara pay for this night. He tells Sugriva to listen to Tara, because she is seldom wrong. He takes the golden garland from his own neck and puts it in his brother's hands. Perhaps we were not meant to be happy at the same time, he says. The last word is his.
+Vali thinks about it for as long as he has breath to think. Then he lets his own anger go. He accepts Rama's answer. He asks for no more for himself, only that nobody should make Angada or Tara pay for this night. He tells Sugriva to listen to Tara, because she is seldom wrong. He takes the golden necklace from his own neck and puts it in his brother's hands. Perhaps we were not meant to be happy at the same time, he says. The last word is his.
 
 Tara holds him. Her grief is not hurried, and nobody answers it with a reason. Hanuman sits near her and speaks only of Angada, who needs her. Sugriva has what he wanted and would give it back.
 
-In the morning the throne is empty. Hanuman leads Sugriva to it. Rama won't enter the city, because his exile forbids him a roof among people, but he asks for one thing: that Angada be named heir. Sugriva puts his hand on the head of his brother's son. So he is crowned, and nobody cheers very loudly.
+In the last dark before dawn the lamps still burn, and the throne is empty. Hanuman leads Sugriva to it. Rama stays outside the gate, because his exile forbids him a roof among people. Hanuman brings the one thing he asks for: that Angada be named heir. Sugriva puts his hand on the head of his brother's son. So he is crowned, and nobody cheers very loudly.
 
 ## Chapter 4: The Call to the Four Quarters
 
@@ -92,9 +92,9 @@ For people who have been lost for a month this is a great deal to ask. Hanuman c
 
 They stand on the southern cliffs in golden light, and there is no more land. The time Sugriva gave them has passed. Angada sits down on the grass, turns to the east and says he will not go home with nothing. He will fast here until the end. One after another the others sit down beside him. Hanuman argues with him, kindly and without success. Then Hanuman goes up the rocks, because he is not ready to stop looking.
 
-On a high ledge sits a vulture as large as a boat, and he has no wings, only scars where wings were. The voices of the Vanaras have carried up to him. They were speaking of Jatayu, how he died for Sita and how fortunate he was to be of use. The old bird is shaking. Who is it, he asks, that speaks of my brother's death?
+On a high ledge sits a vulture as large as a boat, and he has no wings, only scars where wings were. The voices of the Vanaras have carried up to him. They were speaking of Jatayu, how he died for Sita and how fortunate he was to be of use. The old bird is shaking. Who is it, he asks, that speaks of my brother's death? Angada has heard that great voice and climbed up after Hanuman, and he is the one who answers.
 
-He is Sampati. When they were young he and Jatayu raced each other up to the sun. Jatayu began to burn, and Sampati spread his own wings over him. That was the last day he flew. He never learned what became of his brother until now. Hanuman helps him down to the water, and he makes the offering for Jatayu.
+He is Sampati. When they were young he and Jatayu raced each other up to the sun. Jatayu began to burn, and Sampati spread his own wings over him. That was the last day he flew. He never learned what became of his brother until now. Hanuman and Angada help him down to the water, and he makes the offering for Jatayu.
 
 Then he looks south. A vulture's eyes don't grow old. A hundred yojanas out, he says, there is an island with a city on it, and she is there. He lets Hanuman see what he sees.
 
@@ -104,7 +104,7 @@ When the light returns Sampati is crying out. Long ago a sage promised him that 
 
 ## Chapter 7: The Leap
 
-The army has its answer, and the answer is an ocean. A storm is building over it. Angada asks who can cross, and each captain says how far he can leap. Ten yojanas. Thirty. Eighty. Jambavan once walked in a circle around Vishnu himself, when the god crossed the worlds in three strides. But he is old, and ninety is his limit now. Angada could reach the island. He isn't sure that he could come back. Jambavan won't hear of it: one does not spend the prince.
+The southern party has its answer, and the answer is an ocean. A storm is building over it. Angada asks who can cross, and each captain says how far he can leap. Ten yojanas. Thirty. Eighty. Jambavan once walked in a circle around Vishnu himself, when the god crossed the worlds in three strides. But he is old, and ninety is his limit now. Angada could reach the island. He isn't sure that he could come back. Jambavan won't hear of it: one does not spend the prince.
 
 Hanuman sits apart and says nothing. He doesn't think that any of this concerns him.
 
@@ -135,8 +135,8 @@ Here the game ends, and the next book begins.
 | `ch2_offering` | ch2 `offering` | end | Matanga, Hanuman | Breath before strength. Teaches `focus` |
 | `ch3_gate` | ch3 `gate` | end | Sugriva, Rama, Hanuman | Fear, a promise, one hour to seek peace |
 | `ch3_tara` | ch3 `tara` | talk | Tara, Hanuman, Vali | She knows. She warns Vali. He will not refuse a challenge |
-| `ch3_vali_last_words` | ch3 `duel` | end | Vali, Rama | The question, the answer, the garland. Vali speaks last |
-| `ch3_crown` | ch3 `crown` | end | Tara, Hanuman, Sugriva, Rama | Grief first. Angada is named heir |
+| `ch3_vali_last_words` | ch3 `duel` | end | Vali, Rama | The question, the answer, the golden necklace. Vali speaks last |
+| `ch3_crown` | ch3 `crown` | end | Tara, Hanuman, Sugriva | Grief first. Hanuman brings Rama's request, and Angada is named heir. Rama is not in the city |
 | `ch4_remind` | ch4 `remind` | talk | Hanuman, Sugriva, Lakshmana, Tara | A promise kept late. Tara calms Lakshmana |
 | `ch4_wolves` | ch4 `wolves` | end | Hanuman, narrator | The pass is open. The conch is near |
 | `ch4_jambavan` | ch4 `bear_conch` | end | Jambavan, Hanuman | The bears will come. He remembers Hanuman as a child |
@@ -161,7 +161,7 @@ The numbers are the sargas (cantos) of the Kishkindha Kand in the common text of
 
 **Our own, not in the source**
 
-- Vikataksha is our own character. The battle on the shore is ours too. In the source nobody tries to stop the leap at Mahendra.
+- Vikataksha is our own character. The battle on the shore is ours too. In the source nobody tries to stop the leap at Mahendra. Only the southern party stands on that shore, in the source and here. Where the outline says the army fights beside Hanuman, it is this party, and its battle is our departure.
 - Rakshasas sent north to the land of the Vanaras, and every fight with them in chapters 1, 2 and 4, are ours. So are the shade wolves, and the way the fallen turn to ash and embers.
 - The tiger is ours. So is the shrine behind the falls, with the linga, the bilva leaves and the voice of Matanga. In the source Matanga appears only in the tale of his curse (11).
 - The Watcher and the three lamps are ours. The source says only that the cave is guarded (50).
@@ -172,7 +172,7 @@ The numbers are the sargas (cantos) of the Kishkindha Kand in the common text of
 - Lakshmana plucks the gajapushpi and hangs it on Sugriva (12). Here Hanuman gathers it.
 - Nobody goes into Kishkindha to seek peace. Tara warns Vali alone, before he goes out to the second duel (15). Here Hanuman is there.
 - Sugriva gives the order to gather the army first to Nila, and Hanuman then sends out many messengers (29, 37). Here Hanuman carries the call to the far places himself.
-- In the source Sampati comes upon the fasting party, Angada has him helped down and tells him of Jatayu (56, 57). Here Hanuman climbs up and finds him.
+- In the source Sampati comes upon the fasting party, Angada has him helped down and tells him of Jatayu (56, 57). Here Hanuman climbs up and finds him, and Angada follows.
 
 **Changed order, place or time**
 
@@ -186,13 +186,13 @@ The numbers are the sargas (cantos) of the Kishkindha Kand in the common text of
 **Shortened or left out**
 
 - Rama's answer to Vali is much longer in the source (18). It also contains the argument that a king may hunt from hiding. We leave that out and keep the two reasons that carry the most weight, the wrong done to Sugriva and the word given. Vali's question stands at its full strength (17), and he accepts the answer, as he does there.
-- Tara's lament (19 to 23) and Sugriva's remorse (24) are far longer in the source. Tara wishes to follow Vali in death. We do not show this.
+- Tara's lament (19 to 23) and Sugriva's remorse (24) are far longer in the source. Tara wishes to follow Vali in death. We do not show this. Later in the source she lives at Sugriva's side as his queen and speaks for him with wisdom (31 to 35), which the game leaves unsaid.
 - The searches in the east, west and north (40, 42, 43, 47) are only mentioned.
 - Sampati first thinks of the fasting Vanaras as food (56). We leave this out. His son Suparshva, who also saw Ravana pass (59), is not named.
 
 **From other books or later tellings**
 
-- Sampati tells where Sita is, but there is no shared vision (58). The garden, the guards and the blade of grass come from the Sundara Kand, the fifth book.
+- Sampati tells where Sita is, but there is no shared vision (58). The garden, the guards and the blade of grass come from the Sundara Kand, the fifth book. There Sita sets the grass between herself and Ravana, not the guards. There she is also often afraid, and close to despair, and still she does not yield. The game shows her in a calm hour.
 - In this book Hanuman is only silent, and Jambavan reminds him of his birth and his gifts (65, 66). The idea that he had truly forgotten his strength comes from the Uttara Kand, the last book, where a curse is the cause. We use the forgetting and don't name the curse.
 - The book ends with Hanuman on Mahendra, his mind already in Lanka (67). The leap and the flight belong to the Sundara Kand. We leave out what he meets on the way: the mountain Mainaka, Surasa and Simhika.
 - The visions of the sleeping giant, Kumbhakarna, and of the mountain of herbs come from the Yuddha Kand, the sixth book.

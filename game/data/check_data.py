@@ -160,7 +160,6 @@ def check_dialogue(quests: dict[str, list[dict]]) -> None:
     for path in sorted(folder.glob("*")):
         if path.name not in {f"{chapter}.json" for chapter in quests}:
             fault(f"dialogue/{path.name}", "is not named after a chapter")
-    texts = []
     for chapter, steps in quests.items():
         name = f"dialogue/{chapter}.json"
         data = load(folder / f"{chapter}.json")
@@ -179,6 +178,7 @@ def check_dialogue(quests: dict[str, list[dict]]) -> None:
                 continue
             if len(lines) not in LINES:
                 fault(key, f"has {len(lines)} lines, {LINES[0]} to {LINES[-1]} allowed")
+            texts = []
             for number, line in enumerate(lines, 1):
                 where = f"{key} line {number}"
                 if not shaped(line, {"speaker": str, "text": str, "mood": str}, where):
@@ -190,7 +190,7 @@ def check_dialogue(quests: dict[str, list[dict]]) -> None:
                 if not re.fullmatch(r"[a-z_]+", line["mood"]):
                     fault(where, f"mood '{line['mood']}' must be one small word")
                 texts.append(line["text"])
-    once(texts, "dialogue", "line")
+            once(texts, key, "line")
 
 
 def check_codex(quests: dict[str, list[dict]]) -> None:
