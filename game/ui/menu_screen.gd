@@ -17,12 +17,15 @@ func _ready() -> void:
 ## Shows `scene` in place of `menu`. When it closes, the menu is back and `then` is called.
 func open_page(scene: PackedScene, menu: Control, then: Callable) -> void:
 	page = scene.instantiate()
-	page.connect("closed", _close_page.bind(menu, then))
+	page.connect("closed", _close_page.bind(menu, then), CONNECT_ONE_SHOT)
 	menu.hide()
 	menu.get_parent().add_child(page)
 
 
 func _close_page(menu: Control, then: Callable) -> void:
+	# It lives until the end of the frame, and must not take another press until then.
+	page.process_mode = Node.PROCESS_MODE_DISABLED
+	page.hide()
 	page.queue_free()
 	page = null
 	menu.show()

@@ -34,6 +34,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			close()
+	elif get_tree().paused:
+		return  # the press belongs to whoever holds the pause
 	elif event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		open()

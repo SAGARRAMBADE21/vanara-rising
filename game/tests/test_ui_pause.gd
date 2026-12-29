@@ -73,6 +73,16 @@ class Player extends Node:
 			releases += int(Input.is_action_just_released(action))
 
 
+class Holder extends Node:
+	var journals := 0
+
+	func _unhandled_input(event: InputEvent) -> void:
+		journals += int(event.is_action_pressed("journal"))
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			get_tree().paused = false
+
+
 func _initialize() -> void:
 	root.size = Vector2i(1920, 1080)
 	await process_frame
@@ -149,6 +159,36 @@ func _initialize() -> void:
 	pause.close()
 	await settle()
 
+	# Two presses before the next frame are two presses, and a page closes once.
+	pause.open_journal()
+	send(KEY_J)
+	send(KEY_ESCAPE)
+	check(pause.page == null and not screen.visible, "J and Escape in one frame close the journal")
+	await settle()
+	check(not paused and not screen.visible, "and the game runs, with pause shut")
+	for name: String in ["Journal", "Options"]:
+		pause.open()
+		pause.get_node("%" + name).pressed.emit()
+		send(KEY_ESCAPE)
+		check(pause.page == null and screen.visible, "the first Escape closes " + name)
+		send(KEY_ESCAPE)
+		check(not screen.visible, "the second closes the menu")
+		await settle()
+		check(not paused, "and the game runs")
+
+	# When something else holds the pause it gets the presses, wherever it stands in the tree.
+	for before: bool in [true, false]:
+		var holder := Holder.new()
+		holder.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+		root.add_child(holder)
+		root.move_child(holder, pause.get_index() if before else -1)
+		paused = true
+		send(KEY_J)
+		check(holder.journals == 1 and paused and not screen.visible, "it sees J")
+		send(KEY_ESCAPE)
+		check(not paused and not screen.visible, "and Escape, and lets the game run")
+		holder.free()
+
 	# With other keys.
 	var settings := root.get_node("Settings")
 	settings.remap("journal", KEY_K)
@@ -173,6 +213,17 @@ func _initialize() -> void:
 	check(not screen.visible, "stays closed when something else holds the pause")
 	paused = false
 	finish("ui_pause")
+
+
+## Presses and lets go within the frame.
+func send(code: int) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
 
 
 func settle() -> void:
