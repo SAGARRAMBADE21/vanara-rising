@@ -19,13 +19,28 @@ func _initialize() -> void:
 	_test_moods()
 	_test_fades()
 	_test_missing()
-	# Let the headless audio driver release stopped playbacks before shutdown.
-	for player in sound.get_children():
-		player.stop()
-	await create_timer(0.25).timeout
+	await _drain_audio()
 	if failures == 0:
 		print("OK audio_service ", checks)
 	quit(0 if failures == 0 else 1)
+
+
+func _drain_audio() -> void:
+	# The mixer releases stopped playbacks asynchronously, independently of game time.
+	var pending := fixtures.map(func(clip: AudioStream) -> WeakRef: return weakref(clip))
+	for player in sound.get_children():
+		player.stop()
+		player.queue_free()
+	sound._variants.clear()
+	fixtures.clear()
+	var deadline := Time.get_ticks_msec() + 5000
+	while pending.any(func(ref: WeakRef) -> bool: return ref.get_ref() != null):
+		if Time.get_ticks_msec() >= deadline:
+			for ref: WeakRef in pending:
+				if ref.get_ref() != null:
+					_check(false, "audio fixture still retained: " + ref.get_ref().resource_path)
+			return
+		await process_frame
 
 
 func _check(ok: bool, message: String) -> void:
