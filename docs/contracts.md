@@ -211,7 +211,7 @@ An `interact` works once. One that a quest step names, and a `talk`, only while 
 - The scene has its own figures. Everything in the groups `player`, `combatant` and `hidden_in_cinematics` is hidden while it plays and shown again afterwards, if it was shown before. Put people of a place and crowds into `hidden_in_cinematics`.
 - Holding `interact` or `pause` for 0.8 s skips. A tap on `interact` still belongs to the dialogue. A tap on `pause` reaches the menu when the key is let go, so the menu must read `pause` in `_unhandled_input`, not by asking `Input`.
 - A skip still gives the last `mood` and `music`, every `dialogue` not yet asked for, `cinematic_finished` and the story event, each once. Skipped sounds and effects stay silent.
-- The last picture stays while a dialogue is open. After a skip the player gets control back when the dialogue is over.
+- The last picture stays while a dialogue is open. After a skip the player gets control back when no dialogue is open or waiting any more.
 - `abort()` ends it at once without a story event and drops what waits. Call it before a save is loaded. `player_restored` and removing the node do the same.
 - `playing() -> StringName` is empty when nothing plays.
 

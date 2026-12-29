@@ -305,8 +305,47 @@ func _dialogue() -> void:
 	movie.skip()
 	_check(not player.control and player.visible and view.current, "still speaking after a skip")
 	movie.talking = false
-	events.dialogue_finished.emit(&"talk_one")
+	movie.step(0.0)
 	_clean("dialogue over")
+	_start()
+	movie.talking = true
+	movie.skip()
+	movie.abort()
+	_clean("reloaded while still speaking")
+	movie.talking = false
+	_real_dialogue()
+
+
+## With the game's own dialogue service: control comes back after the last voice, whatever becomes of it.
+func _real_dialogue() -> void:
+	var service := root.get_node("Dialogue")
+	var ours: Node = movie
+	movie = load("res://cinematics/cinematics.gd").new()
+	movie.set_process(false)
+	root.add_child(movie)
+	var two := scene.duplicate(true)
+	two.events = [{"time": 1.0, "dialogue": "ch1_wake"}, {"time": 1.1, "dialogue": "no_such_dialogue"}, {"time": 1.2, "dialogue": "ch1_vow"}]
+	for cut_off: bool in [false, true]:
+		movie.begin(&"two", two)
+		movie.skip()
+		movie.step(0.0)
+		_check(service.active() and not player.control, "the first is speaking")
+		while service._id == &"ch1_wake":
+			service.advance()
+		movie.step(0.0)
+		_check(service._id == &"ch1_vow" and not player.control and player.combatant.immune, "the second is speaking")
+		if cut_off:
+			service.clear()
+		while service.active():
+			service.advance()
+		movie.step(0.0)
+		_clean("cut off" if cut_off else "both heard")
+	two.events = [{"time": 1.0, "dialogue": "no_such_dialogue"}]
+	movie.begin(&"none", two)
+	movie.skip()
+	_clean("a dialogue that never starts")
+	movie.free()
+	movie = ours
 
 
 func _options() -> void:

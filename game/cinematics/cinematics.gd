@@ -121,6 +121,10 @@ func _process(delta: float) -> void:
 ## Moves on by real seconds. `slow` stretches the scene, not the player's hold on the skip key.
 func step(seconds: float) -> void:
 	if _playing == &"":
+		# Asked each frame, not told by a signal: one dialogue may follow another, never start or be cut off.
+		if _owes_control and not _dialogue_open():
+			_owes_control = false
+			_set_control(true)
 		return
 	if _held_long_enough(seconds):
 		_pause_tap = false
@@ -235,9 +239,6 @@ func _on_dialogue_finished(_id: StringName) -> void:
 	# Whoever freezes the player for a dialogue lets go now. The scene still needs the player still.
 	if _playing != &"":
 		_keep_control.call_deferred()
-	elif _owes_control:
-		_owes_control = false
-		_set_control(true)
 
 
 func _keep_control() -> void:

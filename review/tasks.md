@@ -36,7 +36,7 @@ From `vr-cinematics`, player:
 - Framework: rain, snow and fireflies follow `Moods.follow`. During a cinematic they should follow the camera in use (`get_viewport().get_camera_3d()`), or they fall where the hidden player stands.
 - `vr-places`: `quests.json` leads only to `rama_test`, `army_rally` and `vision_ashoka` (steps of type `event`). Nobody asks for the others yet. Please emit `cinematic_requested` for `opening` (new game, before `ch1_wake`), `vow` (`vow_fire` used), `cave_out` (`cave_gate` used), `wings` (step `ch6/wings`), `remember` (step `ch7/remember`), `leap` (`leap_stone` used, before the flight), `ending` (after `flight_done` and `ch7_end`), and `vali_arrow` on `story_event("vali_arrow")`, which `vr-enemies` emits.
 - `vr-places`, `vr-allies`: put people of a place and crowds into the group `hidden_in_cinematics`, or Rama and Sugriva stand there twice.
-- `vr-interface`: read `pause` in `_unhandled_input` (a hold on it skips a cinematic, a tap still opens the menu), and hide the HUD and the mouse pointer between `cinematic_started` and `cinematic_finished`.
+- `vr-interface`: hide the HUD and the mouse pointer between `cinematic_started` and `cinematic_finished`.
 
 From Places:
 
