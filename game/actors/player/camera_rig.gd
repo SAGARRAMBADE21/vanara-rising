@@ -1,0 +1,201 @@
+class_name CameraRig
+extends Camera3D
+## Direct child of the player. Movement and leaps use yaw, independent of shake.
+
+const ARM := Vector3(0.6, 0.0, 4.6)
+const HEIGHT := 1.7
+const BASE_FOV := 70.0
+const LOCK_RANGE := 24.0
+const PITCH_LIMIT := deg_to_rad(75.0)
+
+var yaw := 0.0
+var lock_target: Node3D
+
+var _pitch := 0.0
+var _enabled := true
+var _mouse := Vector2.ZERO
+var _flick_ready := true
+var _fast := false
+var _shake := 0.0
+var _phase := 0.0
+var _extension := 1.0
+var _snap := true
+var _probe := PhysicsShapeQueryParameters3D.new()
+@onready var _player := get_parent() as Node3D
+
+
+func _ready() -> void:
+	# Sample both bodies after movement, then let Godot interpolate the whole pose.
+	process_physics_priority = 100
+	top_level = true
+	current = true
+	near = 0.05
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.2
+	_probe.shape = sphere
+	_probe.collision_mask = 1
+	Events.camera_shake.connect(_on_shake)
+	reset(_player.global_rotation.y)
+	set_control(_enabled)
+
+
+func _exit_tree() -> void:
+	if current and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_set_lock(null)
+
+
+func reset(direction: float) -> void:
+	_set_lock(null)
+	yaw = direction
+	_pitch = 0.0
+	_mouse = Vector2.ZERO
+	_flick_ready = true
+	_shake = 0.0
+	_fast = false
+	fov = BASE_FOV
+	_extension = 1.0
+	_snap = true
+
+
+func set_control(enabled: bool) -> void:
+	_enabled = enabled
+	_mouse = Vector2.ZERO
+	if is_inside_tree() and current:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if enabled else Input.MOUSE_MODE_VISIBLE
+	if not enabled:
+		_set_lock(null)
+		_fast = false
+
+
+func set_motion(sprinting: bool, leaping: bool) -> void:
+	_fast = sprinting or leaping
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _enabled and current and event is InputEventMouseMotion:
+		_mouse += event.screen_relative
+
+
+func _physics_process(delta: float) -> void:
+	if _enabled and current:
+		_look(delta)
+	_mouse = Vector2.ZERO
+	if Settings.get_value("reduced_motion"):
+		fov = BASE_FOV
+	else:
+		fov = move_toward(fov, BASE_FOV + (6.0 if _fast else 0.0), delta * 30.0)
+	var pivot := _player.global_position + Vector3.UP * HEIGHT
+	var orbit := Basis.from_euler(Vector3(_pitch, yaw, 0.0))
+	var offset := orbit * ARM
+	var space := get_world_3d().direct_space_state
+	# Start inside the player's capsule. A low overhang can obstruct the pivot.
+	var chest := _player.global_position + Vector3.UP
+	pivot = chest.lerp(pivot, _sweep(space, chest, pivot - chest))
+	var limit := _sweep(space, pivot, offset)
+	_extension = minf(limit, move_toward(_extension, 1.0, delta * 2.0))
+	var eye := pivot + offset * _extension
+	if lock_target:
+		var to_player := eye.direction_to(chest)
+		var to_enemy := eye.direction_to(lock_target.global_position + Vector3.UP)
+		orbit = Basis.looking_at(to_player + to_enemy)
+	# Two clear arm positions can still interpolate through a corner on a fast turn.
+	var travel := eye - global_position
+	if not _snap and travel.length_squared() > 0.04:
+		_snap = _sweep(space, global_position, travel) < 1.0
+	global_transform = Transform3D(orbit * _shake_basis(delta), eye)
+	if _snap:
+		reset_physics_interpolation()
+		_snap = false
+
+
+func _sweep(space: PhysicsDirectSpaceState3D, start: Vector3, motion: Vector3) -> float:
+	_probe.transform = Transform3D(Basis.IDENTITY, start)
+	_probe.motion = motion
+	return space.cast_motion(_probe)[0]
+
+
+func _look(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if Input.is_action_just_pressed("lock_on"):
+		_set_lock(null if lock_target else _pick(0))
+	elif lock_target and not _eligible(lock_target):
+		_set_lock(null)
+	if lock_target:
+		var flick := stick.x + _mouse.x / 55.0
+		if absf(flick) < 0.25:
+			_flick_ready = true
+		elif _flick_ready and absf(flick) > 0.7:
+			_flick_ready = false
+			var next := _pick(1 if flick > 0.0 else -1)
+			if next:
+				_set_lock(next)
+		var toward := lock_target.global_position - _player.global_position
+		var flat := Vector2(toward.x, toward.z).length()
+		if flat > 0.01:
+			yaw = atan2(-toward.x, -toward.z)
+		_pitch = clampf(atan2(toward.y, flat) - 0.18, -0.85, 0.08)
+		return
+	var motion := _mouse * 0.0025 * float(Settings.get_value("mouse_sensitivity"))
+	motion += stick * (delta * 3.0 * float(Settings.get_value("pad_sensitivity")))
+	yaw = wrapf(yaw - motion.x, -PI, PI)
+	var vertical := motion.y if Settings.get_value("invert_y") else -motion.y
+	_pitch = clampf(_pitch + vertical, -PITCH_LIMIT, PITCH_LIMIT)
+
+
+func _eligible(body: Node3D) -> bool:
+	if not body is CharacterBody3D or body == _player or body.is_queued_for_deletion():
+		return false
+	if not body.get_collision_layer_value(3) or body.get_combatant().health <= 0:
+		return false
+	var start := _player.global_position + Vector3.UP
+	var end := body.global_position + Vector3.UP
+	if start.distance_squared_to(end) > LOCK_RANGE * LOCK_RANGE:
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(start, end, 1)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _pick(side: int) -> Node3D:
+	var best: Node3D
+	var score := INF
+	var view := Basis(Vector3.UP, yaw)
+	for body in get_tree().get_nodes_in_group(&"combatant"):
+		if body == lock_target or not _eligible(body):
+			continue
+		var local: Vector3 = view.inverse() * (body.global_position - _player.global_position)
+		var angle := atan2(local.x, -local.z)
+		if local.z >= 0.0 or (side != 0 and angle * side <= 0.0):
+			continue
+		var cost := absf(angle) + local.length() * 0.025
+		if cost < score:
+			score = cost
+			best = body
+	return best
+
+
+func _set_lock(target: Node3D) -> void:
+	if target == lock_target:
+		return
+	if lock_target:
+		lock_target.tree_exiting.disconnect(_set_lock.bind(null))
+	lock_target = target
+	if target:
+		target.tree_exiting.connect(_set_lock.bind(null))
+	Events.lock_changed.emit(target)
+
+
+func _on_shake(strength: float) -> void:
+	if Settings.get_value("camera_shake"):
+		_shake = clampf(_shake + strength, 0.0, 1.0)
+
+
+func _shake_basis(delta: float) -> Basis:
+	if not Settings.get_value("camera_shake"):
+		_shake = 0.0
+	if _shake == 0.0:
+		return Basis.IDENTITY
+	_phase += delta * 83.0
+	var kick := Vector3(sin(_phase), cos(_phase * 0.8), 0.0) * _shake * 0.02
+	_shake = move_toward(_shake, 0.0, delta * 3.0)
+	return Basis.from_euler(kick)
