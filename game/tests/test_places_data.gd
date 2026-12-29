@@ -18,11 +18,12 @@ func _initialize() -> void:
 		steps[chapter.id] = []
 		for step: Dictionary in chapter.steps:
 			steps[chapter.id].append(step.id)
+			steps[""].append(step.id)
 			_target(chapter.id, step, places, fights)
 		var start: Dictionary = chapter.steps[0]
 		var checkpoint: Dictionary = {}
 		for p: Dictionary in places.values():
-			if p.chapter == chapter.id and p.type == "checkpoint" and p.steps.is_empty():
+			if p.chapter == chapter.id and p.type == "checkpoint" and p.has("mood") and p.steps.is_empty():
 				_check(checkpoint.is_empty(), "multiple starts " + chapter.id)
 				checkpoint = p
 		_check(checkpoint.get("mood") == start.mood, "start mood " + chapter.id)
@@ -41,6 +42,9 @@ func _initialize() -> void:
 			_check(p.opens.get("step") in steps[p.chapter] or p.opens.has("flag"), "gate " + p.id)
 		if p.type in ["interact", "travel"]:
 			_check(not p.prompt.is_empty(), "prompt " + p.id)
+		if p.type == "travel":
+			for fight: Dictionary in fights.values():
+				_check(_distance(p.to, fight.position) > fight.radius, p.id + " lands in " + fight.id)
 		if p.type == "talk":
 			var dialogue: Dictionary = _read("dialogue/" + p.chapter)
 			_check(dialogue.has(p.dialogue) and not p.people.is_empty(), "talk " + p.id)
@@ -70,10 +74,25 @@ func _index(entries: Array) -> Dictionary:
 	return result
 
 
+func _distance(at: Array, center: Array) -> float:
+	# Surface heights come from the terrain. A cave spot occupies a different world.
+	if (at.size() == 3) != (center[1] < -150):
+		return INF
+	return Vector2(at[0], at[-1]).distance_to(Vector2(center[0], center[-1]))
+
+
 func _target(chapter: String, step: Dictionary, places: Dictionary, fights: Dictionary) -> void:
 	if step.type == "clear":
 		_check(fights.has(step.target) and step.marker == step.target and not places.has(step.marker),
 				"encounter marker " + step.id)
+		var fight: Dictionary = fights[step.target]
+		var nearby := false
+		for p: Dictionary in places.values():
+			if p.type == "checkpoint" and p.chapter == chapter and (p.steps.is_empty() or step.id in p.steps):
+				var distance := _distance(p.at, fight.position)
+				if distance > fight.radius and distance <= fight.radius + 20:
+					nearby = true
+		_check(nearby, "no checkpoint within 20 m outside " + step.target)
 		return
 	if step.target == "flight_done":
 		_check(step.marker.is_empty() and not places.has(step.target), "Flight supplies flight_done")
@@ -82,7 +101,7 @@ func _target(chapter: String, step: Dictionary, places: Dictionary, fights: Dict
 	for p: Dictionary in places.values():
 		if p.get("target", p.id) != step.target or p.type != TYPES[step.type]:
 			continue
-		if p.chapter != chapter or (not p.steps.is_empty() and step.id not in p.steps):
+		if p.chapter not in ["", chapter] or (not p.steps.is_empty() and step.id not in p.steps):
 			continue
 		_check(step.marker.is_empty() or p.id == step.marker or step.marker in p.get("marker", []),
 				"missing marker for " + p.id)

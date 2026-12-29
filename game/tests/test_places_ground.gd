@@ -65,7 +65,8 @@ func _spot(id: String, coords: Array, place: Dictionary, fight := false) -> void
 		_check(coords[1] == int(coords[1]) and not room.is_empty() and (gate or
 				pos.distance_to(Vector2(room[0], room[1])) <= room[2]), label + " outside cave floor")
 		_check(fight or (not place.get("exempt", "").is_empty() and place.id in
-				["enter_cave", "leave_cave", "lamp_1", "lamp_2", "lamp_3", "ch5_swayamprabha", "cave_gate", "to_ledge"]),
+				["enter_cave", "leave_cave", "cave_entry", "lamp_1", "lamp_2", "lamp_3",
+				"watcher_passage", "ch5_swayamprabha", "cave_gate", "to_ledge"]),
 				label + " unexpected cave coordinates")
 		return
 	var y := terrain.height_at(pos.x, pos.y)

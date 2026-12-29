@@ -50,9 +50,9 @@
     "waves": [
       [{"kind":"vikataksha","offset":[5,0,0]}]
     ] },
-  { "id": "snow_patrol", "position": [120,150,-520], "radius": 16, "flag": "encounter/snow_patrol",
+  { "id": "snow_patrol", "position": [116,150,-526], "radius": 16, "flag": "encounter/snow_patrol",
     "waves": [
-      [{"kind":"shade_wolf","offset":[-4,0,-3]},
+      [{"kind":"shade_wolf","offset":[-4,0.031,-3]},
        {"kind":"shade_wolf","offset":[5,0,1]}]
     ] },
   { "id": "west_patrol", "position": [-250,65.188,236], "radius": 15, "flag": "encounter/west_patrol",
