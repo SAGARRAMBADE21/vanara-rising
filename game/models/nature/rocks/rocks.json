@@ -1,0 +1,142 @@
+{
+  "namaqualand_cliff_01": {
+    "hull": 390,
+    "pictures": {
+      "arm": 2048,
+      "colour": 2048,
+      "normal": 2048
+    },
+    "size": [
+      8.27741,
+      5.1399,
+      4.43312
+    ],
+    "suits": "wall",
+    "triangles": [
+      25000,
+      6000,
+      1500,
+      350
+    ]
+  },
+  "rock_moss_set_01_01": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      2.23823,
+      1.4727,
+      3.3684
+    ],
+    "suits": "boulder",
+    "triangles": [
+      8332,
+      2000,
+      500,
+      116
+    ]
+  },
+  "rock_moss_set_01_02": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      2.65538,
+      1.26319,
+      3.26372
+    ],
+    "suits": "boulder",
+    "triangles": [
+      8332,
+      2000,
+      500,
+      206
+    ]
+  },
+  "rock_moss_set_01_03": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      2.10858,
+      1.09969,
+      2.07959
+    ],
+    "suits": "boulder",
+    "triangles": [
+      5000,
+      2000,
+      500,
+      116
+    ]
+  },
+  "rock_moss_set_01_04": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      2.12748,
+      1.76855,
+      1.96406
+    ],
+    "suits": "boulder",
+    "triangles": [
+      8333,
+      2000,
+      500,
+      116
+    ]
+  },
+  "rock_moss_set_01_05": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      1.81716,
+      1.20647,
+      2.99866
+    ],
+    "suits": "boulder",
+    "triangles": [
+      8332,
+      2000,
+      500,
+      116
+    ]
+  },
+  "rock_moss_set_01_06": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      2.12598,
+      1.26185,
+      2.7573
+    ],
+    "suits": "boulder",
+    "triangles": [
+      8332,
+      2000,
+      500,
+      116
+    ]
+  }
+}
