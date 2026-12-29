@@ -176,7 +176,9 @@ func _test_warnings() -> void:
 	sound._duck.custom_step(0.1)
 	var wolf: AudioStreamPlayer3D = sound._pool.back()
 	paused = true
-	await create_timer(0.5).timeout
+	var deadline := Time.get_ticks_msec() + 5000
+	while sound._duck.is_running() and Time.get_ticks_msec() < deadline:
+		await process_frame
 	_check(is_equal_approx(_volume(&"Ambience"), 0.5), "recover ambience while warning is paused")
 	paused = false
 	sound._duck.custom_step(0.1)
