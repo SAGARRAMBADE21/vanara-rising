@@ -42,7 +42,7 @@ var _films: Array[StringName] = []
 var _film: StringName = &""
 var _film_started := false
 var _wait := 0
-var _self_started := ""  # the step whose cinematic was started without the player's presence
+var _arrow_asked := false
 
 var _marker := Vector3.INF
 var _marker_shown := false
@@ -119,7 +119,7 @@ func _reset() -> void:
 	_films.clear()
 	_film = &""
 	_film_started = false
-	_self_started = ""
+	_arrow_asked = false
 	_marker = Vector3.INF
 	_step = {}
 	_loaded = true
@@ -227,14 +227,15 @@ func _read_step() -> void:
 	if id == _step.get("id", ""):
 		return
 	_step = _steps[_now] if _order.has(id) else {}
+	_arrow_asked = false
+	_marker = Vector3.INF  # a new step says where it is, also when that is the same spot
 	if _busy.get("type", "") == "talk":
 		_busy = {}  # a talk that was cleared never says that it ended
 	# The player may already stand where the new step wants them.
 	for entry: Dictionary in places:
 		if _target(entry) == _step.get("target", ""):
 			_inside.erase(entry.id)
-			if entry.type == "cinematic" and _starts_itself(entry) and _self_started != id:
-				_self_started = id
+			if entry.type == "cinematic" and _starts_itself(entry):
 				_queue(entry.cinematic)
 
 
@@ -472,6 +473,8 @@ func _end() -> void:
 
 ## A load or a fall in the middle of an action: it did not happen, and the player is free again.
 func _cancel() -> void:
+	if _busy.has("cinematic"):
+		_films.erase(StringName(_busy.cinematic))
 	_busy = {}
 	if _action:
 		_action.kill()
@@ -503,11 +506,24 @@ func _play_films() -> void:
 	if _film != &"":
 		_wait += 1
 		if not _film_started and _wait > FILM_TIMEOUT:
-			_film_over(_film)
+			_pass_over()
 	elif not _films.is_empty():
 		_wait = 0 if _dialogue.active() else _wait + 1
 		if _wait >= FILM_DELAY:
 			_request(_films.pop_front())
+
+
+## A cinematic that is missing never blocks the story.
+func _pass_over() -> void:
+	var id := _film
+	push_warning("Nobody plays the cinematic '%s'" % id)
+	_film_over(id)
+	if _step.get("type", "") != "event":
+		return
+	for entry: Dictionary in places:
+		if entry.type == "cinematic" and entry.cinematic == id and _target(entry) == _step.target:
+			Events.story_event.emit(StringName(_step.target))
+			return
 
 
 func _request(id: StringName) -> void:
@@ -519,8 +535,8 @@ func _request(id: StringName) -> void:
 
 ## Vali's last moment in the duel. At once, so that it comes before his last words.
 func _on_story_event(id: StringName) -> void:
-	if id == &"vali_arrow" and _step.get("target", "") == "vali_duel" and _self_started != _step.id:
-		_self_started = _step.id
+	if id == &"vali_arrow" and _step.get("target", "") == "vali_duel" and not _arrow_asked:
+		_arrow_asked = true
 		_request(id)
 
 

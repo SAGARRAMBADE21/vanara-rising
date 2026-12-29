@@ -27,7 +27,7 @@ func _initialize() -> void:
 	world = Fakes.FlatWorld.new()
 	root.add_child(world)
 	list = LIST
-	fights = [{"id": "scouts", "position": [1, 2, 3]}]
+	fights = [{"id": "scouts", "position": [200, 10, 0]}]
 	save.new_game()
 	build(AWAY)
 	close_dialogue()
@@ -39,7 +39,9 @@ func _initialize() -> void:
 	await _test_checkpoint()
 	await _test_travel()
 	await _test_cave_marker()
+	await _test_same_spot()
 	await _test_talk_and_vision()
+	await _test_long_film()
 	await _test_nobody_plays()
 	finish("places_rules")
 
@@ -65,6 +67,11 @@ func _test_use() -> void:
 	check(player.control, "a load in the middle of the action frees the player")
 	await ticks(60)
 	check(times("used/sun_offering") == 0 and not save.flags.contains("place/offer"), "the interrupted offering did not happen")
+	use("sun_offering")
+	await ticks(33)
+	events.player_kneeling.emit()
+	await ticks(60)
+	check(times("film/vow") == 0 and times("used/sun_offering") == 0, "kneeling before the cinematic takes it back")
 	use("sun_offering")
 	use("sun_offering")
 	await ticks(33)
@@ -178,7 +185,29 @@ func _test_cave_marker() -> void:
 	await go(Vector3(690, 10, 0))
 	await ticks(12)
 	check(_child("on") != null and markers[-1][0] == Vector3(910, 10, 0), "a shortcut on the land does not take the marker from the target")
-	check(places.marker_position(&"scouts") == Vector3(1, 2, 3), "fights answer with their position")
+	check(places.marker_position(&"scouts") == Vector3(200, 10, 0), "fights answer with their position")
+
+
+func _test_same_spot() -> void:
+	await go(AWAY)
+	await _jump("ch1_river", "courtyard")
+	await ticks(12)
+	var before := markers.size()
+	await go(Vector3(200, 10, 0))
+	await ticks(12)
+	check(step_id() == "scouts" and markers.size() == before + 1, "a new step at the same spot shows its marker once")
+	check(markers[-1] == [Vector3(200, 10, 0), true], "at the same spot")
+
+
+func _test_long_film() -> void:
+	await ticks(40)  # the last cinematic of the test before
+	film_ticks = 100
+	await _jump("ch6_sampati", "vision")
+	await ticks(80)
+	check(step_id() == "vision", "a cinematic that plays is never cut short")
+	await ticks(60)
+	check(step_id() == "wings", "its end ends the step")
+	film_ticks = 5
 
 
 func _test_talk_and_vision() -> void:
@@ -214,3 +243,8 @@ func _test_nobody_plays() -> void:
 	use("sun_offering")
 	await ticks(120)
 	check(times("used/sun_offering") == 1, "without cinematics the game still goes on")
+	heard.clear()
+	await _jump("ch6_sampati", "vision")
+	await ticks(150)
+	check(step_id() == "wings", "an event without its cinematic ends as well")
+	check(times("film/vision_ashoka") == 1 and times("story/vision_ashoka") == 1, "asked once, told once")

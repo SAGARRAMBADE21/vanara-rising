@@ -18,6 +18,7 @@ var list: Array      # what places.json and encounters.json hold in this test, [
 var fights: Array
 var heard: Dictionary = {}  # signal/id -> how often
 var film_answers := true
+var film_ticks := 5
 var markers: Array = []
 
 
@@ -31,9 +32,10 @@ func check(good: bool, what: String) -> void:
 func finish(title: String) -> void:
 	if failed == 0:
 		print("OK %s %d" % [title, checks])
-	for file in DirAccess.get_files_at(folder):
-		DirAccess.remove_absolute(folder.path_join(file))
-	DirAccess.remove_absolute(folder)
+	if DirAccess.dir_exists_absolute(folder):
+		for file in DirAccess.get_files_at(folder):
+			DirAccess.remove_absolute(folder.path_join(file))
+		DirAccess.remove_absolute(folder)
 	quit(0 if failed == 0 else 1)
 
 
@@ -69,6 +71,7 @@ func set_stage() -> void:
 	events.dialogue_requested.connect(func(id: StringName) -> void: _note("talk", id))
 	events.checkpoint_reached.connect(func(id: StringName, _at: Vector3) -> void: _note("checkpoint", id))
 	events.mood_requested.connect(func(id: StringName, _s: float) -> void: _note("mood", id))
+	events.story_event.connect(func(id: StringName) -> void: _note("story", id))
 	events.toast.connect(func(text: String) -> void: _note("toast", text))
 	events.marker_changed.connect(func(at: Vector3, shown: bool) -> void: markers.append([at, shown]))
 	events.cinematic_requested.connect(_film)
@@ -79,7 +82,7 @@ func _film(id: StringName) -> void:
 	if not film_answers:
 		return
 	events.cinematic_started.emit(id)
-	await ticks(5)
+	await ticks(film_ticks)
 	events.cinematic_finished.emit(id)
 	events.story_event.emit(id)
 
