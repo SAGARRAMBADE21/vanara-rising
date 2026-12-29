@@ -256,13 +256,13 @@ def title(sr, rng):
     ensemble(loop, conch, phrase(sa * 2, CHARUKESHI, [(0, 5, .8)], loop.beat), rng, 0, 0.12, 1, 0, 1.0, 0.17)
     theme, answer = (phrase(sa, CHARUKESHI, steps, loop.beat) for steps in (THEME, ANSWER))
     up = lambda notes: [(at, length, f * 2, loud) for at, length, f, loud in notes]
-    ensemble(loop, flute, up(theme), rng, 8, 0.24, 1, 0, 0.7, glide=0.14)
+    ensemble(loop, flute, up(theme), rng, 8, 0.15, 1, 0, 0.7, glide=0.14)
     ensemble(loop, bowed, theme, rng, 24, 0.24, 3, 0.6, 0.6, bright=0.3)
     ensemble(loop, bowed, answer, rng, 40, 0.26, 3, 0.6, 0.6, bright=0.5)
     ensemble(loop, singer, answer, rng, 40, 0.2, 3, 0.8, 0.8)
     ensemble(loop, bowed, up(theme), rng, 56, 0.24, 4, 0.7, 0.6, bright=0.6)
     ensemble(loop, singer, up(theme), rng, 56, 0.26, 4, 0.9, 0.8)
-    ensemble(loop, flute, phrase(sa * 2, CHARUKESHI, [(4, 2, .8), (2, 1, .7), (3, 1, .7), (1, 2, .7), (0, 6, .6)], loop.beat), rng, 73, 0.2,
+    ensemble(loop, flute, phrase(sa * 2, CHARUKESHI, [(4, 2, .8), (2, 1, .7), (3, 1, .7), (1, 2, .7), (0, 6, .6)], loop.beat), rng, 73, 0.14,
              1, 0, 0.8, glide=0.14)
     pads(loop, bowed, sa / 2, CHARUKESHI, [((0, 4), 24), ((0, 4), 4), ((5, 9), 4), ((3, 7), 4), ((0, 4), 4), ((4, 8), 4), ((5, 9), 4),
                                            ((0, 4), 4), ((4, 8), 4), ((0, 4), 4), ((5, 9), 4), ((3, 7), 4), ((0, 4), 4), ((0, 4), 16)],
