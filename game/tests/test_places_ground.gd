@@ -1,6 +1,7 @@
 extends SceneTree
 
-var terrain: WorldTerrain
+var terrain: Node3D
+var water: Script
 var trails: Image
 var trunks := PackedVector3Array()
 var checks := 0
@@ -9,12 +10,13 @@ var failed := false
 
 func _initialize() -> void:
 	await process_frame
-	terrain = WorldTerrain.new()
+	terrain = load("res://world/terrain.gd").new()
+	water = load("res://world/water.gd")
 	terrain.build()
 	_read_trunks()
 	# Read the original red channel before texture import processes transparent pixels.
 	trails = Image.new()
-	_check(trails.load_png_from_buffer(FileAccess.get_file_as_bytes(WorldTerrain.DIR + "ground.png")) == OK,
+	_check(trails.load_png_from_buffer(FileAccess.get_file_as_bytes(terrain.DIR + "ground.png")) == OK,
 			"trail mask")
 	for place: Dictionary in _data("places"):
 		var id: String = place.id
@@ -71,7 +73,7 @@ func _spot(id: String, coords: Array, place: Dictionary, fight := false) -> void
 				"watcher_passage", "ch5_swayamprabha", "cave_gate", "to_ledge"]),
 				label + " unexpected cave coordinates")
 		return
-	var y := terrain.height_at(pos.x, pos.y)
+	var y: float = terrain.height_at(pos.x, pos.y)
 	if fight:
 		_check(coords.size() == 3 and absf(coords[1] - y) < 0.05, label + " wrong height")
 	var slope := _slope(pos)
@@ -112,7 +114,7 @@ func _clear_of_trunks(pos: Vector2) -> bool:
 
 
 func _dry(pos: Vector2, y: float) -> bool:
-	return y > WorldWater.level_at(terrain, Vector3(pos.x, y, pos.y))
+	return y > water.level_at(terrain, Vector3(pos.x, y, pos.y))
 
 
 func _slope(pos: Vector2) -> float:
