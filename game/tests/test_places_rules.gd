@@ -23,12 +23,13 @@ const AWAY := Vector3(-900, 10, 0)
 func _initialize() -> void:
 	await process_frame
 	set_stage()
-	player.position = AWAY
-	var land := Fakes.FlatWorld.new()
-	root.add_child(land)
-	put_places(LIST.duplicate(true), [{"id": "scouts", "position": [1, 2, 3]}], land)
-	quests.begin()
-	dialogue.close_all()
+	world = Fakes.FlatWorld.new()
+	root.add_child(world)
+	list = LIST
+	fights = [{"id": "scouts", "position": [1, 2, 3]}]
+	save.new_game()
+	build(AWAY)
+	close_dialogue()
 	await ticks(3)
 	await _test_use()
 	await _test_zone()
@@ -42,13 +43,9 @@ func _initialize() -> void:
 	finish("places_rules")
 
 
-func _jump(step: String) -> void:
-	dialogue.open.clear()
-	for i in quests.steps.size():
-		if quests.steps[i].id == step:
-			quests.index = i
-	quests.count = 0
-	events.quest_step_changed.emit(&"", &"", "")
+func _jump(chapter: String, step: String) -> void:
+	quests.jump_to(chapter, step)
+	close_dialogue()
 	await ticks(3)
 
 
@@ -58,12 +55,12 @@ func _child(id: String) -> Node:
 
 func _test_use() -> void:
 	await go(Vector3(0, 10, 0))
-	var before := save_game()
+	save_game()
 	check(use("sun_offering"), "the offering is there")
 	check(not player.control, "no control while the hands are busy")
 	use("sun_offering")
 	await ticks(10)
-	await load_game(before)
+	await load_game(player.position)
 	check(player.control, "a load in the middle of the action frees the player")
 	await ticks(60)
 	check(times("used/sun_offering") == 0 and not save.flags.contains("place/offer"), "the interrupted offering did not happen")
@@ -85,7 +82,7 @@ func _test_use() -> void:
 
 func _test_zone() -> void:
 	# The step `branch` began while the player stood in its zone.
-	check(quests.current().id == "courtyard", "a step whose zone the player is already in ends, now " + quests.current().id)
+	check(step_id() == "courtyard", "a step whose zone the player is already in ends, now " + step_id())
 	var entered := times("zone/great_branch")
 	await go(Vector3(5, 10, 0))
 	await ticks(10)
@@ -102,11 +99,10 @@ func _test_items() -> void:
 	await go(Vector3(300, 10, 0))
 	await ticks(5)
 	check(times("item/mango") == 1, "one mango")
-	var saved := save_game()
+	save_game()
 	await go(Vector3(320, 10, 0))
 	check(times("item/mango") == 2, "two mangoes")
-	saved.at = AWAY
-	await load_game(saved)
+	await load_game(AWAY)
 	check(_child("fruit") != null and _child("fruit").get_child_count() == 2, "after the load the second mango is back, the first is not")
 	await go(Vector3(300, 10, 0))
 	check(times("item/mango") == 2, "the first mango never counts again")
@@ -122,40 +118,43 @@ func _test_gates() -> void:
 	check(_child("door") == null and save.flags.contains("place/door"), "a gate opens when its step begins")
 	var wall := _child("flagged")
 	check(wall != null and not wall.find_children("*", "StaticBody3D", true, false).is_empty(), "a closed gate is solid")
-	var shut := save_game()
+	save_game(2)
 	save.flags.record("ch1/scouts")
-	events.flag_recorded.emit("ch1/scouts")
 	await ticks(120)
 	check(_child("flagged") == null and not is_instance_valid(wall), "a flag opens a gate, and it is gone after a while")
-	await load_game(save_game())
+	save_game()
+	await load_game(AWAY)
 	check(_child("flagged") == null, "it stays open after a load")
-	await load_game(shut)
+	await load_game(AWAY, 2)
 	check(_child("flagged") != null, "an older save has it closed")
 
 
 func _test_checkpoint() -> void:
+	var dawns := times("mood/dawn")
 	await go(Vector3(100, 10, 0))
 	check(times("checkpoint/start") == 1, "reached once")
-	check(times("mood/dawn") == 0, "the mood belongs to the step after the start of the chapter")
-	await load_game(save_game())
+	check(times("mood/dawn") == dawns, "the mood belongs to the step after the start of the chapter")
+	await load_game(player.position, 0)
 	await ticks(5)
 	check(times("checkpoint/start") == 1, "a load on the spot is not a new visit")
 	await go(AWAY)
-	await _jump("pray")
+	await _jump("ch1_river", "pray")
+	dawns = times("mood/dawn")
 	await go(Vector3(100, 10, 0))
-	check(times("checkpoint/start") == 2 and times("mood/dawn") == 1, "the start of the chapter brings its mood")
+	check(times("checkpoint/start") == 2 and times("mood/dawn") == dawns + 1, "the start of the chapter brings its mood")
 
 
 func _test_travel() -> void:
 	check(_child("on") == null, "no travel before the chapter is over")
-	await _jump("enter")
+	await _jump("ch2_forest", "enter")
 	await go(Vector3(700, 10, 0))
+	var forests := times("mood/forest")
 	check(use("on"), "travel after the chapter")
 	await ticks(20)
 	check(not player.control and player.position.x == 700.0, "first the fade")
 	await ticks(100)
 	check(player.position == Vector3(900, 10, 0) and is_equal_approx(player.yaw, PI / 2), "moved and turned")
-	check(player.control and times("mood/forest") == 1, "control and mood")
+	check(player.control and times("mood/forest") == forests + 1, "control and mood")
 	await go(Vector3(700, 10, 0))
 	check(use("on"), "a second time")
 	await ticks(10)
@@ -166,7 +165,7 @@ func _test_travel() -> void:
 
 
 func _test_cave_marker() -> void:
-	await _jump("lamps")
+	await _jump("ch5_cave", "lamps")
 	await go(AWAY)
 	await ticks(12)
 	check(markers[-1] == [Vector3(750, 10, 0), true], "from the land the marker shows the way into the cave")
@@ -178,31 +177,33 @@ func _test_cave_marker() -> void:
 
 
 func _test_talk_and_vision() -> void:
-	await _jump("sampati")
+	await _jump("ch6_sampati", "sampati")
 	await go(Vector3(1000, 10, 0))
 	check(use("ch6_sampati"), "someone to talk to")
 	use("ch6_sampati")
-	check(dialogue.open == [&"ch6_sampati"], "asked once while the talk goes on")
-	dialogue.close_all()
-	check(quests.current().id == "vision", "the talk ends the step")
-	dialogue.open = [&"ch6_vision"]
+	check(dialogue.active() and times("talk/ch6_sampati") == 1, "asked once while the talk goes on")
+	while step_id() == "sampati" and dialogue.active():
+		dialogue.advance()
+	check(step_id() == "vision", "the talk ends the step")
 	await ticks(60)
+	check(dialogue.active(), "the vision has its own words first")
 	check(times("film/vision_ashoka") == 0, "the vision waits for the dialogue")
-	dialogue.close_all()
+	close_dialogue()
 	await ticks(80)
 	check(times("film/after_talk") == 1 and times("film/vision_ashoka") == 1, "then both cinematics, one after the other")
-	check(quests.current().id == "wings", "the vision ends its step")
+	check(step_id() == "wings", "the vision ends its step")
 	check(markers[-1][1] == true, "marker shown")
-	await _jump("vision")
+	await _jump("ch6_sampati", "vision")
 	await ticks(12)
 	check(markers[-1][1] == false, "no marker, none shown")
 
 
 func _test_nobody_plays() -> void:
-	save.flags.restore({"version": 1, "facts": []})
 	film_answers = false
-	await _jump("pray")
-	await load_game(save_game())
+	save.new_game()
+	build(AWAY)
+	close_dialogue()
+	await ticks(3)
 	await go(Vector3(0, 10, 0))
 	heard.clear()
 	use("sun_offering")

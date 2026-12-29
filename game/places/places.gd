@@ -222,6 +222,8 @@ func _read_step() -> void:
 	if id == _step.get("id", ""):
 		return
 	_step = _steps[_now] if _order.has(id) else {}
+	if _busy.get("type", "") == "talk":
+		_busy = {}  # a talk that was cleared never says that it ended
 	# The player may already stand where the new step wants them.
 	for entry: Dictionary in places:
 		if _target(entry) == _step.get("target", ""):
@@ -320,7 +322,7 @@ func _drop(id: String, slowly: bool) -> void:
 	node.name = "gone"
 	if slowly and live.entry.type == "gate":
 		Events.sfx.emit(&"boulder", node.global_position)
-		var sink := node.create_tween()
+		var sink := node.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		sink.tween_property(node, "position:y", node.position.y - Look.bounds(node).size.y - 0.5, 1.6)
 		sink.tween_callback(node.queue_free)
 	else:

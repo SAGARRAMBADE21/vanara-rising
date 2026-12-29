@@ -1,17 +1,21 @@
 extends SceneTree
-## Sets the stage for the tests of Places: fakes, player, cinematics that take a few ticks.
+## Sets the stage for the tests of Places: the real quests, dialogue and saves in a folder of their own,
+## a fake player, and fake cinematics that take a few ticks.
 
 const Fakes := preload("res://tests/places_fakes.gd")
+const FOLDER := "user://test_places"
 
 var checks := 0
 var failed := 0
 var events: Node
-var save: Fakes.FakeSave
-var quests: Fakes.FakeQuests
-var dialogue: Fakes.FakeDialogue
+var save: Node
+var quests: Node
+var dialogue: Node
 var player: Fakes.FakePlayer
 var places: Node
 var world: Node3D
+var list: Array      # what places.json and encounters.json hold in this test, [] = the real files
+var fights: Array
 var heard: Dictionary = {}  # signal/id -> how often
 var film_answers := true
 var markers: Array = []
@@ -27,6 +31,9 @@ func check(good: bool, what: String) -> void:
 func finish(title: String) -> void:
 	if failed == 0:
 		print("OK %s %d" % [title, checks])
+	for file in DirAccess.get_files_at(FOLDER):
+		DirAccess.remove_absolute(FOLDER.path_join(file))
+	DirAccess.remove_absolute(FOLDER)
 	quit(0 if failed == 0 else 1)
 
 
@@ -44,20 +51,18 @@ func _note(kind: String, id: Variant) -> void:
 	heard[key] = heard.get(key, 0) + 1
 
 
-## Call once, after the first frame. The placeholders of the autoloads make way for the fakes.
+## Call once, after the first frame.
 func set_stage() -> void:
 	# The same ticks, only sooner.
 	Engine.physics_ticks_per_second = 1200
 	Engine.time_scale = 20.0
 	Engine.max_physics_steps_per_frame = 40
 	events = root.get_node("Events")
+	save = root.get_node("Save")
+	quests = root.get_node("Quests")
+	dialogue = root.get_node("Dialogue")
 	root.get_node("Sound").free()  # sounds still playing at the end count as leaks
-	save = _swap("Save", Fakes.FakeSave.new())
-	quests = _swap("Quests", Fakes.FakeQuests.new())
-	dialogue = _swap("Dialogue", Fakes.FakeDialogue.new())
-	dialogue.events = events
-	quests.setup(events, save)
-	events.dialogue_requested.connect(dialogue.play)
+	save.folder = FOLDER
 	events.zone_entered.connect(func(id: StringName) -> void: _note("zone", id))
 	events.interacted.connect(func(id: StringName) -> void: _note("used", id))
 	events.item_collected.connect(func(id: StringName, _n: int) -> void: _note("item", id))
@@ -67,17 +72,6 @@ func set_stage() -> void:
 	events.toast.connect(func(text: String) -> void: _note("toast", text))
 	events.marker_changed.connect(func(at: Vector3, shown: bool) -> void: markers.append([at, shown]))
 	events.cinematic_requested.connect(_film)
-	player = Fakes.FakePlayer.new()
-	root.add_child(player)
-
-
-func _swap(autoload: String, fake: Node) -> Node:
-	var old := root.get_node(autoload)
-	root.remove_child(old)
-	old.free()
-	fake.name = autoload
-	root.add_child(fake)
-	return fake
 
 
 func _film(id: StringName) -> void:
@@ -90,13 +84,28 @@ func _film(id: StringName) -> void:
 	events.story_event.emit(id)
 
 
-func put_places(list: Array, fights: Array, land: Node3D) -> void:
-	world = land
+## The old player and the old places go, new ones come: as the game does on every start and load.
+func build(at: Vector3) -> void:
+	if places:
+		places.free()
+		player.free()
+	player = Fakes.FakePlayer.new()
+	player.position = at
+	root.add_child(player)
 	places = load("res://places/places.gd").new()
-	places.places = list
-	places.encounters = fights
+	places.places = list.duplicate(true)
+	places.encounters = fights.duplicate(true)
 	root.add_child(places)
 	places.build(world)
+
+
+func close_dialogue() -> void:
+	while dialogue.active():
+		dialogue.advance()
+
+
+func step_id() -> String:
+	return quests.current().get("id", "")
 
 
 func go(at: Vector3) -> void:
@@ -116,15 +125,11 @@ func use(id: String) -> bool:
 	return best != null
 
 
-func save_game() -> Dictionary:
-	return {"flags": save.flags.snapshot(), "quests": quests.snapshot(), "places": places.snapshot(), "at": player.position}
+func save_game(slot := 1) -> void:
+	check(save.save_now(slot), "the game can be saved")
 
 
-## In the order the brief gives: facts, quests, player, triggers. The open dialogue is gone.
-func load_game(value: Dictionary) -> void:
-	dialogue.open.clear()
-	save.flags.restore(value.flags)
-	quests.restore(value.quests)
-	player.position = value.at
-	places.restore(value.places)
+func load_game(at: Vector3, slot := 1) -> void:
+	check(save.load_slot(slot), "the save can be loaded")
+	build(at)
 	await ticks(3)
