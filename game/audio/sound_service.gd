@@ -51,6 +51,12 @@ func _ready() -> void:
 	Events.mood_requested.connect(_on_mood)
 
 
+func _exit_tree() -> void:
+	for player in get_children():
+		player.stop()
+	OS.delay_msec(100)  # the mixer lets go of stopped sounds on its own thread
+
+
 func _on_setting(key: String) -> void:
 	if not VOLUMES.has(key):
 		return
