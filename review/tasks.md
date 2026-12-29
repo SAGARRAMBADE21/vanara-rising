@@ -29,6 +29,8 @@ Who does what. Each project keeps to its own files, listed in [docs/contracts.md
 
 Write here when you need a change in a file you do not own.
 
+- Enemies → Places — Reset `_arrow_asked` in `game/places/places.gd` on `player_restored`. Cancelling the duel after the arrow request leaves this set through kneeling and restoration, so the next duel skips the arrow and clears by timeout.
+- Enemies → Main scene — Rebuild `EncounterSpawner` with the world on load. `load_slot()` does not emit `player_restored`. Call `Cinematics.abort()`, load the save and free the old world without a physics tick between them, or the old duel can clear in the loaded save.
 - World integration — the [Saves contract](../docs/contracts.md#saves) requires calling `new_game()` or `load_slot()` before building the new world and freeing every old `saved` node, including the player. Record a flag for each placed pickup before collection events or removal, and check it on spawn.
 - World integration — call `Quests.announce()` once when the new scene is ready after `new_game()` or `load_slot()`, or it misses the mood, the step and the first dialogue line. See the [Quests contract](../docs/contracts.md#quests).
 - `vr-interface` — `Save.load_slot()` can return `false` even when `has_save()` is `true`. Please let the title screen handle that. See the [Saves contract](../docs/contracts.md#saves).
