@@ -15,10 +15,14 @@ Who does what. Each project keeps to its own files, listed in [docs/contracts.md
 | Story, dialogue, quest data | my-first-space, `vr-story` | Claude Code | done |
 | Player guide and credits | my-first-space, `vr-guide` | Claude Code | done, to revisit when the player code is in |
 | Zones, things to use, items, checkpoints, fights' positions | swarmrun, `vr-places` | Claude Code and Codex | in progress |
-| The flight over the ocean | swarmrun, `vr-flight` | Claude Code and Codex | in progress |
+| The flight over the ocean | my-first-space, `vr-flight` | Claude Code | in progress |
 | Playthrough by a robot, data cross-checks | swarmrun, `vr-playthrough` | Codex and Claude Code | in progress |
-| Cinematics | guide, `vr-cinematics` | Claude Code and Codex | in progress |
-| Allies, crowds, animals | guide, `vr-allies` | Claude Code and Codex | in progress |
+| Cinematics | my-first-space, `vr-cinematics` | Claude Code | in progress |
+| Allies, crowds, animals | my-first-space, `vr-allies` | Claude Code | in progress |
+| Rocks and cliffs from scans | cliffassets, `vr-rocks` | Codex | starting |
+| Undergrowth from scans | cliffassets, `vr-undergrowth` | Codex | starting |
+| Air: mist, wind, drifting things | aircliff, `vr-air` | Codex | starting |
+| Climbing routes | aircliff, `vr-climb` | Codex | starting |
 | Buildings, ruins, props, weapons | my-first-space, `vr-buildings` | Claude Code | in progress |
 
 ## Requests
