@@ -5,8 +5,6 @@ extends CanvasLayer
 const UI := preload("res://ui/theme.gd")
 const NUMBERS := ["One", "Two", "Three", "Four", "Five", "Six", "Seven"]
 
-signal attached
-
 static var _layer: Fade
 var _ground := ColorRect.new()
 var _card := VBoxContainer.new()
@@ -51,20 +49,10 @@ static func chapter_card(number: int, title: String, hold: float = 2.0, seconds:
 static func _begin() -> Fade:
 	if not is_instance_valid(_layer):
 		_layer = new()
-	if not _layer.is_inside_tree():
-		# The root is busy during the initial scene's _ready().
-		_layer._attach.call_deferred()
 	_layer._generation += 1
 	_layer._card.hide()
 	_layer.show()
 	return _layer
-
-
-func _attach() -> void:
-	if not is_inside_tree():
-		var tree := Engine.get_main_loop() as SceneTree
-		tree.root.add_child(self)
-		attached.emit()
 
 
 func _init() -> void:
@@ -105,9 +93,12 @@ func _clear(color: Color, seconds: float) -> void:
 func _fade(target: Color, seconds: float) -> void:
 	var generation := _generation
 	if not is_inside_tree():
-		await attached
+		# A threaded load can flush deferred calls while the root is still busy.
+		var tree := Engine.get_main_loop() as SceneTree
+		await tree.process_frame
 		if generation != _generation:
 			return
+		tree.root.add_child(self)
 	var start := _ground.color
 	if start.a == 0:
 		start = Color(target, 0)

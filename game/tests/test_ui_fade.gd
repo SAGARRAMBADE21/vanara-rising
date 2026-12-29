@@ -7,11 +7,19 @@ var failed := false
 class Startup extends Node:
 	var fades: Script
 	var done := false
+	var loaded := false
 
 	func _notification(what: int) -> void:
 		if what == 7001:
-			await fades.from_black(0.05)
-			done = true
+			_start_fade()
+			# Waiting for a threaded load flushes deferred calls before the root is unlocked.
+			var path := "res://ui/dialogue_view.tscn"
+			if ResourceLoader.load_threaded_request(path) == OK:
+				loaded = ResourceLoader.load_threaded_get(path) is PackedScene
+
+	func _start_fade() -> void:
+		await fades.from_black(0.05)
+		done = true
 
 
 func _initialize() -> void:
@@ -25,6 +33,7 @@ func _initialize() -> void:
 	startup.fades = fades
 	root.add_child(startup)
 	root.propagate_notification(7001)
+	_check(startup.loaded and not startup.done, "threaded load cannot finish a startup fade")
 	await process_frame
 	var first := root.get_node_or_null("Fade")
 	_check(first != null and first.get_child(0).color.a > 0, "starts black while root is busy")
@@ -71,11 +80,26 @@ func _initialize() -> void:
 	_check(layer.visible and not card.visible, "interrupted card cannot clear new fade")
 	await fades.chapter_card(7, "The Leap", 0.01, 0.02)
 	_check(not layer.visible and card.get_child(0).text == "Chapter Seven", "chapter completes")
+	await _check_duration(fades, ground)
 	settings.get("_values")["reduced_flash"] = previous
 	paused = false
 	if not failed:
 		print("OK ui_fade ", checks)
 	quit(int(failed))
+
+
+func _check_duration(fades: Script, ground: ColorRect) -> void:
+	# Exclude stalls beyond the 100 ms frame cap and allow one frame of rounding.
+	var elapsed := 0
+	var previous := Time.get_ticks_usec()
+	fades.to_black(0.2)
+	while ground.color.a < 1 and elapsed <= 300000:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		elapsed += mini(now - previous, 100000)
+		previous = now
+	_check(ground.color.a == 1 and elapsed >= 190000 and elapsed <= 300000,
+			"0.2 s fade duration excluding stalls, measured %d us" % elapsed)
 
 
 # A SceneTreeTimer counts the frame that created it. Fades cap each frame's progress.
