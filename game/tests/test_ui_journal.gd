@@ -91,6 +91,7 @@ func _initialize() -> void:
 	own_settings()
 
 	# The real service with the game's own quests.
+	root.get_node("Save").folder = folder.get_current_dir()
 	var real := root.get_node("Quests")
 	var journal := await show_journal("res://missing.json")
 	check(texts(journal).contains("No chapter") and not journal.get_node("%Objective").visible, "nothing before the start")
@@ -110,6 +111,17 @@ func _initialize() -> void:
 	check(journal.get_node("%List").find_children("*", "Button", true, false).size() == 7, "all seven chapters after the end")
 	check(not journal.get_node("%Objective").visible and not journal.get_node("%EntryText").text.contains("Now:"), "and no objective")
 	check_fits(journal)
+	journal.free()
+
+	# The real facts open the game's codex.
+	var facts: RefCounted = root.get_node("Save").flags
+	check(not facts.contains("ch1/prayed"), "a fresh start knows nothing")
+	journal = await show_journal("res://data/codex.json")
+	check(texts(journal).contains("0 of ") and not texts(journal).contains("Hanuman"), "the codex starts closed")
+	journal.free()
+	facts.record("ch1/prayed")
+	journal = await show_journal("res://data/codex.json")
+	check(texts(journal).contains("Hanuman") and not texts(journal).contains("Vikataksha"), "a recorded fact opens its entries only")
 	journal.free()
 
 	fake("Save", "extends Node")

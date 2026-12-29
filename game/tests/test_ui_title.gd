@@ -79,9 +79,26 @@ func _initialize() -> void:
 	own_settings()
 	var seen: Array[String] = []
 
-	# As the services are now, or without a save: no Continue.
-	fake("Save", "extends Node")
+	# The real service, in a folder of its own.
+	var folder := DirAccess.create_temp("ui_title")  # gone when the test ends
+	var save := root.get_node("Save")
+	save.folder = folder.get_current_dir()
 	var title: Node = await show_title(seen)
+	check(not title.get_node("%Continue").visible, "no Continue in an empty folder")
+	title.free()
+	check(save.save_now(), "a save is written")
+	title = await show_title(seen)
+	check(title.get_node("%Continue").visible, "Continue once there is one")
+	check(root.gui_get_focus_owner() == title.get_node("%Continue"), "and it has the focus")
+	title.free()
+	FileAccess.open(folder.get_current_dir().path_join("slot_0.json"), FileAccess.WRITE).store_string("{ broken")
+	title = await show_title(seen)
+	check(not title.get_node("%Continue").visible, "no Continue for a save that cannot be read")
+	title.free()
+
+	# A service that cannot answer: no Continue.
+	fake("Save", "extends Node")
+	title = await show_title(seen)
 	check(not title.get_node("%Continue").visible, "no Continue when Save cannot answer")
 	check(root.gui_get_focus_owner() == title.get_node("%New"), "New journey has the focus")
 	check_fits(title)
