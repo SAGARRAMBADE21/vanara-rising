@@ -14,11 +14,19 @@ var lock_target: Node3D
 var _pitch := 0.0
 var _enabled := true
 var _mouse := Vector2.ZERO
-var _flick_ready := true
+var _stick_ready := true
+var _swipe := 0.0
+var _swipe_idle := 0.0
+var _switched := false
+var _hidden_time := 0.0
+var _was_current := false
+var _set_mouse_mode := Input.set_mouse_mode
 var _fast := false
 var _shake := 0.0
 var _phase := 0.0
 var _extension := 1.0
+var _shoulder := ARM.x
+var _aim := Quaternion.IDENTITY
 var _snap := true
 var _probe := PhysicsShapeQueryParameters3D.new()
 @onready var _player := get_parent() as Node3D
@@ -40,8 +48,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if current and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if _was_current and _enabled:
+		_set_mouse_mode.call(Input.MOUSE_MODE_VISIBLE)
 	_set_lock(null)
 
 
@@ -50,22 +58,30 @@ func reset(direction: float) -> void:
 	yaw = direction
 	_pitch = 0.0
 	_mouse = Vector2.ZERO
-	_flick_ready = true
+	_stick_ready = true
 	_shake = 0.0
 	_fast = false
 	fov = BASE_FOV
 	_extension = 1.0
+	_shoulder = ARM.x
+	_aim = Quaternion.IDENTITY
 	_snap = true
 
 
 func set_control(enabled: bool) -> void:
 	_enabled = enabled
 	_mouse = Vector2.ZERO
-	if is_inside_tree() and current:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if enabled else Input.MOUSE_MODE_VISIBLE
+	if is_inside_tree():
+		_sync_mouse()
 	if not enabled:
 		_set_lock(null)
 		_fast = false
+
+
+func _sync_mouse() -> void:
+	_was_current = current
+	var capture := current and _enabled
+	_set_mouse_mode.call(Input.MOUSE_MODE_CAPTURED if capture else Input.MOUSE_MODE_VISIBLE)
 
 
 func set_motion(sprinting: bool, leaping: bool) -> void:
@@ -78,6 +94,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if current != _was_current:
+		_sync_mouse()
 	if _enabled and current:
 		_look(delta)
 	_mouse = Vector2.ZERO
@@ -85,28 +103,42 @@ func _physics_process(delta: float) -> void:
 		fov = BASE_FOV
 	else:
 		fov = move_toward(fov, BASE_FOV + (6.0 if _fast else 0.0), delta * 30.0)
-	var pivot := _player.global_position + Vector3.UP * HEIGHT
 	var orbit := Basis.from_euler(Vector3(_pitch, yaw, 0.0))
-	var offset := orbit * ARM
 	var space := get_world_3d().direct_space_state
-	# Start inside the player's capsule. A low overhang can obstruct the pivot.
-	var chest := _player.global_position + Vector3.UP
-	pivot = chest.lerp(pivot, _sweep(space, chest, pivot - chest))
-	var limit := _sweep(space, pivot, offset)
-	_extension = minf(limit, move_toward(_extension, 1.0, delta * 2.0))
-	var eye := pivot + offset * _extension
+	var eye := _camera_position(space, orbit, delta)
 	if lock_target:
-		var to_player := eye.direction_to(chest)
+		var to_player := eye.direction_to(_player.global_position + Vector3.UP)
 		var to_enemy := eye.direction_to(lock_target.global_position + Vector3.UP)
-		orbit = Basis.looking_at(to_player + to_enemy)
+		var framed := Basis.looking_at(to_player + to_enemy)
+		_aim = (orbit.inverse() * framed).get_rotation_quaternion()
+	else:
+		_aim = _aim.slerp(Quaternion.IDENTITY, 1.0 - exp(-18.0 * delta)).normalized()
 	# Two clear arm positions can still interpolate through a corner on a fast turn.
 	var travel := eye - global_position
 	if not _snap and travel.length_squared() > 0.04:
 		_snap = _sweep(space, global_position, travel) < 1.0
-	global_transform = Transform3D(orbit * _shake_basis(delta), eye)
+	global_transform = Transform3D(orbit * Basis(_aim) * _shake_basis(delta), eye)
 	if _snap:
 		reset_physics_interpolation()
 		_snap = false
+
+
+func _camera_position(space: PhysicsDirectSpaceState3D, orbit: Basis, delta: float) -> Vector3:
+	# Start inside the player's capsule. A low overhang can obstruct the pivot.
+	var chest := _player.global_position + Vector3.UP
+	var pivot := _player.global_position + Vector3.UP * HEIGHT
+	pivot = chest.lerp(pivot, _sweep(space, chest, pivot - chest))
+	var offset := orbit.z * ARM.z
+	var limit := _sweep(space, pivot, offset)
+	_extension = minf(limit, move_toward(_extension, 1.0, delta * 2.0))
+	var back := offset * _extension
+	# Slide along a rear wall to frame both fighters. A side wall only takes
+	# away the shoulder offset, leaving the full depth of the arm available.
+	var desired := maxf(ARM.x, 3.2 - back.length()) if lock_target else ARM.x
+	_shoulder = move_toward(_shoulder, desired, delta * 12.0)
+	var side := orbit.x * _shoulder
+	var arm := back + side * _sweep(space, pivot + back, side)
+	return pivot + arm * _sweep(space, pivot, arm)
 
 
 func _sweep(space: PhysicsDirectSpaceState3D, start: Vector3, motion: Vector3) -> float:
@@ -119,49 +151,80 @@ func _look(delta: float) -> void:
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if Input.is_action_just_pressed("lock_on"):
 		_set_lock(null if lock_target else _pick(0))
-	elif lock_target and not _eligible(lock_target):
-		_set_lock(null)
+	elif lock_target:
+		if not _eligible(lock_target):
+			_set_lock(null)
+		else:
+			_hidden_time = _hidden_time + delta if _blocked(lock_target) else 0.0
+			if _hidden_time >= 0.25:
+				_set_lock(null)
+	var mouse := _mouse * float(Settings.get_value("mouse_sensitivity"))
 	if lock_target:
-		var flick := stick.x + _mouse.x / 55.0
-		if absf(flick) < 0.25:
-			_flick_ready = true
-		elif _flick_ready and absf(flick) > 0.7:
-			_flick_ready = false
-			var next := _pick(1 if flick > 0.0 else -1)
+		var side := _flick(stick.x, mouse.x, delta)
+		if side:
+			var next := _pick(side)
 			if next:
 				_set_lock(next)
 		var toward := lock_target.global_position - _player.global_position
 		var flat := Vector2(toward.x, toward.z).length()
+		var weight := 1.0 - exp(-14.0 * delta)
 		if flat > 0.01:
-			yaw = atan2(-toward.x, -toward.z)
-		_pitch = clampf(atan2(toward.y, flat) - 0.18, -0.85, 0.08)
+			yaw = lerp_angle(yaw, atan2(-toward.x, -toward.z), weight)
+		_pitch = lerpf(_pitch, clampf(atan2(toward.y, flat) - 0.18, -0.85, 0.08), weight)
 		return
-	var motion := _mouse * 0.0025 * float(Settings.get_value("mouse_sensitivity"))
+	var motion := mouse * 0.0025
 	motion += stick * (delta * 3.0 * float(Settings.get_value("pad_sensitivity")))
 	yaw = wrapf(yaw - motion.x, -PI, PI)
 	var vertical := motion.y if Settings.get_value("invert_y") else -motion.y
 	_pitch = clampf(_pitch + vertical, -PITCH_LIMIT, PITCH_LIMIT)
 
 
+func _flick(stick: float, mouse: float, delta: float) -> int:
+	if absf(stick) < 0.25:
+		_stick_ready = true
+	elif _stick_ready and absf(stick) > 0.7:
+		_stick_ready = false
+		return 1 if stick > 0.0 else -1
+	# At 30 fps a single gesture can span alternating full and empty ticks.
+	_swipe_idle += delta
+	if _swipe_idle > 0.08 or _swipe * mouse < 0.0:
+		_swipe = 0.0
+		_switched = false
+	if mouse != 0.0:
+		_swipe_idle = 0.0
+		_swipe += mouse
+	if not _switched and absf(_swipe) >= 40.0:
+		_switched = true
+		return 1 if _swipe > 0.0 else -1
+	return 0
+
+
 func _eligible(body: Node3D) -> bool:
 	if not body is CharacterBody3D or body == _player or body.is_queued_for_deletion():
 		return false
-	if not body.get_collision_layer_value(3) or body.get_combatant().health <= 0:
+	if not body.get_collision_layer_value(3):
 		return false
+	var combatant: Node = body.get_combatant()
+	return is_instance_valid(combatant) and combatant.health > 0 \
+		and _player.global_position.distance_squared_to(body.global_position) <= LOCK_RANGE * LOCK_RANGE
+
+
+func _blocked(body: Node3D) -> bool:
 	var start := _player.global_position + Vector3.UP
 	var end := body.global_position + Vector3.UP
-	if start.distance_squared_to(end) > LOCK_RANGE * LOCK_RANGE:
-		return false
 	var ray := PhysicsRayQueryParameters3D.create(start, end, 1)
-	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func _pick(side: int) -> Node3D:
 	var best: Node3D
 	var score := INF
 	var view := Basis(Vector3.UP, yaw)
+	if lock_target:
+		var toward := lock_target.global_position - _player.global_position
+		view = Basis(Vector3.UP, atan2(-toward.x, -toward.z))
 	for body in get_tree().get_nodes_in_group(&"combatant"):
-		if body == lock_target or not _eligible(body):
+		if body == lock_target or not _eligible(body) or _blocked(body):
 			continue
 		var local: Vector3 = view.inverse() * (body.global_position - _player.global_position)
 		var angle := atan2(local.x, -local.z)
@@ -180,8 +243,12 @@ func _set_lock(target: Node3D) -> void:
 	if lock_target:
 		lock_target.tree_exiting.disconnect(_set_lock.bind(null))
 	lock_target = target
+	_hidden_time = 0.0
 	if target:
 		target.tree_exiting.connect(_set_lock.bind(null))
+	else:
+		_swipe = 0.0
+		_switched = false
 	Events.lock_changed.emit(target)
 
 

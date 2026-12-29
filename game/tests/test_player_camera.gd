@@ -3,9 +3,18 @@ extends SceneTree
 
 class Fighter extends CharacterBody3D:
 	var health := 100.0
+	var ready_for_combat := true
 
 	func get_combatant() -> Fighter:
-		return self
+		return self if ready_for_combat else null
+
+
+class ResetCounter extends Node3D:
+	var count := 0
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESET_PHYSICS_INTERPOLATION:
+			count += 1
 
 
 var player := Node3D.new()
@@ -33,7 +42,12 @@ func _initialize() -> void:
 	await _follow()
 	await _walls()
 	await _look()
+	await _cinematic()
+	await _along_wall()
 	await _lock()
+	await _switch_rate()
+	await _near_wall()
+	await _target_lifetime()
 	await _effects()
 	if failed == 0:
 		print("OK player_camera ", checks)
@@ -161,6 +175,49 @@ func _fighter(at: Vector3, layer := 4) -> Fighter:
 	return actor
 
 
+func _cinematic() -> void:
+	var shot := Camera3D.new()
+	root.add_child(shot)
+	# The headless display always reports a visible mouse. Record mode requests.
+	var modes: Array[int] = []
+	rig._set_mouse_mode = func(mode: int) -> void: modes.append(mode)
+	rig.set_control(true)
+	_check(modes == [Input.MOUSE_MODE_CAPTURED], "initial mouse capture")
+	shot.make_current()
+	rig.set_control(false)
+	await physics_frame
+	_check(modes.back() == Input.MOUSE_MODE_VISIBLE, "release after cinematic takeover")
+	rig.set_control(true)
+	await physics_frame
+	_check(modes.back() == Input.MOUSE_MODE_VISIBLE, "wait for gameplay camera")
+	rig.make_current()
+	await physics_frame
+	_check(modes.back() == Input.MOUSE_MODE_CAPTURED, "recapture after camera restored")
+	rig._set_mouse_mode = Input.set_mouse_mode
+	shot.free()
+
+
+func _along_wall() -> void:
+	var wall := _box(Vector3(0.52, 1.7, 0), Vector3(0.2, 5, 60))
+	var observer := ResetCounter.new()
+	rig.add_child(observer)
+	await physics_frame
+	await physics_frame
+	_check(rig.position.x <= 0.23 and rig.position.z > 4.5, "retain distance beside right wall")
+	rig.reset_physics_interpolation()
+	_check(observer.count > 0, "interpolation reset observer active")
+	observer.count = 0
+	for i in 30:
+		player.position.z -= 0.45
+		await physics_frame
+	_check(observer.count == 0, "no interpolation resets moving parallel to a wall (%d)" % observer.count)
+	observer.free()
+	wall.free()
+	player.position = Vector3.ZERO
+	rig.reset(0.0)
+	await physics_frame
+
+
 func _toggle_lock() -> void:
 	Input.action_press("lock_on")
 	await physics_frame
@@ -177,8 +234,11 @@ func _lock() -> void:
 	_fighter(Vector3(6, 0, -5))
 	await _toggle_lock()
 	_check(rig.lock_target == center and locks == [center], "acquire living enemy in front")
+	var before: Quaternion = rig.quaternion
 	Input.action_press("look_right")
-	for i in 5:
+	await physics_frame
+	_check(rig.lock_target == right and before.angle_to(rig.quaternion) < 0.35, "switch eases into target")
+	for i in 4:
 		await physics_frame
 	Input.action_release("look_right")
 	_check(rig.lock_target == right and locks.size() == 2, "one switch per stick flick")
@@ -204,6 +264,9 @@ func _lock() -> void:
 	var blocker := _box(Vector3(1.5, 1, -2.5), Vector3.ONE)
 	await physics_frame
 	await physics_frame
+	_check(rig.lock_target == right, "brief occlusion keeps lock")
+	for i in 20:
+		await physics_frame
 	_check(rig.lock_target == null, "wall breaks lock")
 	blocker.free()
 	await physics_frame
@@ -212,6 +275,92 @@ func _lock() -> void:
 	rig.set_control(false)
 	_check(rig.lock_target == null and locks.back() == null, "disabled control clears lock")
 	rig.set_control(true)
+	rig.reset(0.0)
+	for actor in get_nodes_in_group(&"combatant"):
+		actor.free()
+	await physics_frame
+
+
+func _switch_rate() -> void:
+	var center := _fighter(Vector3(0, 0, -5))
+	var right := _fighter(Vector3(3, 0, -5))
+	var far_right := _fighter(Vector3(6, 0, -5))
+	options.mouse_sensitivity = 1.0
+	for fps in [30, 60, 144]:
+		rig.reset(0.0)
+		await _toggle_lock()
+		var before := locks.size()
+		# Deliver a 1,200 px/s sweep in render-frame batches to a 60 Hz simulation.
+		for tick in 12:
+			var frames := floori((tick + 1) * fps / 60.0) - floori(tick * fps / 60.0)
+			for frame in frames:
+				_mouse(Vector2(1200.0 / fps, 0))
+			await physics_frame
+		_check(rig.lock_target == right and locks.size() == before + 1, "one mouse flick at %d fps" % fps)
+	rig.reset(0.0)
+	await _toggle_lock()
+	options.mouse_sensitivity = 0.25
+	_mouse(Vector2(60, 0))
+	await physics_frame
+	_check(rig.lock_target == center, "low sensitivity rejects small flick")
+	for i in 6:
+		await physics_frame
+	options.mouse_sensitivity = 2.0
+	_mouse(Vector2(25, 0))
+	await physics_frame
+	_check(rig.lock_target == right, "high sensitivity accepts small flick")
+	rig.reset(0.0)
+	center.free()
+	right.free()
+	far_right.free()
+	await physics_frame
+
+
+func _near_wall() -> void:
+	var foe := _fighter(Vector3(0, 0, -5))
+	var wall := _box(Vector3(0, 2, 0.52), Vector3(10, 12, 0.2))
+	await _toggle_lock()
+	for i in 20:
+		await physics_frame
+	for actor in [player, foe]:
+		for height in [0.0, 2.1]:
+			var point: Vector3 = actor.global_position + Vector3.UP * height
+			_check(rig.is_position_in_frustum(point), "back to wall frames %s" % point)
+	_check(rig.position.z < 0.24, "locked view clears rear wall")
+	wall.free()
+	foe.free()
+	rig.reset(0.0)
+	await physics_frame
+
+
+func _target_lifetime() -> void:
+	var foe := _fighter(Vector3(5, 0, -3))
+	var start: Quaternion = rig.quaternion
+	Input.action_press("lock_on")
+	await physics_frame
+	Input.action_release("lock_on")
+	if not rig.lock_target:
+		await physics_frame
+	_check(start.angle_to(rig.quaternion) < 0.4, "acquisition eases into target")
+	for i in 20:
+		await physics_frame
+	_check(rig.lock_target == foe and rig.is_position_in_frustum(foe.position), "lock settles")
+	start = rig.quaternion
+	foe.health = 0
+	await physics_frame
+	_check(start.angle_to(rig.quaternion) < 0.05, "release eases into free view")
+	_check(rig.lock_target == null and locks.back() == null, "defeated target releases")
+	foe.health = 100
+	rig.reset(0.0)
+	await _toggle_lock()
+	foe.position.z = -25
+	await physics_frame
+	_check(rig.lock_target == null, "out-of-range target releases")
+	foe.position.z = -3
+	foe.ready_for_combat = false
+	await _toggle_lock()
+	_check(rig.lock_target == null, "ignore uninitialized combatant")
+	foe.free()
 	rig.reset(0.0)
 	await physics_frame
 
