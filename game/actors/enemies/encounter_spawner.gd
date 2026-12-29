@@ -31,9 +31,7 @@ func _ready() -> void:
         enemy_scene = load(ENEMY_SCENE)
     _use_save = flags == null
     if _use_save:
-        flags = Save.get("flags")
-    if not flags:
-        flags = WorldFlags.new()
+        flags = Save.flags
     var seen := {}
     for row: Dictionary in data:
         var fight := Encounter.new()
@@ -86,18 +84,14 @@ func _next_wave(fight: Encounter) -> void:
 func _finished(enemy: Node, fight: Encounter, reward_key: String) -> void:
     # A final hit can pay out during the tick in which kneeling cancelled the wave.
     if enemy.kind != &"vali":
-        _record(reward_key)
+        flags.record(reward_key)
     if fight.wave == -1 or enemy.is_queued_for_deletion():
         return
     fight.remaining -= 1
     if fight.remaining == 0 and fight.wave == fight.waves.size() - 1:
         fight.wave = -1
-        _record(fight.flag)
+        flags.record(fight.flag)
         Events.encounter_cleared.emit(fight.id)
-
-func _record(key: String) -> void:
-    if flags.record(key):
-        Events.flag_recorded.emit(key)
 
 func _reset() -> void:
     _kneeling = true
@@ -110,8 +104,8 @@ func _reset() -> void:
 
 func _restore(_checkpoint_id: StringName) -> void:
     _reset()
-    if _use_save and Save.get("flags"):
-        flags = Save.get("flags")
+    if _use_save:
+        flags = Save.flags
     _kneeling = false
 
 func _ground(point: Vector3) -> Vector3:

@@ -27,6 +27,10 @@ func _initialize() -> void:
     await process_frame
     var script = load("res://actors/enemies/encounter_spawner.gd")
     var events := root.get_node("Events")
+    var save := root.get_node("Save")
+    save.folder = "user://test_enemy_spawner_%d" % OS.get_process_id()
+    var recorded: Array[String] = []
+    events.flag_recorded.connect(func(key): recorded.append(key))
     events.encounter_started.connect(func(id): started.append(id))
     events.encounter_cleared.connect(func(id): cleared.append(id))
     events.item_collected.connect(func(id, amount):
@@ -47,7 +51,6 @@ func _initialize() -> void:
     var spawner = script.new()
     spawner.data_path = FIXTURES + "encounters.json"
     spawner.enemy_scene = load(FIXTURES + "enemy.tscn")
-    spawner.flags = load("res://save/world_flags.gd").new()
     spawner.position = Vector3(15, 2, -4)
     root.add_child(spawner)
     await physics_frame
@@ -90,6 +93,8 @@ func _initialize() -> void:
     spawner.get_child(0).finish()
     _check(shards == 3 and cleared == [&"scouts"], "exactly three shards and one clear")
     _check(spawner.flags.contains("encounter/scouts"), "clear flag recorded")
+    _check(recorded.count("encounter/scouts") == 1 and recorded.count("reward/scouts/0/0") == 1,
+        "live save announces each clear and reward once")
     var snapshot: Dictionary = spawner.flags.snapshot()
     spawner.flags.restore(partial)
     await process_frame
