@@ -174,6 +174,21 @@ func _initialize() -> void:
 	me.receive(hit(foe, light, 100.0))
 	check(falls[0] == 2, "defeated fires again after a revive")
 
+	# The blow that defeats pushes and takes poise like any other, and the push comes before the fall.
+	me.revive()
+	pushes.clear()
+	falls[0] = 0
+	var falls_at_push := [-1]
+	me.pushed.connect(func(_velocity: Vector3) -> void: falls_at_push[0] = falls[0], CONNECT_ONE_SHOT)
+	me.receive(hit(foe, strike(true), 100.0))
+	check(pushes.size() == 1 and pushes[0].is_equal_approx(Vector3(0, 0, 4)), "a heavy blow that defeats pushes once")
+	check(falls[0] == 1 and falls_at_push[0] == 0, "pushed first, then defeated once")
+	check(me.poise == 20.0 and not me.is_staggered(), "it takes poise and does not stagger the fallen")
+	me.revive()
+	pushes.clear()
+	me.receive(hit(foe, light, 100.0))
+	check(pushes.is_empty(), "a light blow that defeats does not push while poise lasts")
+
 	# The clocks stand still in a pause.
 	me.revive()
 	me.set_guard(true)

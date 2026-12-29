@@ -110,7 +110,7 @@ executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, Ch
 - One more signal: `pushed(velocity)`, which the controller adds to its own movement.
 - Counter: guard pressed 0 to 9 ticks before contact, also when it is already let go. The attacker is staggered for 1.2 s and the defender gets 20 stamina. A strike with `parryable = false` can still be blocked. Counter and block work 75 degrees to each side of the front.
 - Block: costs as much stamina as the blow has damage, no health. Too little stamina breaks the guard: stagger 0.9 s, the result is still `blocked`.
-- Poise: every hit takes `def.poise`. At zero the target is staggered for 0.5 s and pushed, and poise is full again. It also fills after 2 s without a hit. A heavy hit always pushes, but it interrupts through poise like any other, so give heavy strikes a high `poise`.
+- Poise: every hit takes `def.poise`. At zero the target is staggered for 0.5 s and pushed, and poise is full again. It also fills after 2 s without a hit. A blow that defeats follows the same rules, but gives `pushed` and then `defeated` instead of a stagger. A heavy hit always pushes, but it interrupts through poise like any other, so give heavy strikes a high `poise`.
 - Press and contact in the same tick depend on who acts first. From one tick on the order of the actors in the tree does not matter.
 
 ### A hit and its outcome
@@ -124,7 +124,7 @@ executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, Ch
 | `attacker_id`, `target_id` | `get_instance_id()` of the two bodies |
 | `strike` | `AttackDef.id` |
 | `tick` | tick of the strike at contact, 12 to 16 for the first light strike |
-| `position` | point of contact in the world |
+| `position` | point of contact in the world, on the body or hurtbox that was struck |
 | `surface` | `Combatant.surface` of the target: `&"flesh"` or `&"armor"` |
 | `result` | what `receive` answered. Show nothing for `ignored` |
 | `damage` | damage of the blow, 0 unless the result is `hit` |

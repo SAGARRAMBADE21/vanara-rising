@@ -92,6 +92,7 @@ func _initialize() -> void:
 	await boundaries()
 	await cancels()
 	await sweeps()
+	await near_misses()
 	await frame_rates()
 	if failed == 0:
 		print("OK combat_strike ", checks)
@@ -277,7 +278,7 @@ func cancels() -> void:
 	await remove([me, foe, extra])
 
 
-## The cast in steps must find the same bodies as one capsule over the whole way.
+## The sweep must find exactly the bodies that the plain geometry says it touches.
 func sweeps() -> void:
 	var me := fighter(&"vanara", 2, Vector3(0, -20, 0))
 	var random := RandomNumberGenerator.new()
@@ -286,31 +287,29 @@ func sweeps() -> void:
 	for i in 14:
 		foes.append(fighter(&"rakshasa", 4, Vector3(random.randf_range(-4, 4), random.randf_range(-1, 1), random.randf_range(-4, 4))))
 	await ticks(2)
-	var space := me.get_world_3d().direct_space_state
-	var ball := me.executor.get(&"_ball") as SphereShape3D
-	ball.radius = 0.3
+	(me.executor.get(&"_ball") as SphereShape3D).radius = 0.3
 	var wrong := 0
 	var found := 0
-	for i in 400:
+	var off := 0.0
+	for i in 1000:
 		var from := Vector3(random.randf_range(-5, 5), random.randf_range(0, 2), random.randf_range(-5, 5))
 		var to := from + Vector3(random.randf_range(-4, 4), random.randf_range(-0.5, 0.5), random.randf_range(-4, 4))
+		if i % 10 == 0:
+			to = from  # a weapon at rest
 		var touched: Dictionary = me.executor.call(&"_sweep", from, to)
 		found += touched.size()
-		var sizes: Array[int] = []
-		for grown in [-0.03, 0.03]:
-			var way := CapsuleShape3D.new()
-			way.radius = 0.3 + grown
-			way.height = from.distance_to(to) + way.radius * 2.0
-			var query := PhysicsShapeQueryParameters3D.new()
-			query.shape = way
-			query.collision_mask = 4
-			var up := (to - from).normalized()
-			var side := up.cross(Vector3.UP if absf(up.y) < 0.9 else Vector3.RIGHT).normalized()
-			query.transform = Transform3D(Basis(side, up, side.cross(up)), (from + to) * 0.5)
-			sizes.append(space.intersect_shape(query).size())
-		if touched.size() < sizes[0] or touched.size() > sizes[1]:
-			wrong += 1
-	check(found > 200 and wrong == 0, "the sweep agrees with a capsule: %d found, %d ways wrong" % [found, wrong])
+		for foe in foes:
+			var low := foe.position + Vector3.UP * 0.42
+			var high := foe.position + Vector3.UP * 1.58
+			var pair := Geometry3D.get_closest_points_between_segments(from, to, low, high)
+			var gap := pair[0].distance_to(pair[1]) - 0.72
+			if absf(gap) > 0.002 and touched.has(foe) != (gap < 0.0):
+				wrong += 1
+			if touched.has(foe):
+				var point: Vector3 = touched[foe]
+				off = maxf(off, absf(point.distance_to(Geometry3D.get_closest_point_to_segment(point, low, high)) - 0.42))
+	check(found > 500 and wrong == 0, "the sweep agrees with the geometry: %d found, %d wrong" % [found, wrong])
+	check(off < 0.03, "the point of contact is on the body, off by %f" % off)
 
 	# So fast that no tick stands on the foe.
 	await remove(foes)
@@ -327,6 +326,77 @@ func sweeps() -> void:
 	me.velocity_per_tick = Vector3.ZERO
 	check(outcomes.size() == 1, "a fast weapon does not pass through, got %d" % outcomes.size())
 	await remove([me, foe])
+
+
+func area_foe(at: Vector3, box: Vector3) -> Fighter:
+	var made := fighter(&"rakshasa", 0, at)
+	var area := Area3D.new()
+	area.collision_layer = 4
+	area.position = box
+	var shape := CollisionShape3D.new()
+	shape.shape = SphereShape3D.new()
+	shape.shape.radius = 0.1
+	area.add_child(shape)
+	made.add_child(area)
+	return made
+
+
+## Small hurtboxes along the arc of a strike of one tick. One of them is missed by a centimetre.
+func near_misses() -> void:
+	var me := fighter(&"vanara", 2, Vector3.ZERO)
+	var def := strike()
+	def.windup = 0
+	def.active = 1
+	def.recovery = 0
+	def.reach = 0.8
+	def.radius = 0.2
+	var z := -1.2 * cos(deg_to_rad(70.0))
+	for struck_team: StringName in [&"vanara", &"rakshasa"]:
+		var struck := area_foe(Vector3(0, 0, z), Vector3(0, 1.2, 0))
+		struck.combatant.team = struck_team
+		var missed := area_foe(Vector3(0.3, 0, z + 0.31), Vector3(0, 1.2, 0))
+		missed.rotation.y = PI
+		await ticks(3)
+		me.combatant.revive()
+		missed.combatant.set_guard(struck_team == &"rakshasa")
+		me.executor.call(&"start", def)
+		await ticks(1)
+		check(missed.combatant.health == 100.0 and not me.combatant.is_staggered(), "a near miss is a miss, beside a %s" % struck_team)
+		check(outcomes.size() == (1 if struck_team == &"rakshasa" else 0), "only the one that is touched has an outcome")
+		check(struck.combatant.health == (90.0 if struck_team == &"rakshasa" else 100.0), "the foe that is touched is hurt")
+		await remove([struck, missed])
+
+	var aside := area_foe(Vector3(0.5, 0, z), Vector3(-0.5, 1.45, 0))
+	await ticks(3)
+	me.combatant.revive()
+	me.executor.call(&"start", def)
+	await ticks(1)
+	var far := (outcomes[0]["position"] as Vector3).distance_to(Vector3(0, 1.45, z)) if outcomes else INF
+	check(absf(far - 0.1) < 0.03, "the point of contact is on the hurtbox, %f from its middle" % far)
+	# A thing on the same layer that is no fighter stands in the way.
+	var thing := StaticBody3D.new()
+	thing.collision_layer = 4
+	thing.add_child(capsule())
+	thing.position = Vector3(0.5, 0, z)
+	root.add_child(thing)
+	await ticks(3)
+	outcomes.clear()
+	me.combatant.revive()
+	me.executor.call(&"start", def)
+	await ticks(1)
+	far = (outcomes[0]["position"] as Vector3).distance_to(Vector3(0, 1.45, z)) if outcomes else INF
+	check(outcomes.size() == 1 and absf(far - 0.1) < 0.03, "a thing that is no fighter changes nothing, %f" % far)
+	await remove([aside, thing])
+
+	var crowd: Array[Fighter] = []
+	for i in 40:
+		crowd.append(area_foe(Vector3(1.12, 0, z), Vector3(0, 1.2, 0)))
+	await ticks(3)
+	me.combatant.revive()
+	me.executor.call(&"start", def)
+	await ticks(1)
+	check(outcomes.size() == 40, "everyone in a crowd of 40 has an outcome, got %d" % outcomes.size())
+	await remove(crowd + [me] as Array)
 
 
 ## A hand that moves with an animation, drawn at 30, 60 and 144 frames a second.

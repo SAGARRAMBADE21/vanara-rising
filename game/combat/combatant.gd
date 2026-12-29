@@ -160,9 +160,6 @@ func _take(damage: float, strike: AttackDef, away: Vector3) -> void:
 	health = maxf(health - damage, 0.0)
 	_defeated = health <= 0.0
 	health_changed.emit(health, max_health)
-	if _defeated:
-		defeated.emit()
-		return
 	poise -= strike.poise
 	_poise_wait = _ticks(POISE_RETURN)
 	var broken := poise <= 0.0
@@ -170,7 +167,9 @@ func _take(damage: float, strike: AttackDef, away: Vector3) -> void:
 		poise = max_poise
 	if strike.heavy or broken:
 		pushed.emit(away * strike.knockback)
-	if broken:
+	if _defeated:
+		defeated.emit()
+	elif broken:
 		stagger(POISE_STAGGER)
 
 
