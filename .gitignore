@@ -27,3 +27,4 @@ secrets*
 .codex/
 .DS_Store
 Thumbs.db
+art-source/world/terrain_cache.npz
