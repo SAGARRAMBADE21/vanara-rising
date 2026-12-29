@@ -60,7 +60,7 @@ Vali thinks about it for as long as he has breath to think. Then he lets his own
 
 Tara holds him. Her grief is not hurried, and nobody answers it with a reason. Hanuman sits near her and speaks only of Angada, who needs her. Sugriva has what he wanted and would give it back.
 
-In the last dark before dawn the lamps still burn, and the throne is empty. Hanuman leads Sugriva to it. Rama stays outside the gate, because his exile forbids him a roof among people. Hanuman brings the one thing he asks for: that Angada be named heir. Sugriva puts his hand on the head of his brother's son. So he is crowned, and nobody cheers very loudly.
+In the last dark before dawn the lamps still burn, and the throne is empty. Hanuman leads Sugriva to it. Rama stays outside the gate, because his exile forbids him a roof among people. Hanuman brings the one thing he asks for: that Angada be named heir. Sugriva puts his hand on the head of his brother's son. So he is crowned, and nobody cheers very loudly. At sunrise they will give Vali the last rites of a king.
 
 ## Chapter 4: The Call to the Four Quarters
 
@@ -182,10 +182,10 @@ The numbers are the sargas (cantos) of the Kishkindha Kand in the common text of
 - Lakshmana's anger and Tara's answer fill several sargas (31 to 36). The game gives them a few lines.
 - In the source the last of the month passes while the party is inside the cave (52, 53). Here it has run out before they find the cave.
 - The first duel happens between chapters 1 and 2 and is only told.
-- In the source Vali's body is burned with full honours first (25), and only then is Sugriva crowned (26). Here the crowning follows in the same night, and the funeral is not shown.
+- In the source Vali's body is burned with full honours first (25), and only then is Sugriva crowned (26). Here the crowning comes in the same night. Vali's last rites follow at sunrise and are not shown.
 - Vali's last speech in the source is advice to Angada (22). Here his last words are to Sugriva.
 - Sampati tells where Sita is and then makes the offering for his brother (58). Here the offering comes first.
-- In the source it is Hanuman who sees the wet birds and understands that there must be water (50). Here Jambavan does.
+- In the source it is Hanuman who sees the wet birds and understands that there must be water (50). Here Jambavan sees the birds first and speaks of the water, and Hanuman notices their wet wings.
 - Sugriva and Hanuman have long known Jambavan in the source. Sugriva sends for him as one of the elders (29). Here Hanuman first meets him in the bear grove.
 
 **Shortened or left out**
