@@ -1,0 +1,1001 @@
+{
+  "anthurium_botany_01_a": {
+    "height": 0.48935,
+    "radius": 0.65293,
+    "triangles": [
+      3928,
+      981,
+      193
+    ]
+  },
+  "anthurium_botany_01_b": {
+    "height": 0.46501,
+    "radius": 0.41834,
+    "triangles": [
+      3928,
+      979,
+      193
+    ]
+  },
+  "anthurium_botany_01_c": {
+    "height": 0.35178,
+    "radius": 0.41468,
+    "triangles": [
+      3935,
+      983,
+      195
+    ]
+  },
+  "anthurium_botany_01_d": {
+    "height": 0.29643,
+    "radius": 0.28848,
+    "triangles": [
+      3935,
+      981,
+      192
+    ]
+  },
+  "anthurium_botany_01_e": {
+    "height": 0.15503,
+    "radius": 0.22628,
+    "triangles": [
+      3933,
+      986,
+      196
+    ]
+  },
+  "anthurium_botany_01_f": {
+    "height": 0.13522,
+    "radius": 0.19733,
+    "triangles": [
+      3934,
+      986,
+      195
+    ]
+  },
+  "bark_debris_01_a": {
+    "height": 0.05805,
+    "radius": 0.22446,
+    "triangles": [
+      3940,
+      990,
+      200
+    ]
+  },
+  "bark_debris_01_b": {
+    "height": 0.07039,
+    "radius": 0.27546,
+    "triangles": [
+      3938,
+      990,
+      200
+    ]
+  },
+  "bark_debris_01_c": {
+    "height": 0.08105,
+    "radius": 0.38254,
+    "triangles": [
+      3940,
+      990,
+      200
+    ]
+  },
+  "bark_debris_01_d": {
+    "height": 0.09663,
+    "radius": 0.30617,
+    "triangles": [
+      3940,
+      990,
+      200
+    ]
+  },
+  "calathea_orbifolia_01_a": {
+    "height": 0.41587,
+    "radius": 0.32255,
+    "triangles": [
+      3924,
+      974,
+      184
+    ]
+  },
+  "calathea_orbifolia_01_b": {
+    "height": 0.29719,
+    "radius": 0.25711,
+    "triangles": [
+      3446,
+      982,
+      194
+    ]
+  },
+  "calathea_orbifolia_01_c": {
+    "height": 0.27933,
+    "radius": 0.23162,
+    "triangles": [
+      3542,
+      983,
+      191
+    ]
+  },
+  "calathea_orbifolia_01_d": {
+    "height": 0.12685,
+    "radius": 0.14796,
+    "triangles": [
+      1802,
+      968,
+      194
+    ]
+  },
+  "calathea_orbifolia_01_e": {
+    "height": 0.14715,
+    "radius": 0.18131,
+    "triangles": [
+      1994,
+      986,
+      195
+    ]
+  },
+  "didelta_spinosa_a": {
+    "height": 2.00327,
+    "radius": 1.19855,
+    "triangles": [
+      3995,
+      998,
+      157
+    ]
+  },
+  "didelta_spinosa_b": {
+    "height": 1.21205,
+    "radius": 0.86942,
+    "triangles": [
+      4000,
+      998,
+      153
+    ]
+  },
+  "didelta_spinosa_c": {
+    "height": 0.85461,
+    "radius": 0.6349,
+    "triangles": [
+      3806,
+      998,
+      187
+    ]
+  },
+  "dry_branches_medium_01_a": {
+    "height": 0.31176,
+    "radius": 0.66501,
+    "triangles": [
+      3939,
+      989,
+      199
+    ]
+  },
+  "dry_branches_medium_01_b": {
+    "height": 0.13095,
+    "radius": 0.58734,
+    "triangles": [
+      3940,
+      990,
+      200
+    ]
+  },
+  "dry_branches_medium_01_c": {
+    "height": 0.13124,
+    "radius": 0.40491,
+    "triangles": [
+      3940,
+      990,
+      200
+    ]
+  },
+  "fern_02_a": {
+    "height": 0.25803,
+    "radius": 0.34351,
+    "triangles": [
+      784,
+      417,
+      196
+    ]
+  },
+  "fern_02_b": {
+    "height": 0.39718,
+    "radius": 0.61355,
+    "triangles": [
+      2384,
+      970,
+      188
+    ]
+  },
+  "fern_02_c": {
+    "height": 0.32025,
+    "radius": 0.51319,
+    "triangles": [
+      2248,
+      969,
+      189
+    ]
+  },
+  "fern_02_d": {
+    "height": 0.19951,
+    "radius": 0.39693,
+    "triangles": [
+      816,
+      434,
+      194
+    ]
+  },
+  "grass_bermuda_01_a": {
+    "height": 0.01822,
+    "radius": 0.05874,
+    "triangles": [
+      12,
+      12,
+      12
+    ]
+  },
+  "grass_bermuda_01_b": {
+    "height": 0.03837,
+    "radius": 0.05717,
+    "triangles": [
+      12,
+      12,
+      12
+    ]
+  },
+  "grass_bermuda_01_c": {
+    "height": 0.04202,
+    "radius": 0.07113,
+    "triangles": [
+      19,
+      19,
+      19
+    ]
+  },
+  "grass_bermuda_01_d": {
+    "height": 0.09775,
+    "radius": 0.02666,
+    "triangles": [
+      17,
+      17,
+      17
+    ]
+  },
+  "grass_bermuda_01_e": {
+    "height": 0.07206,
+    "radius": 0.03509,
+    "triangles": [
+      8,
+      8,
+      8
+    ]
+  },
+  "grass_bermuda_01_f": {
+    "height": 0.06432,
+    "radius": 0.04944,
+    "triangles": [
+      20,
+      20,
+      20
+    ]
+  },
+  "grass_bermuda_01_g": {
+    "height": 0.10076,
+    "radius": 0.03964,
+    "triangles": [
+      14,
+      14,
+      14
+    ]
+  },
+  "grass_bermuda_01_h": {
+    "height": 0.07387,
+    "radius": 0.0418,
+    "triangles": [
+      24,
+      24,
+      24
+    ]
+  },
+  "grass_bermuda_01_i": {
+    "height": 0.11194,
+    "radius": 0.02473,
+    "triangles": [
+      30,
+      30,
+      30
+    ]
+  },
+  "grass_bermuda_01_j": {
+    "height": 0.14855,
+    "radius": 0.05097,
+    "triangles": [
+      147,
+      70,
+      32
+    ]
+  },
+  "grass_bermuda_01_k": {
+    "height": 0.12585,
+    "radius": 0.04514,
+    "triangles": [
+      140,
+      73,
+      30
+    ]
+  },
+  "grass_bermuda_01_l": {
+    "height": 0.09212,
+    "radius": 0.03049,
+    "triangles": [
+      128,
+      60,
+      30
+    ]
+  },
+  "grass_bermuda_01_m": {
+    "height": 0.15007,
+    "radius": 0.07133,
+    "triangles": [
+      268,
+      129,
+      66
+    ]
+  },
+  "grass_bermuda_01_n": {
+    "height": 0.14906,
+    "radius": 0.01366,
+    "triangles": [
+      15,
+      15,
+      15
+    ]
+  },
+  "grass_bermuda_01_o": {
+    "height": 0.14902,
+    "radius": 0.01366,
+    "triangles": [
+      15,
+      15,
+      15
+    ]
+  },
+  "grass_bermuda_01_p": {
+    "height": 0.0289,
+    "radius": 0.04878,
+    "triangles": [
+      12,
+      12,
+      12
+    ]
+  },
+  "grass_bermuda_01_q": {
+    "height": 0.04113,
+    "radius": 0.04989,
+    "triangles": [
+      12,
+      12,
+      12
+    ]
+  },
+  "grass_bermuda_01_r": {
+    "height": 0.05284,
+    "radius": 0.03307,
+    "triangles": [
+      18,
+      18,
+      18
+    ]
+  },
+  "grass_bermuda_01_s": {
+    "height": 0.0526,
+    "radius": 0.03291,
+    "triangles": [
+      10,
+      10,
+      10
+    ]
+  },
+  "grass_bermuda_01_t": {
+    "height": 0.08794,
+    "radius": 0.01731,
+    "triangles": [
+      10,
+      10,
+      10
+    ]
+  },
+  "grass_bermuda_01_u": {
+    "height": 0.06655,
+    "radius": 0.02856,
+    "triangles": [
+      10,
+      10,
+      10
+    ]
+  },
+  "moss_01_a": {
+    "height": 0.02595,
+    "radius": 0.01036,
+    "triangles": [
+      24,
+      24,
+      24
+    ]
+  },
+  "moss_01_b": {
+    "height": 0.01477,
+    "radius": 0.00539,
+    "triangles": [
+      16,
+      16,
+      16
+    ]
+  },
+  "moss_01_c": {
+    "height": 0.02775,
+    "radius": 0.0162,
+    "triangles": [
+      24,
+      24,
+      24
+    ]
+  },
+  "moss_01_d": {
+    "height": 0.02325,
+    "radius": 0.00896,
+    "triangles": [
+      16,
+      16,
+      16
+    ]
+  },
+  "moss_01_e": {
+    "height": 0.0216,
+    "radius": 0.00851,
+    "triangles": [
+      20,
+      20,
+      20
+    ]
+  },
+  "moss_01_f": {
+    "height": 0.03005,
+    "radius": 0.00708,
+    "triangles": [
+      20,
+      20,
+      20
+    ]
+  },
+  "moss_01_g": {
+    "height": 0.02155,
+    "radius": 0.00685,
+    "triangles": [
+      16,
+      16,
+      16
+    ]
+  },
+  "moss_01_h": {
+    "height": 0.01758,
+    "radius": 0.00805,
+    "triangles": [
+      6,
+      6,
+      6
+    ]
+  },
+  "moss_01_i": {
+    "height": 0.01473,
+    "radius": 0.01611,
+    "triangles": [
+      6,
+      6,
+      6
+    ]
+  },
+  "moss_01_j": {
+    "height": 0.00686,
+    "radius": 0.02046,
+    "triangles": [
+      8,
+      8,
+      8
+    ]
+  },
+  "moss_01_k": {
+    "height": 0.03319,
+    "radius": 0.01833,
+    "triangles": [
+      24,
+      24,
+      24
+    ]
+  },
+  "moss_01_l": {
+    "height": 0.03682,
+    "radius": 0.01204,
+    "triangles": [
+      24,
+      24,
+      24
+    ]
+  },
+  "nettle_plant_a": {
+    "height": 0.12993,
+    "radius": 0.05014,
+    "triangles": [
+      1782,
+      556,
+      131
+    ]
+  },
+  "nettle_plant_b": {
+    "height": 0.10289,
+    "radius": 0.04566,
+    "triangles": [
+      1780,
+      553,
+      126
+    ]
+  },
+  "nettle_plant_c": {
+    "height": 0.0613,
+    "radius": 0.03351,
+    "triangles": [
+      1792,
+      560,
+      133
+    ]
+  },
+  "nettle_plant_d": {
+    "height": 0.021,
+    "radius": 0.03051,
+    "triangles": [
+      1088,
+      568,
+      143
+    ]
+  },
+  "nettle_plant_e": {
+    "height": 0.2128,
+    "radius": 0.05459,
+    "triangles": [
+      1776,
+      552,
+      128
+    ]
+  },
+  "nettle_plant_f": {
+    "height": 0.18708,
+    "radius": 0.05573,
+    "triangles": [
+      1779,
+      550,
+      127
+    ]
+  },
+  "pachira_aquatica_01_a": {
+    "height": 1.28494,
+    "radius": 0.44995,
+    "triangles": [
+      3908,
+      970,
+      186
+    ]
+  },
+  "pachira_aquatica_01_b": {
+    "height": 0.7274,
+    "radius": 0.43906,
+    "triangles": [
+      3432,
+      973,
+      192
+    ]
+  },
+  "pachira_aquatica_01_c": {
+    "height": 1.14783,
+    "radius": 0.65701,
+    "triangles": [
+      3879,
+      992,
+      199
+    ]
+  },
+  "pachira_aquatica_01_d": {
+    "height": 1.88526,
+    "radius": 0.59623,
+    "triangles": [
+      3855,
+      998,
+      199
+    ]
+  },
+  "periwinkle_plant_a": {
+    "height": 0.39704,
+    "radius": 0.1912,
+    "triangles": [
+      1708,
+      516,
+      167
+    ]
+  },
+  "periwinkle_plant_b": {
+    "height": 0.41029,
+    "radius": 0.15609,
+    "triangles": [
+      1724,
+      518,
+      168
+    ]
+  },
+  "periwinkle_plant_c": {
+    "height": 0.3003,
+    "radius": 0.09739,
+    "triangles": [
+      1737,
+      528,
+      173
+    ]
+  },
+  "periwinkle_plant_d": {
+    "height": 0.26494,
+    "radius": 0.11448,
+    "triangles": [
+      1739,
+      527,
+      180
+    ]
+  },
+  "periwinkle_plant_e": {
+    "height": 0.20578,
+    "radius": 0.07891,
+    "triangles": [
+      1749,
+      541,
+      178
+    ]
+  },
+  "periwinkle_plant_f": {
+    "height": 0.15972,
+    "radius": 0.07276,
+    "triangles": [
+      1478,
+      540,
+      175
+    ]
+  },
+  "shrub_01_a": {
+    "height": 0.36331,
+    "radius": 0.14053,
+    "triangles": [
+      3827,
+      955,
+      186
+    ]
+  },
+  "shrub_01_b": {
+    "height": 0.33233,
+    "radius": 0.10824,
+    "triangles": [
+      3726,
+      965,
+      190
+    ]
+  },
+  "shrub_01_c": {
+    "height": 0.29396,
+    "radius": 0.08908,
+    "triangles": [
+      3659,
+      968,
+      188
+    ]
+  },
+  "shrub_01_d": {
+    "height": 0.19982,
+    "radius": 0.09281,
+    "triangles": [
+      3566,
+      973,
+      184
+    ]
+  },
+  "shrub_01_e": {
+    "height": 0.18204,
+    "radius": 0.06044,
+    "triangles": [
+      3836,
+      972,
+      187
+    ]
+  },
+  "shrub_01_f": {
+    "height": 0.11531,
+    "radius": 0.05258,
+    "triangles": [
+      2676,
+      981,
+      189
+    ]
+  },
+  "shrub_01_g": {
+    "height": 0.24765,
+    "radius": 0.07932,
+    "triangles": [
+      3533,
+      948,
+      199
+    ]
+  },
+  "shrub_01_h": {
+    "height": 0.38741,
+    "radius": 0.13528,
+    "triangles": [
+      3614,
+      961,
+      178
+    ]
+  },
+  "shrub_01_i": {
+    "height": 0.34632,
+    "radius": 0.09485,
+    "triangles": [
+      3587,
+      911,
+      182
+    ]
+  },
+  "shrub_02_a": {
+    "height": 1.68258,
+    "radius": 0.94793,
+    "triangles": [
+      3846,
+      913,
+      155
+    ]
+  },
+  "shrub_02_b": {
+    "height": 1.50459,
+    "radius": 0.93514,
+    "triangles": [
+      3760,
+      946,
+      152
+    ]
+  },
+  "shrub_02_c": {
+    "height": 1.29799,
+    "radius": 1.18401,
+    "triangles": [
+      3814,
+      903,
+      160
+    ]
+  },
+  "shrub_02_d": {
+    "height": 1.20881,
+    "radius": 0.93837,
+    "triangles": [
+      3778,
+      945,
+      148
+    ]
+  },
+  "shrub_03_a": {
+    "height": 0.40096,
+    "radius": 0.12765,
+    "triangles": [
+      2385,
+      952,
+      183
+    ]
+  },
+  "shrub_03_b": {
+    "height": 0.35166,
+    "radius": 0.09448,
+    "triangles": [
+      2134,
+      942,
+      176
+    ]
+  },
+  "shrub_03_c": {
+    "height": 0.30356,
+    "radius": 0.06821,
+    "triangles": [
+      1790,
+      901,
+      177
+    ]
+  },
+  "shrub_03_d": {
+    "height": 0.2546,
+    "radius": 0.06837,
+    "triangles": [
+      1978,
+      934,
+      182
+    ]
+  },
+  "shrub_04_a": {
+    "height": 0.20905,
+    "radius": 0.10006,
+    "triangles": [
+      3737,
+      905,
+      174
+    ]
+  },
+  "shrub_04_b": {
+    "height": 0.21328,
+    "radius": 0.1067,
+    "triangles": [
+      3803,
+      900,
+      169
+    ]
+  },
+  "shrub_04_c": {
+    "height": 0.15996,
+    "radius": 0.07712,
+    "triangles": [
+      3799,
+      890,
+      169
+    ]
+  },
+  "shrub_04_d": {
+    "height": 0.1498,
+    "radius": 0.08319,
+    "triangles": [
+      3726,
+      938,
+      164
+    ]
+  },
+  "shrub_sorrel_01_a": {
+    "height": 0.05605,
+    "radius": 0.03178,
+    "triangles": [
+      353,
+      178,
+      142
+    ]
+  },
+  "shrub_sorrel_01_b": {
+    "height": 0.04901,
+    "radius": 0.04827,
+    "triangles": [
+      414,
+      215,
+      168
+    ]
+  },
+  "shrub_sorrel_01_c": {
+    "height": 0.03422,
+    "radius": 0.02613,
+    "triangles": [
+      284,
+      146,
+      119
+    ]
+  },
+  "shrub_sorrel_01_d": {
+    "height": 0.05378,
+    "radius": 0.03328,
+    "triangles": [
+      990,
+      505,
+      169
+    ]
+  },
+  "shrub_sorrel_01_e": {
+    "height": 0.04486,
+    "radius": 0.03982,
+    "triangles": [
+      503,
+      257,
+      181
+    ]
+  },
+  "shrub_sorrel_01_f": {
+    "height": 0.02317,
+    "radius": 0.02308,
+    "triangles": [
+      355,
+      184,
+      142
+    ]
+  },
+  "shrub_sorrel_01_g": {
+    "height": 0.03647,
+    "radius": 0.01954,
+    "triangles": [
+      71,
+      37,
+      29
+    ]
+  },
+  "shrub_sorrel_01_h": {
+    "height": 0.03566,
+    "radius": 0.02659,
+    "triangles": [
+      71,
+      37,
+      30
+    ]
+  },
+  "shrub_sorrel_01_i": {
+    "height": 0.04028,
+    "radius": 0.01735,
+    "triangles": [
+      63,
+      32,
+      25
+    ]
+  },
+  "shrub_sorrel_01_j": {
+    "height": 0.04381,
+    "radius": 0.02309,
+    "triangles": [
+      67,
+      35,
+      27
+    ]
+  },
+  "shrub_sorrel_01_k": {
+    "height": 0.05669,
+    "radius": 0.01345,
+    "triangles": [
+      148,
+      72,
+      59
+    ]
+  },
+  "weed_plant_02_a": {
+    "height": 0.06389,
+    "radius": 0.19028,
+    "triangles": [
+      1794,
+      563,
+      140
+    ]
+  },
+  "weed_plant_02_b": {
+    "height": 0.06651,
+    "radius": 0.13306,
+    "triangles": [
+      1793,
+      564,
+      140
+    ]
+  },
+  "weed_plant_02_c": {
+    "height": 0.05336,
+    "radius": 0.09538,
+    "triangles": [
+      1766,
+      565,
+      141
+    ]
+  },
+  "weed_plant_02_d": {
+    "height": 0.03851,
+    "radius": 0.09895,
+    "triangles": [
+      1793,
+      567,
+      143
+    ]
+  },
+  "weed_plant_02_e": {
+    "height": 0.03662,
+    "radius": 0.07989,
+    "triangles": [
+      1793,
+      566,
+      138
+    ]
+  }
+}
