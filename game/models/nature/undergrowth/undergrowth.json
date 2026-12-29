@@ -1,0 +1,119 @@
+{
+  "fern_02_a": {
+    "height": 0.25803,
+    "radius": 0.34351,
+    "triangles": [
+      784,
+      784,
+      192
+    ]
+  },
+  "fern_02_b": {
+    "height": 0.39718,
+    "radius": 0.61355,
+    "triangles": [
+      2384,
+      960,
+      183
+    ]
+  },
+  "fern_02_c": {
+    "height": 0.32025,
+    "radius": 0.51319,
+    "triangles": [
+      2248,
+      965,
+      185
+    ]
+  },
+  "fern_02_d": {
+    "height": 0.19951,
+    "radius": 0.39693,
+    "triangles": [
+      816,
+      787,
+      193
+    ]
+  },
+  "shrub_01_a": {
+    "height": 0.36331,
+    "radius": 0.14053,
+    "triangles": [
+      3782,
+      951,
+      170
+    ]
+  },
+  "shrub_01_b": {
+    "height": 0.33233,
+    "radius": 0.10824,
+    "triangles": [
+      3681,
+      959,
+      177
+    ]
+  },
+  "shrub_01_c": {
+    "height": 0.29396,
+    "radius": 0.08908,
+    "triangles": [
+      3609,
+      959,
+      176
+    ]
+  },
+  "shrub_01_d": {
+    "height": 0.19982,
+    "radius": 0.09281,
+    "triangles": [
+      3555,
+      964,
+      181
+    ]
+  },
+  "shrub_01_e": {
+    "height": 0.18204,
+    "radius": 0.06044,
+    "triangles": [
+      3471,
+      965,
+      183
+    ]
+  },
+  "shrub_01_f": {
+    "height": 0.11531,
+    "radius": 0.05258,
+    "triangles": [
+      2676,
+      963,
+      184
+    ]
+  },
+  "shrub_01_g": {
+    "height": 0.24765,
+    "radius": 0.07932,
+    "triangles": [
+      3583,
+      894,
+      179
+    ]
+  },
+  "shrub_01_h": {
+    "height": 0.38741,
+    "radius": 0.13528,
+    "triangles": [
+      3447,
+      867,
+      171
+    ]
+  },
+  "shrub_01_i": {
+    "height": 0.34632,
+    "radius": 0.09485,
+    "triangles": [
+      3618,
+      844,
+      175
+    ]
+  }
+}
