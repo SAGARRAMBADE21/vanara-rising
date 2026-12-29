@@ -75,7 +75,7 @@ func _spot(id: String, coords: Array, place: Dictionary, fight := false) -> void
 	var slope := _slope(pos)
 	_check(slope <= (10.0 if fight else 35.0), "%s slope %.1f" % [label, slope])
 	_check(_dry(pos, y), label + " underwater")
-	if place.get("id") in ["red_cliffs_top", "conch_cliffs", "cliff_prince", "to_muster"] and pos.x > 540:
+	if place.get("id") in ["red_cliffs_top", "cliff_summit", "conch_cliffs", "cliff_prince", "to_muster"] and pos.x > 540:
 		_check(pos.distance_to(Vector2(560, 40)) <= 20 and not place.get("exempt", "").is_empty(),
 				label + " outside climbing area")
 	else:
