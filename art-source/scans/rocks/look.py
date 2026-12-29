@@ -148,6 +148,7 @@ def studio():
     bpy.context.object.data.materials.append(material("Ground", (.22, .19, .15)))
     bpy.ops.object.camera_add()
     scene.camera = bpy.context.object
+    scene.camera.data.clip_start = .005
     return scene, sun, figure()
 
 
@@ -157,7 +158,10 @@ def inspect(name, parts, out, views=("near", "12m", "60m")):
     scene, sun, man = studio()
     cam = scene.camera
     w, d, h = np.ptp(points, axis=0)
-    for view, distance, angle in (("near", 3, -22), ("12m", 12, 7), ("60m", 60, -12 if parts else 148)):
+    # An oblique view reveals the depth under the lips and around the bend.
+    approach = {"cliff_overhang_a": 38, "cliff_overhang_b": -38,
+                "cliff_gorge_corner": -34}.get(name, 7)
+    for view, distance, angle in (("near", 3, -22), ("12m", 12, approach), ("60m", 60, -12 if parts else 148)):
         if view not in views:
             continue
         theta = radians(angle)
@@ -170,7 +174,12 @@ def inspect(name, parts, out, views=("near", "12m", "60m")):
         centre = (extent.min() + extent.max()) * .5
         near = view == "near"
         if near:
-            distance = min(4.5, max(.6, max(w, d, h) * 1.14))
+            distance = min(4.5, max(.24, max(w, d, h) * (.63 if h < .25 else 1.14)))
+            if parts:
+                # Approach the local wall instead of stopping at the outermost toe of a long cliff.
+                strip = (abs(extent - centre) < 2.4) & (points[:, 2] < 3)
+                if strip.any():
+                    edge = depth[strip].max()
         # Keep a scale reference just beyond the silhouette, or against the wall for wide shots.
         if width < 6:
             centre -= .42 if not near else min(.38, width*.19)
@@ -178,7 +187,10 @@ def inspect(name, parts, out, views=("near", "12m", "60m")):
             ahead = min(0, edge)
             if near:
                 ahead = min(edge, distance - max(4.3, (centre - marker + .48)*1.7))
-                if h < 1.4:
+                if h < .25:
+                    marker = centre - 5.4
+                    ahead = edge + distance - 13.3
+                elif h < 1.4:
                     marker = centre - 2.98
                     ahead = edge + distance - 7.4
         else:
@@ -188,14 +200,20 @@ def inspect(name, parts, out, views=("near", "12m", "60m")):
         man.rotation_euler.z = -theta + .45
         height = min(h*.48, 1.12 if near else (4 if view == "12m" else 20))
         eye = max(1.55, height) if not near else height + (0 if h < 1.4 else distance*.08)
+        if near and h < .25:
+            eye = height + distance * .135
         if width < 6 and not near:
             height = max(.93, height)
+        if near and parts:
+            height, eye = 1.39, 1.2
         target = left * centre + front * (edge if near else 0) + Vector((0, 0, height))
         cam.location = front * (edge + distance) + left * centre + Vector((0, 0, eye))
         cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
         span = max(width + 1.3, max(h, 2.1)*16/9) * 1.18
-        cam.data.lens = (29 if near else
-                         max(23 if view == "12m" else 30, min(260, distance * 36 / span)))
+        if near:
+            cam.data.lens = 26 if parts else 29
+        else:
+            cam.data.lens = max(23 if view == "12m" else 30, min(260, distance * 36 / span))
         sun.rotation_euler = (left * .82 - front * .55 - Vector((0, 0, .46))).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = str(out / f"{name}_{view}.png")
         bpy.ops.render.render(write_still=True)

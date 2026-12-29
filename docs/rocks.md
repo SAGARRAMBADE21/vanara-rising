@@ -21,14 +21,14 @@ The `size` field gives full level 0 bounds in metres as width, height and depth,
 
 | Layout | Width | Placement |
 | --- | ---: | --- |
-| `cliff_wall_a` | 43.8 m | Long broken ridge with one high shoulder. Set the back into a hillside. |
-| `cliff_overhang_a` | 25.0 m | High projecting lip. Leave open ground under the centre. |
+| `cliff_wall_a` | 42.9 m | Long broken ridge with one high shoulder. Set the back into a hillside. |
+| `cliff_overhang_a` | 26.4 m | High projecting lip. Leave open ground under the centre. |
 | `cliff_overhang_b` | 30.5 m | Lower recess on the positive X side, with scree at its edges. |
-| `cliff_arch` | 30.3 m | Run the path along Z near local X = −0.6 m. The opening spans about 3.6 m at 4 m high. |
-| `cliff_shelf` | 28.1 m | Start near (−8, 0, −5) and traverse toward +X. The landings rise through about 1, 1.8, 3.2, 4 and 5.4 m. |
-| `cliff_gorge_corner` | 32.1 m | The positive X end bends back toward the entrance. Leave room on the −Z side for the return. |
+| `cliff_arch` | 32.4 m | Run the path along Z near local X = 0. The opening spans about 5 m at ground level and admits a 4 m tall passage. |
+| `cliff_shelf` | 29.5 m | Start near (−9, 0, −5) and traverse toward +X. The landings rise through about 1, 1.8, 3.2, 4 and 5.4 m. |
+| `cliff_gorge_corner` | 33.7 m | The positive X end bends back toward the entrance. Leave room on the −Z side for the return. |
 | `cliff_tower_a` | 22.3 m | High single summit with flared buttresses. |
-| `cliff_tower_b` | 21.4 m | Lower divided skyline, with the taller tooth on the negative X side. |
+| `cliff_tower_b` | 21.7 m | Lower divided skyline, with the taller tooth on the negative X side. |
 
 The arch and shelf measurements refer to visible geometry. Check actual clearance against the installed collision and terrain before marking a traversal route. The backs close the scans. Keep the broad returns against terrain and reserve the scanned faces for player approaches.
 
