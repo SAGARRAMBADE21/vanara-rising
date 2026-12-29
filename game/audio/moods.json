@@ -1,0 +1,15 @@
+{
+  "dawn":       {"music": "dawn",       "ambience": ["river"]},
+  "forest":     {"music": "forest",     "ambience": ["forest", "waterfall"]},
+  "night_city": {"music": "night_city", "ambience": ["night_city", "waterfall"]},
+  "monsoon":    {"music": "night_city", "ambience": ["rain"]},
+  "snow":       {"music": "cave",       "ambience": ["snow_wind"]},
+  "bear_grove": {"music": "forest",     "ambience": ["forest"]},
+  "cliffs":     {"music": "muster",     "ambience": ["high_wind"]},
+  "muster":     {"music": "muster",     "ambience": ["forest", "high_wind"]},
+  "cave":       {"music": "cave",       "ambience": ["cave"]},
+  "golden":     {"music": "dawn",       "ambience": ["ocean", "high_wind"]},
+  "ashoka":     {"music": "ashoka",     "ambience": ["forest"]},
+  "storm":      {"music": "muster",     "ambience": ["storm", "ocean"]},
+  "clouds":     {"music": "flight",     "ambience": ["high_wind"]}
+}
