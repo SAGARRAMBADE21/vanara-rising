@@ -21,6 +21,7 @@ var _recovered := {}
 # Includes snapshots taken when a zone leaves between checkpoints.
 var _progress := {}
 var _arrivals: Array[Node] = []
+var _retiring: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
@@ -52,12 +53,25 @@ func _on_node_added(node: Node) -> void:
 			branch.ready.connect(_restore_arrivals, CONNECT_ONE_SHOT)
 
 
+# Scene changes can free the previous world after the next journey begins.
+func _retire_world(nodes: Array[Node]) -> void:
+	_retiring.clear()
+	for node in nodes:
+		if is_instance_valid(node) and node.is_inside_tree():
+			_retiring[node.get_instance_id()] = true
+
+
 func _on_leaving(node: Node) -> void:
-	if _loading or not node.is_in_group("saved"):
+	if _retiring.erase(node.get_instance_id()) or _loading or not node.is_in_group("saved"):
 		return
 	var key := _key(node)
-	if not key.strip_edges().is_empty():
-		_progress[key] = _copy(node.snapshot())
+	if key.strip_edges().is_empty():
+		return
+	var value: Variant = node.snapshot()
+	if not _json_safe(value, 2):
+		push_warning("Ignoring departure of '%s': JSON cannot store its snapshot" % key)
+		return
+	_progress[key] = _copy(value)
 
 
 func _restore_arrivals() -> void:
@@ -127,6 +141,7 @@ func _autosave() -> void:
 func new_game() -> void:
 	if _loading:
 		return
+	_retire_world(get_tree().get_nodes_in_group("saved"))
 	_progress.clear()
 	flags.restore(Flags.new().snapshot())
 	checkpoint_id = &""
@@ -320,6 +335,8 @@ func load_slot(slot := 0) -> bool:
 	var primary := _read(path)
 	if not primary.is_empty() and primary.version != VERSION:
 		return false
+	# Participants can add new zones during restore. Only retire the old ones.
+	var old_world := get_tree().get_nodes_in_group("saved")
 	_loading = true
 	var loaded := _try_load(primary, nodes)
 	if loaded:
@@ -328,6 +345,8 @@ func load_slot(slot := 0) -> bool:
 		loaded = _try_load(_read(path + ".bak"), nodes)
 		if loaded:
 			_recovered[path] = primary
+	if loaded:
+		_retire_world(old_world)
 	_loading = false
 	_restore_arrivals()
 	return loaded

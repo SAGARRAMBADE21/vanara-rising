@@ -79,6 +79,7 @@ func _initialize() -> void:
 	_test_interruption()
 	_test_zone_changes()
 	_test_invalid_text()
+	_test_departures()
 
 	quests.free()
 	original.name = "Quests"
@@ -270,3 +271,30 @@ func _test_invalid_text() -> void:
 	file.close()
 	_check(save.load_slot(5) and not save.flags.contains("forest/open"), "invalid UTF-8 uses backup")
 	_check(save.delete_slot(5), "delete text damage slot")
+
+
+func _test_departures() -> void:
+	var primary: String = save.folder.path_join("slot_6.json")
+	save.new_game()
+	var zone := Participant.new("forest", log)
+	zone.add_to_group("saved")
+	root.add_child(zone)
+	zone.state.count = 7
+	_check(not save.load_slot(6), "missing slot rejects load")
+	zone.state.count = 8
+	zone.free()
+	_check(save.save_now(6), "save after rejected load")
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(primary))
+	_check(data.progress.get("forest", {}).get("count") == 8, "failed load keeps departing zone")
+
+	zone = Participant.new("forest", log)
+	zone.add_to_group("saved")
+	root.add_child(zone)
+	zone.state.count = Vector3.ONE
+	zone.free()
+	save.flags.record("after/forest")
+	_check(save.save_now(6), "unrepresentable departing zone does not block saving")
+	data = JSON.parse_string(FileAccess.get_file_as_string(primary))
+	_check(data.progress.get("forest", {}).get("count") == 8, "keep last good departure")
+	_check("after/forest" in data.flags.facts, "new progress survives bad departure")
+	_check(save.delete_slot(6), "delete departure slot")
