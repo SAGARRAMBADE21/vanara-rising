@@ -46,6 +46,9 @@ From Places:
 - Buildings: Places also shows `gajapushpi`, `lotus`, `mango`, `hidden_stone` and `city_doors` (the closed leaves inside `kishkindha_gate`), which are not in the list of props.
 - Buildings and whoever places the world's fixed props: chapter 1 needs `giant_branch` standing across the Pampa gorge, with collision the player can walk on. No travel crosses it, so without the branch the game stops at step `ch1_river/branch`. On the line from checkpoint `pampa_river` to `court_path` the west rim is near (-393, -311) at 81 m, the east rim near (-337, -325) at 82 m, and the floor near 51 m: about 58 m to span. It stays there for the whole game.
 - Story: step `ch5_cave/mouth` has the mood `cave`, which has no sun, while the player still walks over the open hills. `golden` would fit until the player is inside; the travel into the cave asks for `cave`.
+- World: add walkable crossings where the trails run under water. The Pampa cuts the trails near (-470, 145), (48, 103), (199, 147) and (120, 655), and the city river crosses near (105, -190). Conch travel can bypass these stretches. The red cliffs need a climb from (420, 70) to (560, 40).
+- Places → Animals: stage the chapter 2 tiger at (-318, -100) during `tiger`. Places supplies the interaction and emits `interacted("tiger")` so the animal can stand aside.
+- Places → Enemies: gate the eight quest encounters on their active `clear` step to avoid early clears while crossing arenas. The three patrols can start freely. Use the cave floor for the Watcher at y = -308.
 
 ## Contract changes
 
