@@ -4,5 +4,5 @@ extends StrikeExecutor
 
 
 func _contact(target: Node3D, point: Vector3) -> void:
-	if (_body as Enemy).clear_to(target):
+	if _def.damage > 0.0 and (_body as Enemy).clear_to(target):  # A throw only shows the movement.
 		super(target, point)

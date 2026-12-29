@@ -81,23 +81,26 @@ func _ready() -> void:
 	combatant.max_poise = data.poise
 	combatant.surface = StringName(data.surface)
 	combatant.armour = data.armour
+	combatant.behind = data.get("behind", 0.0)
+	combatant.least = data.health * data.get("yields", 0.0)
 	add_child(combatant)
 	combatant.staggered.connect(_on_staggered)
-	combatant.defeated.connect(_on_defeated)
+	combatant.defeated.connect(fall)
 	combatant.pushed.connect(func(push: Vector3) -> void: _push = push)
 	add_child(executor)
 	executor.setup(self, combatant, model)
-	for attack: Dictionary in data.attacks:
+	for attack: Dictionary in data.attacks + data.get("second", {}).get("attacks", []):
 		var def := AttackDef.new()
 		for field in ATTACK_FIELDS:
 			def.set(field, attack[field])
 		attacks[attack.id] = def
 	senses = EnemySenses.new(self)
-	brain = EnemyBrain.new(self)
+	brain = load("res://actors/enemies/%s.gd" % data.get("brain", "enemy_brain")).new(self)
 	Events.combat_outcome.connect(_on_combat_outcome)
 
 
 func _exit_tree() -> void:
+	brain.left()
 	var found := get_tree().get_first_node_in_group(AttackDirector.GROUP) as AttackDirector
 	if found:
 		found.release(self)
@@ -135,6 +138,11 @@ func face(point: Vector3) -> void:
 func lunge(speed: float, until: float) -> void:
 	_lunge = speed
 	_lunge_until = until
+
+
+## Off the ground, to land again after `seconds`.
+func jump(seconds: float) -> void:
+	velocity.y = GRAVITY * seconds * 0.5
 
 
 ## The clear sign before a blow, beside the pose: the event for the interface, a glint and a cry.
@@ -181,12 +189,52 @@ func ray(from: Vector3, to: Vector3, mask: int) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, mask))
 
 
+## The furthest place on the way there where a fighter can stand, or its own.
+func footing(offset: Vector3) -> Vector3:
+	for share: float in [1.0, 0.6, 0.3]:
+		var point := global_position + offset * share
+		if _ground_at(point) and ray(eye(), point + Vector3.UP, EnemySenses.WALLS).is_empty():
+			var start := point + Vector3.UP * _rise(flat_distance(point))
+			return ray(start, start + Vector3.DOWN * 10.0, EnemySenses.WALLS).position
+	return global_position
+
+
+## Out of the fight without a defeat. It stays where it is until leave() is called.
+func kneel() -> void:
+	_gone_in = INF
+	remove_from_group(&"combatant")
+	add_to_group(&"hidden_in_cinematics")
+	model.hold(&"down")
+
+
+func leave() -> void:
+	_gone_in = minf(_gone_in, ASH_SECONDS)
+
+
+## Turns to ash.
+func fall() -> void:
+	if brain.state in EnemyBrain.OVER:
+		return
+	brain.go(EnemyBrain.State.DEFEATED)
+	combatant.immune = true
+	remove_from_group(&"combatant")
+	collision_layer = 0
+	model.act(&"down", ASH_SECONDS + 0.5)
+	_scatter_ash()
+	Events.sfx.emit(&"ember_burst", global_position)
+	Events.actor_defeated.emit(kind, encounter_id)
+	if reward:
+		Events.item_collected.emit(&"ember_shard", 1)
+	out_of_fight.emit(self)
+
+
 func _physics_process(delta: float) -> void:
 	if not _at_home:  # The spawner may place it after adding it.
 		_at_home = true
 		home = global_position
 		_floor_y = home.y
-	if brain.state == EnemyBrain.State.DEFEATED:
+	if brain.state in EnemyBrain.OVER:
+		brain.after(delta)
 		_fade(delta)
 		return
 	_wish = Vector3.ZERO
@@ -276,7 +324,7 @@ func _apart(flat: Vector3) -> Vector3:
 		if absf(gap.y) > 2.0:
 			continue
 		gap.y = 0.0
-		var wanted: float = APART if body is Enemy else data.radius + 0.5
+		var wanted: float = maxf(APART, data.radius + body.data.radius) if body is Enemy else data.radius + 0.5
 		if gap.length() >= wanted:
 			continue
 		if gap.length() < 0.01:
@@ -345,7 +393,7 @@ func _ground_at(point: Vector3) -> bool:
 
 
 func _on_combat_outcome(outcome: Dictionary) -> void:
-	if brain.state == EnemyBrain.State.DEFEATED or outcome.result in [&"ignored", &"dodged"]:
+	if brain.state in EnemyBrain.OVER or outcome.result in [&"ignored", &"dodged"]:
 		return
 	var attacker := instance_from_id(outcome.attacker_id) as Node3D
 	if outcome.target_id == get_instance_id():
@@ -362,25 +410,10 @@ func _on_combat_outcome(outcome: Dictionary) -> void:
 
 
 func _on_staggered(seconds: float) -> void:
-	if brain.state == EnemyBrain.State.DEFEATED:
+	if brain.state in EnemyBrain.OVER:
 		return
 	brain.stagger(seconds)
 	model.act(&"hit", seconds)
-
-
-func _on_defeated() -> void:
-	if brain.state == EnemyBrain.State.DEFEATED:
-		return
-	brain.go(EnemyBrain.State.DEFEATED)
-	remove_from_group(&"combatant")
-	collision_layer = 0
-	model.act(&"down", ASH_SECONDS + 0.5)
-	_scatter_ash()
-	Events.sfx.emit(&"ember_burst", global_position)
-	Events.actor_defeated.emit(kind, encounter_id)
-	if reward:
-		Events.item_collected.emit(&"ember_shard", 1)
-	out_of_fight.emit(self)
 
 
 func _fade(delta: float) -> void:

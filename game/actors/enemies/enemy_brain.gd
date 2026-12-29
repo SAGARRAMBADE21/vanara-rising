@@ -4,11 +4,12 @@ extends RefCounted
 
 signal changed(from: State, to: State)
 
-enum State { PATROL, INVESTIGATE, APPROACH, CIRCLE, TELEGRAPH, STRIKE, RECOVER, STAGGERED, DEFEATED }
+enum State { PATROL, INVESTIGATE, APPROACH, CIRCLE, TELEGRAPH, STRIKE, RECOVER, STAGGERED, DEFEATED, ROAR, YIELDED }
 
 const LEASH := 45.0
-const FIGHTING: Array[State] = [State.APPROACH, State.CIRCLE, State.TELEGRAPH, State.STRIKE, State.RECOVER, State.STAGGERED]
+const FIGHTING: Array[State] = [State.APPROACH, State.CIRCLE, State.TELEGRAPH, State.STRIKE, State.RECOVER, State.STAGGERED, State.ROAR]
 const ATTACKING: Array[State] = [State.TELEGRAPH, State.STRIKE, State.RECOVER]
+const OVER: Array[State] = [State.DEFEATED, State.YIELDED]
 const AIM_UNTIL := 0.7  # The share of the windup in which it still turns with the target. Then it lunges.
 const FEINT := 0.9
 
@@ -44,7 +45,7 @@ func going_home() -> bool:
 
 
 func go(next: State) -> void:
-	if state == State.DEFEATED or next == state:
+	if state in OVER or next == state:
 		return
 	if state in ATTACKING and next not in ATTACKING:
 		_enemy.executor.cancel()
@@ -98,6 +99,16 @@ func provoked() -> void:
 ## Runs in as if to bite and springs back, while a pack mate really attacks.
 func feint() -> void:
 	_feint = FEINT
+
+
+## Each tick after it left the fight.
+func after(_delta: float) -> void:
+	pass
+
+
+## It is taken out of the world, for whatever reason.
+func left() -> void:
+	pass
 
 
 func _patrol(delta: float) -> void:
@@ -217,7 +228,7 @@ func _fight(delta: float) -> void:
 	_swing += delta
 	match _enemy.executor.phase():
 		&"windup":
-			if _swing < _windup * AIM_UNTIL:
+			if _swing < _windup * _aim():
 				_enemy.face(_enemy.senses.lead())
 			else:
 				_lunge()
@@ -228,12 +239,20 @@ func _fight(delta: float) -> void:
 		&"recovery":
 			go(State.RECOVER)
 		_:
-			_tire()
-			_resume()
+			_finished()
+
+
+func _finished() -> void:
+	_tire()
+	_resume()
+
+
+func _aim() -> float:
+	return _attack.get("aim", AIM_UNTIL)
 
 
 func _lunge() -> void:
-	_enemy.lunge(_attack.lunge / (_windup * (1.0 - AIM_UNTIL) + _attack.active * Enemy.TICK), _attack.reach + 0.4)
+	_enemy.lunge(_attack.lunge / (_windup * (1.0 - _aim()) + _attack.active * Enemy.TICK), _attack.reach + 0.4)
 
 
 ## Back to whatever fits what it knows now.
@@ -256,10 +275,11 @@ func _place(target: Node3D) -> Vector3:
 
 ## One of the attacks that reach from here, or any attack when none does.
 func _pick(distance: float) -> Dictionary:
-	var fitting: Array = _enemy.data.attacks.filter(
+	var openers: Array = _enemy.data.attacks.filter(_opens)
+	var fitting := openers.filter(
 		func(attack: Dictionary) -> bool: return distance >= attack.range[0] and distance <= attack.range[1])
 	if fitting.is_empty():
-		fitting = _enemy.data.attacks
+		fitting = openers
 	var total := 0.0
 	for attack: Dictionary in fitting:
 		total += attack.weight
@@ -269,6 +289,11 @@ func _pick(distance: float) -> Dictionary:
 		if roll <= 0.0:
 			return attack
 	return fitting.back()
+
+
+## Whether it may begin with this attack. One without a weight only follows another.
+func _opens(attack: Dictionary) -> bool:
+	return attack.weight > 0
 
 
 func _ask_for_feint() -> void:

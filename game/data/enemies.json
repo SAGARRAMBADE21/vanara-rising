@@ -50,5 +50,89 @@
 			{ "id": "wolf_pounce", "windup": 42, "active": 8, "recovery": 44, "damage": 17, "stamina": 0, "reach": 0.8, "radius": 0.6,
 				"knockback": 4.0, "poise": 30, "heavy": true, "parryable": true, "anim": "heavy", "lunge": 4.0, "range": [2.4, 4.8], "weight": 1 }
 		]
+	},
+	"watcher": {
+		"model": "watcher", "scale": 2.0, "team": "rakshasa", "radius": 1.1, "height": 4.2,
+		"brain": "watcher_brain", "title": "The Watcher",
+		"health": 320, "poise": 140, "armour": 0.45, "behind": 1.5, "surface": "armor",
+		"walk": 1.2, "run": 4.0, "circle": 1.4, "turn": 2.4,
+		"sight": 40.0, "fov": 360.0, "ring": 5.0, "rest": [0.8, 1.8],
+		"voice": "watcher_hum",
+		"attacks": [
+			{ "id": "watcher_sweep", "windup": 34, "active": 10, "recovery": 46, "damage": 20, "stamina": 0, "reach": 2.4, "radius": 1.0,
+				"knockback": 5.0, "poise": 40, "heavy": false, "parryable": true, "anim": "attack_2", "lunge": 0.8, "range": [0.0, 4.2], "weight": 3, "eyes": "narrow" },
+			{ "id": "watcher_slam", "windup": 56, "active": 6, "recovery": 66, "damage": 34, "stamina": 0, "reach": 2.0, "radius": 1.8,
+				"knockback": 8.0, "poise": 80, "heavy": true, "parryable": false, "anim": "heavy", "lunge": 1.5, "range": [0.0, 4.8], "weight": 2, "eyes": "wide", "shake": 0.6 }
+		]
+	},
+	"vali": {
+		"model": "vali", "scale": 1.1, "team": "duel", "radius": 0.5, "height": 2.4,
+		"brain": "vali_brain", "title": "Vali", "yields": 0.12,
+		"health": 420, "poise": 90, "armour": 0.0, "surface": "flesh",
+		"walk": 2.0, "run": 7.5, "circle": 3.2, "turn": 9.0,
+		"sight": 40.0, "fov": 360.0, "ring": 4.2, "rest": [0.6, 1.3],
+		"voice": "brute_roar",
+		"attacks": [
+			{ "id": "vali_fist", "windup": 24, "active": 5, "recovery": 8, "damage": 9, "stamina": 0, "reach": 0.8, "radius": 0.5,
+				"knockback": 2.0, "poise": 14, "heavy": false, "parryable": true, "anim": "attack_1", "lunge": 1.2, "range": [0.0, 2.6], "weight": 4, "then": "vali_cross" },
+			{ "id": "vali_cross", "windup": 24, "active": 5, "recovery": 34, "damage": 11, "stamina": 0, "reach": 0.8, "radius": 0.5,
+				"knockback": 3.0, "poise": 18, "heavy": false, "parryable": true, "anim": "attack_2", "lunge": 1.2, "range": [0.0, 2.6], "weight": 0 },
+			{ "id": "vali_grab", "windup": 46, "active": 6, "recovery": 52, "damage": 16, "stamina": 0, "reach": 0.7, "radius": 0.6,
+				"knockback": 10.0, "poise": 80, "heavy": true, "parryable": false, "anim": "attack_3", "lunge": 1.6, "range": [0.0, 3.0], "weight": 2, "pin": 0.9 },
+			{ "id": "vali_leap", "windup": 56, "active": 8, "recovery": 46, "damage": 22, "stamina": 0, "reach": 0.8, "radius": 1.0,
+				"knockback": 7.0, "poise": 60, "heavy": true, "parryable": true, "anim": "heavy", "lunge": 8.0, "range": [4.5, 8.0], "weight": 3, "leap": true, "aim": 0.36, "shake": 0.3 }
+		],
+		"second": {
+			"below": 0.55, "run": 8.5, "circle": 3.8, "rest": [0.3, 0.8],
+			"attacks": [
+				{ "id": "vali_rain_1", "windup": 24, "active": 5, "recovery": 8, "damage": 9, "stamina": 0, "reach": 0.8, "radius": 0.5,
+					"knockback": 2.0, "poise": 14, "heavy": false, "parryable": true, "anim": "attack_1", "lunge": 1.4, "range": [0.0, 2.6], "weight": 4, "then": "vali_rain_2" },
+				{ "id": "vali_rain_2", "windup": 24, "active": 5, "recovery": 8, "damage": 9, "stamina": 0, "reach": 0.8, "radius": 0.5,
+					"knockback": 2.0, "poise": 14, "heavy": false, "parryable": true, "anim": "attack_2", "lunge": 1.4, "range": [0.0, 2.6], "weight": 0, "then": "vali_rain_3" },
+				{ "id": "vali_rain_3", "windup": 24, "active": 5, "recovery": 8, "damage": 9, "stamina": 0, "reach": 0.8, "radius": 0.5,
+					"knockback": 2.0, "poise": 14, "heavy": false, "parryable": true, "anim": "attack_1", "lunge": 1.4, "range": [0.0, 2.6], "weight": 0, "then": "vali_rain_4" },
+				{ "id": "vali_rain_4", "windup": 28, "active": 6, "recovery": 42, "damage": 15, "stamina": 0, "reach": 0.8, "radius": 0.6,
+					"knockback": 5.0, "poise": 30, "heavy": false, "parryable": true, "anim": "attack_3", "lunge": 1.4, "range": [0.0, 2.6], "weight": 0 },
+				{ "id": "vali_slam", "windup": 50, "active": 6, "recovery": 56, "damage": 24, "stamina": 0, "reach": 0.7, "radius": 1.1,
+					"knockback": 8.0, "poise": 70, "heavy": true, "parryable": false, "anim": "heavy", "lunge": 1.0, "range": [0.0, 3.0], "weight": 3, "shake": 0.7, "ring": { "radius": 9.0, "speed": 8.0, "damage": 14, "poise": 40, "knockback": 6.0 } },
+				{ "id": "vali_grab", "windup": 46, "active": 6, "recovery": 52, "damage": 16, "stamina": 0, "reach": 0.7, "radius": 0.6,
+					"knockback": 10.0, "poise": 80, "heavy": true, "parryable": false, "anim": "attack_3", "lunge": 1.6, "range": [0.0, 3.0], "weight": 2, "pin": 0.9 },
+				{ "id": "vali_leap", "windup": 56, "active": 8, "recovery": 46, "damage": 22, "stamina": 0, "reach": 0.8, "radius": 1.0,
+					"knockback": 7.0, "poise": 60, "heavy": true, "parryable": true, "anim": "heavy", "lunge": 8.0, "range": [4.5, 8.0], "weight": 3, "leap": true, "aim": 0.36, "shake": 0.3 }
+			]
+		}
+	},
+	"vikataksha": {
+		"model": "vikataksha", "scale": 1.4, "team": "rakshasa", "radius": 0.75, "height": 3.0,
+		"brain": "vikataksha_brain", "title": "Vikataksha", "sends": ["raider", "raider"],
+		"health": 520, "poise": 130, "armour": 0.2, "surface": "armor",
+		"walk": 1.5, "run": 4.8, "circle": 1.8, "turn": 4.2,
+		"sight": 45.0, "fov": 360.0, "ring": 5.0, "rest": [0.8, 1.8],
+		"voice": "brute_roar",
+		"attacks": [
+			{ "id": "vikataksha_sweep", "windup": 34, "active": 8, "recovery": 10, "damage": 18, "stamina": 0, "reach": 1.6, "radius": 0.9,
+				"knockback": 4.0, "poise": 35, "heavy": false, "parryable": true, "anim": "attack_1", "lunge": 1.0, "range": [0.0, 3.4], "weight": 3, "then": "vikataksha_return" },
+			{ "id": "vikataksha_return", "windup": 30, "active": 8, "recovery": 46, "damage": 20, "stamina": 0, "reach": 1.6, "radius": 0.9,
+				"knockback": 6.0, "poise": 40, "heavy": false, "parryable": true, "anim": "attack_2", "lunge": 1.0, "range": [0.0, 3.4], "weight": 0 },
+			{ "id": "vikataksha_overhead", "windup": 52, "active": 6, "recovery": 56, "damage": 30, "stamina": 0, "reach": 1.5, "radius": 1.0,
+				"knockback": 7.0, "poise": 70, "heavy": true, "parryable": true, "anim": "heavy", "lunge": 1.6, "range": [1.0, 4.0], "weight": 2 }
+		],
+		"second": {
+			"below": 0.5, "circle": 2.4, "ring": 8.0, "rest": [0.6, 1.4],
+			"attacks": [
+				{ "id": "vikataksha_reap", "windup": 34, "active": 8, "recovery": 46, "damage": 20, "stamina": 0, "reach": 1.6, "radius": 0.9,
+					"knockback": 6.0, "poise": 40, "heavy": false, "parryable": true, "anim": "attack_1", "lunge": 1.0, "range": [0.0, 3.4], "weight": 2 },
+				{ "id": "vikataksha_throw", "windup": 48, "active": 4, "recovery": 44, "damage": 0, "stamina": 0, "reach": 0.0, "radius": 0.1,
+					"knockback": 0.0, "poise": 0, "heavy": true, "parryable": true, "anim": "attack_3", "lunge": 0.0, "range": [4.5, 20.0], "weight": 3, "throws": true },
+				{ "id": "vikataksha_charge", "windup": 54, "active": 44, "recovery": 60, "damage": 28, "stamina": 0, "reach": 0.9, "radius": 0.9,
+					"knockback": 9.0, "poise": 80, "heavy": true, "parryable": false, "anim": "heavy", "lunge": 11.0, "range": [4.0, 11.0], "weight": 2, "aim": 1.0 },
+				{ "id": "vikataksha_slam_1", "windup": 44, "active": 6, "recovery": 10, "damage": 20, "stamina": 0, "reach": 1.2, "radius": 1.2,
+					"knockback": 3.0, "poise": 40, "heavy": true, "parryable": false, "anim": "heavy", "lunge": 1.6, "range": [0.0, 3.8], "weight": 3, "then": "vikataksha_slam_2", "shake": 0.4 },
+				{ "id": "vikataksha_slam_2", "windup": 40, "active": 6, "recovery": 10, "damage": 20, "stamina": 0, "reach": 1.2, "radius": 1.2,
+					"knockback": 3.0, "poise": 40, "heavy": true, "parryable": false, "anim": "heavy", "lunge": 1.6, "range": [0.0, 3.8], "weight": 0, "then": "vikataksha_slam_3", "shake": 0.5 },
+				{ "id": "vikataksha_slam_3", "windup": 50, "active": 6, "recovery": 66, "damage": 28, "stamina": 0, "reach": 1.2, "radius": 1.3,
+					"knockback": 8.0, "poise": 80, "heavy": true, "parryable": false, "anim": "heavy", "lunge": 1.6, "range": [0.0, 3.8], "weight": 0, "shake": 0.8, "ring": { "radius": 10.0, "speed": 8.5, "damage": 16, "poise": 40, "knockback": 6.0 } }
+			]
+		}
 	}
 }
