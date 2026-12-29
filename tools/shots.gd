@@ -11,7 +11,11 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	root.size = Vector2i(1600, 900)
 	var started := Time.get_ticks_msec()
-	world = (load("res://world/world.gd") as GDScript).new()
+	var script: GDScript = load("res://world/world.gd")
+	if script == null or not script.can_instantiate():
+		quit(1)
+		return
+	world = script.new()
 	root.add_child(world)
 	print("world built in ", Time.get_ticks_msec() - started, " ms")
 	moods = world.moods

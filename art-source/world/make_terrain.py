@@ -94,10 +94,12 @@ h += bump(-640, -470, 60, 90) * 34
 # Green peaks wherever the route does not pass.
 keep = np.zeros((N, N), np.float32)
 for x, z, y, r, f in L.PLACES.values():
-    keep = np.maximum(keep, bump(x, z, r + 12, 75))
+    keep = np.maximum(keep, bump(x, z, r + 20, 120))
 for pts, half in L.TRAILS:
-    keep = np.maximum(keep, 1 - smooth(16, 74, path_field(L.spline([(a, b, 0) for a, b in pts], 24), 90)[0]))
+    keep = np.maximum(keep, 1 - smooth(26, 128, path_field(L.spline([(a, b, 0) for a, b in pts], 24), 140)[0]))
 inland = 1 - smooth(640, 740, Z)
+keep = np.maximum(keep, bump(-320, -90, 90, 90))     # the great forest lies in rolling ground
+h += bump(-330, -90, 110, 80) * noise(64, 171, 3, 0.45) * 7
 peaks = smooth(-0.05, 0.42, noise(210, 131, 3, 0.45, warp=warp)) * (0.55 + 0.6 * np.clip(noise(120, 151, 4, 0.5, ridged=True, warp=warp), 0, 1))
 h += peaks * 105 * (1 - keep) * inland * (1 - bump(500, 50, 100, 60))
 # Rock pillars and tables of the red cliffs.
@@ -190,7 +192,9 @@ for pts, half in L.TRAILS:
     fixed = np.array([known.get((p[0], p[1]), np.nan) for p in line])
     for _ in range(60):
         along = np.where(np.isnan(fixed), nd.uniform_filter1d(along, 5, mode="nearest"), fixed)
-    d, level = path_field([(p[0], p[1], a) for p, a in zip(line, along)], 40)
+    d, level = path_field([(p[0], p[1], a) for p, a in zip(line, along)], 90)
+    beside = np.maximum(d - half - 5, 0)      # a way runs in a valley, never in a slot
+    h = np.where(d < 88, np.minimum(h, level + 1.5 + 0.34 * beside + 0.0075 * beside ** 2 + fine * 2 * smooth(0, 14, beside)), h)
     w = (1 - smooth(half + 1, half + 17, d + fine * 3)) * (1 - wet)
     h = h * (1 - w) + (level + fine * 0.35) * w
     trail = np.maximum(trail, (1 - smooth(half * 0.35, half * 1.15, d + fine * 2.4)) * (1 - wet))
@@ -237,7 +241,9 @@ if not DRAFT:
                "falls": [{"id": i, "top": t, "bottom": b, "width": w} for i, t, b, w in L.FALLS]}, open(OUT / "world.json", "w"), indent=1)
     np.savez(Path(__file__).parent / "terrain_cache.npz", h=h.astype(np.float32), slope=slope.astype(np.float16), trail=trail.astype(np.float16), woods=woods.astype(np.float16), sand=sand.astype(np.float16), snow=snow.astype(np.float16), wet=wet.astype(np.float16), flat=flat.astype(np.float16))
 
-# A shaded picture for checking.
+# A shaded picture for checking, when a path is given.
+if len(sys.argv) < 2:
+    sys.exit()
 sun = np.array([-0.55, 0.62, -0.56])
 lit = np.clip(n @ sun, 0, 1)[..., None] * 0.85 + 0.2
 col = np.where(slope[..., None] > 0.95, [.46, .42, .38], [.36, .46, .22])
