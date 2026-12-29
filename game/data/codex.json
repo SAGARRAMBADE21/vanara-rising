@@ -2,7 +2,7 @@
   {
     "id": "hanuman",
     "title": "Hanuman",
-    "text": "Son of Anjana and Kesari, and child of the wind. He serves Sugriva as friend and counsellor, and his words are as careful as his hands are strong. As a small child he saw the rising sun, took it for a ripe fruit and leapt into the sky to reach it. He seldom speaks of that day. He offers the sun water now, and asks for nothing.",
+    "text": "Son of Anjana and Kesari, and child of the wind. He serves Sugriva as friend and counsellor, and his words are as careful as his hands are strong. Each morning he offers water to the rising sun, and asks for nothing. The old ones say there is more strength in him than he knows. When they say it, he looks puzzled, and goes back to his work.",
     "unlock": "ch1/prayed"
   },
   {
@@ -20,7 +20,7 @@
   {
     "id": "rakshasas",
     "title": "The Rakshasas",
-    "text": "A strong and ancient people who can change their shape, and who are strongest after dark. Those you meet serve Ravana, the lord of Lanka, and have come north to see who might stand against him. Not all of their kind are cruel. When one falls in battle, the body turns to ash. Sometimes an ember stays behind, still warm.",
+    "text": "A strong and ancient people who can change their shape, and who are strongest after dark. Not all of their kind are cruel. Those you meet serve Ravana, the lord of Lanka. In this telling, though not in the old poem, he has sent them north to see who might stand against him. Here, too, the fallen turn to ash, and sometimes leave a warm ember.",
     "unlock": "ch1/scouts"
   },
   {
@@ -50,7 +50,7 @@
   {
     "id": "sugriva",
     "title": "Sugriva",
-    "text": "Son of the sun, and younger brother of Vali. Once he waited a year outside a cave where Vali was fighting a demon. When blood ran out he believed his brother dead, closed the cave and took the crown. Vali came home alive and would not hear him. Sugriva lost his city and his wife Ruma. He is brave, but fear has lived with him for a long time.",
+    "text": "Son of the sun, and younger brother of Vali. Once he waited a year outside a cave where Vali was fighting a demon. When blood ran out he believed his brother dead and closed the cave. The ministers crowned him. Vali came home alive, called it theft and would not hear him. Sugriva lost his city and his wife Ruma. He is brave, but fear has lived with him for a long time.",
     "unlock": "ch1/vow"
   },
   {
@@ -62,13 +62,13 @@
   {
     "id": "matanga",
     "title": "The Sage Matanga",
-    "text": "The forest around the falls bears his name. When Vali threw the dead Dundubhi, drops of blood fell on the sage's quiet hermitage. Matanga gave his word that Vali would die if he ever set foot here again. That word has sheltered Sugriva through all his exile. The sage's shrine is still tended. Bring water, bring bilva leaves, and breathe slowly.",
+    "text": "The forest around the falls bears his name. When Vali threw the dead Dundubhi, drops of blood fell on the sage's quiet hermitage. Matanga gave his word that Vali would die if he ever set foot here. Sugriva had fled across the whole world before he found shelter behind that word. The shrine under the falls belongs to this telling. Bring water, bring bilva leaves, and breathe slowly.",
     "unlock": "ch2/offering"
   },
   {
     "id": "kishkindha",
     "title": "Kishkindha",
-    "text": "The city of the vanaras, hidden in the rock behind falling water. A narrow gate opens on wide streets, gardens and tall houses lit by a thousand lamps. There is always music somewhere. Under Vali no enemy has ever held its gate. Sugriva was born here and knows every stair. For years he has seen it only from a distance.",
+    "text": "The city of the vanaras, hidden in the rock behind falling water. A narrow gate opens on wide streets, gardens and tall houses lit by a thousand lamps. There is always music somewhere. Under Vali no enemy has ever held its gate. Sugriva knows every stair, for he ruled here once, and briefly. Now he can come no closer than the gate, and only to fight.",
     "unlock": "ch3/gate"
   },
   {
@@ -140,8 +140,14 @@
   {
     "id": "ashoka_grove",
     "title": "The Ashoka Grove",
-    "text": "A garden in Lanka, a hundred yojanas across the sea. The ashoka is the tree without sorrow, and its flowers burn orange in the blue mist. Sita sits beneath one, on bare ground, and will not enter the king's palace. Rakshasis guard her day and night with threats and promises. One of them, old Trijata, has dreamed that Rama will come.",
+    "text": "A garden in Lanka, a hundred yojanas across the sea. It is named for the ashoka, the tree without sorrow, whose flowers burn orange in the blue mist. Sita sits beneath a tall shimshapa tree, on bare ground, and will not enter the king's palace. Rakshasis guard her day and night with threats and promises. She does not bend.",
     "unlock": "ch6/vision"
+  },
+  {
+    "id": "leap_at_the_sun",
+    "title": "The Leap at the Sun",
+    "text": "This is what Jambavan told Hanuman on the shore. As a small child he saw the sun rise, took it for a ripe fruit and leapt into the sky to reach it. Indra struck him down with a thunderbolt, and his jaw was broken. The wind, his father, grew still in anger, and the world could not breathe. So the gods gave the child their blessings.",
+    "unlock": "ch7/remember"
   },
   {
     "id": "vikataksha",
@@ -152,7 +158,7 @@
   {
     "id": "mahendra",
     "title": "Mount Mahendra",
-    "text": "The last mountain of the south. Below it the land ends, and a hundred yojanas of ocean begin. The strongest of the vanaras each said how far they could leap, and none could promise to go and return. Then Hanuman climbed this peak. The rock shook under his feet and springs broke from its sides. Behind him, his friends waited and did not speak.",
+    "text": "The last mountain of the south. Below it the land ends, and a hundred yojanas of ocean begin. The strongest of the vanaras each said how far they could leap, and none could promise to go and return. Then Hanuman climbed this peak. The rock shook under his feet and springs broke from its sides. Behind him, his friends called out their blessings.",
     "unlock": "ch7/peak"
   }
 ]
