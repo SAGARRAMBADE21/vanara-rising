@@ -41,6 +41,7 @@ var _cover: ColorRect
 var _films: Array[StringName] = []
 var _film: StringName = &""
 var _film_started := false
+var _untold: StringName = &""   # the event of a step whose cinematic is over, until somebody tells it
 var _wait := 0
 var _arrow_asked := false
 
@@ -119,6 +120,7 @@ func _reset() -> void:
 	_films.clear()
 	_film = &""
 	_film_started = false
+	_untold = &""
 	_arrow_asked = false
 	_marker = Vector3.INF
 	_step = {}
@@ -503,27 +505,25 @@ func _queue(id: String) -> void:
 
 
 func _play_films() -> void:
+	if _untold != &"":
+		_tell()
 	if _film != &"":
 		_wait += 1
 		if not _film_started and _wait > FILM_TIMEOUT:
-			_pass_over()
+			push_warning("Nobody plays the cinematic '%s'" % _film)
+			_film_over(_film)
 	elif not _films.is_empty():
 		_wait = 0 if _dialogue.active() else _wait + 1
 		if _wait >= FILM_DELAY:
 			_request(_films.pop_front())
 
 
-## A cinematic that is missing never blocks the story.
-func _pass_over() -> void:
-	var id := _film
-	push_warning("Nobody plays the cinematic '%s'" % id)
-	_film_over(id)
-	if _step.get("type", "") != "event":
-		return
-	for entry: Dictionary in places:
-		if entry.type == "cinematic" and entry.cinematic == id and _target(entry) == _step.target:
-			Events.story_event.emit(StringName(_step.target))
-			return
+## A cinematic without a player or a file tells no event. It must not block the story.
+func _tell() -> void:
+	var event := _untold
+	_untold = &""
+	if _step.get("target", "") == String(event):
+		Events.story_event.emit(event)
 
 
 func _request(id: StringName) -> void:
@@ -535,6 +535,8 @@ func _request(id: StringName) -> void:
 
 ## Vali's last moment in the duel. At once, so that it comes before his last words.
 func _on_story_event(id: StringName) -> void:
+	if id == _untold:
+		_untold = &""
 	if id == &"vali_arrow" and _step.get("target", "") == "vali_duel" and not _arrow_asked:
 		_arrow_asked = true
 		_request(id)
@@ -552,6 +554,10 @@ func _film_over(id: StringName) -> void:
 	_wait = 0
 	if _busy.get("type", "") == "interact" and _busy.get("cinematic", "") == String(id):
 		_count(_busy)
+	if _step.get("type", "") == "event":
+		for entry: Dictionary in places:
+			if entry.type == "cinematic" and entry.cinematic == String(id) and _target(entry) == _step.target:
+				_untold = StringName(_step.target)
 
 
 # --- facts -------------------------------------------------------------------------------------
