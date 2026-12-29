@@ -5,8 +5,8 @@
     { "speaker": "sampati", "text": "I am Sampati, his elder brother. When we were young we raced each other to the sun, and he began to burn.", "mood": "sad" },
     { "speaker": "sampati", "text": "I spread my wings over him, and they burned instead. I never learned what became of him.", "mood": "sad" },
     { "speaker": "hanuman", "text": "He lived to be old, because of you. And he spread his wings over Sita, as you had over him.", "mood": "warm" },
-    { "speaker": "angada", "text": "We will help you down to the water, to make his offering. Then we will go on fasting. We have not found her.", "mood": "weary" },
-    { "speaker": "sampati", "text": "The offering is made. Jatayu has his water. Now end your fast, prince. The eyes of a vulture do not grow old.", "mood": "grave" },
+    { "speaker": "narrator", "text": "They carry him down to the water, and he makes the offering for Jatayu. Then Angada sits down again to his fast.", "mood": "sad" },
+    { "speaker": "sampati", "text": "Jatayu has his water. Now end your fast, prince. The eyes of a vulture do not grow old.", "mood": "grave" },
     { "speaker": "sampati", "text": "A hundred yojanas out there is an island, and a city on it. Ravana keeps her there. I see her now.", "mood": "resolute" },
     { "speaker": "sampati", "text": "Come close, Hanuman. Look where I am looking.", "mood": "calm" }
   ],

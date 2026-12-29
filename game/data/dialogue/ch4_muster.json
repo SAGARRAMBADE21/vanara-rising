@@ -7,12 +7,12 @@
     { "speaker": "tara", "text": "You are right to be angry, Lakshmana. The fault is ours. Come in, and be angry where we can hear you.", "mood": "calm" },
     { "speaker": "tara", "text": "He was hunted for years. Then he was safe, and he forgot to count the days. Remember that when you judge him.", "mood": "grave" },
     { "speaker": "lakshmana", "text": "You do not hide the fault, and so I can put down my anger. My brother cannot put down his grief.", "mood": "grave" },
-    { "speaker": "sugriva", "text": "It should hurt. I have earned it. Nila and Nala will call the near hills. Hanuman, will you go to the far ones?", "mood": "resolute" },
+    { "speaker": "sugriva", "text": "That hurts to hear, and it should. Nila and Nala will call the near hills. Hanuman, will you go to the far ones?", "mood": "resolute" },
     { "speaker": "hanuman", "text": "Three old conches are waiting in the high places. I will wake them all.", "mood": "resolute" }
   ],
   "ch4_wolves": [
     { "speaker": "narrator", "text": "The last of the shade wolves goes away into the snow without a sound. The pass is open.", "mood": "calm" },
-    { "speaker": "hanuman", "text": "They were hungry too. But a whole people has been afraid to leave its caves this winter.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "They were hungry too. But a whole people has been afraid to leave its caves since they came.", "mood": "grave" },
     { "speaker": "narrator", "text": "High on the white slope something moves behind the stones. Many eyes are watching him.", "mood": "calm" },
     { "speaker": "hanuman", "text": "I see you, friends. The conch is near. When you hear it, come out and stand in the light.", "mood": "warm" }
   ],

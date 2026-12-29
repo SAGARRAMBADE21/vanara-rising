@@ -29,13 +29,13 @@
     { "speaker": "vali", "text": "I have little breath left, and I will not spend it on anger. I wronged my brother. I accept your answer.", "mood": "weary" },
     { "speaker": "vali", "text": "For myself I ask nothing. Let no one make Angada pay for this night, or Tara.", "mood": "sad" },
     { "speaker": "rama", "text": "No one will. Angada will be cared for as a son of this house. I promise it.", "mood": "sad" },
-    { "speaker": "vali", "text": "Come here, Sugriva. Take my father's necklace, while the light is still in it. And listen to Tara. She is seldom wrong.", "mood": "warm" },
+    { "speaker": "vali", "text": "Come here, Sugriva. Take my father's necklace, while the light is still in it. Be a father to Angada, and listen to Tara.", "mood": "warm" },
     { "speaker": "vali", "text": "Perhaps you and I were not meant to be happy at the same time. I am sorry for that, little brother.", "mood": "calm" }
   ],
   "ch3_crown": [
     { "speaker": "tara", "text": "I told him who was waiting among the trees. He asked me to keep the lamps lit. They are still burning.", "mood": "sad" },
     { "speaker": "hanuman", "text": "I will not give you reasons, my queen. None of them would help. But Angada is at the door, and he needs you.", "mood": "sad" },
-    { "speaker": "tara", "text": "Then let him come to me. And do not hurry us, any of you.", "mood": "sad" },
+    { "speaker": "tara", "text": "Then let him come to me. At sunrise we will give his father the last rites. Do not hurry us, any of you.", "mood": "sad" },
     { "speaker": "sugriva", "text": "I wanted this for years. He could have killed me, and he let me go. I would give it all back.", "mood": "sad" },
     { "speaker": "hanuman", "text": "You cannot give it back. You can only be worthy of it. Rama asks one thing of you.", "mood": "grave" },
     { "speaker": "hanuman", "text": "His exile allows him no roof among people, so he waits outside the gate. He asks that Angada be named heir.", "mood": "calm" },
