@@ -1,4 +1,84 @@
 {
+  "bark_debris_01_a": {
+    "hull": 390,
+    "pictures": {
+      "arm": 512,
+      "colour": 512,
+      "normal": 512
+    },
+    "size": [
+      0.18504,
+      0.06388,
+      0.39648
+    ],
+    "suits": "wood",
+    "triangles": [
+      4166,
+      1000,
+      250,
+      58
+    ]
+  },
+  "bark_debris_01_b": {
+    "hull": 390,
+    "pictures": {
+      "arm": 512,
+      "colour": 512,
+      "normal": 512
+    },
+    "size": [
+      0.20243,
+      0.08733,
+      0.46357
+    ],
+    "suits": "wood",
+    "triangles": [
+      4166,
+      1000,
+      250,
+      58
+    ]
+  },
+  "bark_debris_01_c": {
+    "hull": 390,
+    "pictures": {
+      "arm": 512,
+      "colour": 512,
+      "normal": 512
+    },
+    "size": [
+      0.14575,
+      0.09593,
+      0.57098
+    ],
+    "suits": "wood",
+    "triangles": [
+      4166,
+      1000,
+      250,
+      56
+    ]
+  },
+  "bark_debris_01_d": {
+    "hull": 390,
+    "pictures": {
+      "arm": 512,
+      "colour": 512,
+      "normal": 512
+    },
+    "size": [
+      0.13732,
+      0.10869,
+      0.60286
+    ],
+    "suits": "wood",
+    "triangles": [
+      4166,
+      1000,
+      250,
+      58
+    ]
+  },
   "boulder_01": {
     "hull": 390,
     "pictures": {
@@ -236,7 +316,7 @@
       8332,
       2000,
       500,
-      206
+      116
     ]
   },
   "rock_moss_set_01_03": {
@@ -454,6 +534,26 @@
     "suits": "boulder",
     "triangles": [
       7928,
+      2000,
+      500,
+      116
+    ]
+  },
+  "root_cluster_01": {
+    "hull": 390,
+    "pictures": {
+      "arm": 1024,
+      "colour": 1024,
+      "normal": 1024
+    },
+    "size": [
+      4.1087,
+      1.55716,
+      2.67786
+    ],
+    "suits": "wood",
+    "triangles": [
+      8332,
       2000,
       500,
       116
