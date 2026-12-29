@@ -17,15 +17,9 @@ sys.path.insert(0, str(HERE.parent))
 import fetch
 from fetch import plan, get
 
-IDS = """fern_02 shrub_01
-shrub_02 shrub_03 shrub_04 shrub_sorrel_01
-nettle_plant weed_plant_02 anthurium_botany_01
-calathea_orbifolia_01
-pachira_aquatica_01
-periwinkle_plant grass_bermuda_01
-moss_01
-didelta_spinosa dry_branches_medium_01
-bark_debris_01""".split()
+IDS = """fern_02 shrub_01 shrub_02 shrub_03 shrub_04 shrub_sorrel_01 nettle_plant
+weed_plant_02 anthurium_botany_01 calathea_orbifolia_01 pachira_aquatica_01
+periwinkle_plant grass_bermuda_01 moss_01 didelta_spinosa dry_branches_medium_01 bark_debris_01""".split()
 SMALL = ['moss_01', 'grass_bermuda_01', 'pachira_aquatica_01_bark', 'shrub_sorrel_01']
 LARGE = [i for i in IDS if i not in SMALL]
 SIZE = 4096
@@ -33,6 +27,9 @@ PAD = 16
 
 
 def download(folder, ids):
+    ids = [name for name in ids if not (folder / 'models' / name / '.complete').exists()]
+    if not ids:
+        return
     fetch.TEXTURES = fetch.LEAVES = []
     fetch.MODELS = ids
     jobs = plan(folder)
@@ -44,6 +41,8 @@ def download(folder, ids):
                 jobs.append((f['url'], folder / 'models' / name / 'textures' / Path(f['url']).name, f['size']))
     with fetch.ThreadPoolExecutor(4) as pool:
         list(pool.map(get, jobs))
+    for name in ids:
+        (folder / 'models' / name / '.complete').touch()
 
 
 def tile(name):
@@ -79,10 +78,15 @@ def save(path, data):
 def bleed(colour, normal):
     # Keep one code point of coverage so WebP retains RGB under the cutout.
     colour[:, :, 3] = colour[:, :, 3].clip(1)
-    filled = colour[:, :, 3] >= 125
-    for _ in range(14):
+    filled = (colour[:, :, 3] >= 125) & (colour[:, :, :3].max(axis=2) > 12)
+    # Also fill the gutters at tile boundaries, where a neighbouring opaque
+    # bark tile would otherwise sit beside black RGB in an empty corner.
+    for power in range(10):
+        if filled.all():
+            break
         frontier = filled.copy()
-        for dy, dx in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        step = 1 << power
+        for dy, dx in [(a*step, b*step) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]:
             a = slice(max(0, dy), len(filled) + min(0, dy))
             b = slice(max(0, dx), len(filled) + min(0, dx))
             c = slice(max(0, -dy), len(filled) + min(0, -dy))
@@ -106,9 +110,10 @@ def atlases(folder, ids):
             def channel(s):
                 return pixels(path / f'{mat}_{s}', w - 2 * PAD)
             c = channel('diff_2k.jpg')
+            print('atlas', mat, flush=True)
             n = channel('nor_gl_2k.jpg')
             n[:, :, 2] = channel('arm_2k.jpg')[:, :, 1]
-            n[:, :, 3] = 0
+            n[:, :, 3] = 1
             alpha = 'opacity_2k.png' if mat == 'periwinkle_plant' else 'alpha_2k.png'
             if (path / f'{mat}_{alpha}').exists():
                 c[:, :, 3] = channel(alpha)[:, :, 0]
@@ -116,6 +121,7 @@ def atlases(folder, ids):
                     n[:, :, 3] = channel('translucency_2k.png')[:, :, 1]
                 else:
                     n[:, :, 3] = (80 + c[:, :, 1] * 0.85).clip(0, 255)
+                n[:, :, 3] = n[:, :, 3].clip(1)
                 bleed(c, n)
             for dst, src in [(colour, c), (normal, n)]:
                 dst[y:y+w, x:x+w] = np.pad(src, ((PAD, PAD), (PAD, PAD), (0, 0)), mode='edge')
@@ -154,9 +160,17 @@ def parts(folder, name):
             labels = np.digitize(-p[:, 0], [.15, .45, .75, 1., 1.2, 1.45, 1.78, 2.18])
             for i in range(9):
                 groups[i].append((name, subset(data, f[labels[f[:, 0]] == i])))
+        elif name == 'shrub_04':
+            for leaf in islands(data):
+                centre = leaf[0][:, 0].mean()
+                groups[int(np.digitize(-centre, [.09, .27, .42]))].append((name, leaf))
+        elif name == 'pachira_aquatica_01':
+            mat = name + '_bark' if 'bark' in node['name'] else name
+            groups[node['name'][-1]].append((mat, data))
         else:
             groups[node['name']].append((name, data))
-    for suffix, group in zip(ascii_lowercase, groups.values()):
+    for suffix, key in zip(ascii_lowercase, sorted(groups)):
+        group = groups[key]
         yield name + '_' + suffix, group
 
 
@@ -182,7 +196,12 @@ def simplify(data, count):
     if len(f) <= count:
         return data
     mesh = bpy.data.meshes.new('surface')
-    mesh.from_pydata(p.tolist(), [], f.tolist())
+    # Collapse across UV seams, then split just those corners whose UVs differ.
+    # Normalising each component keeps tiny stems above Blender's tolerances.
+    scale = max(np.ptp(p, axis=0).max(), 1e-6)
+    centre = p.mean(0)
+    xyz, weld = np.unique(((p-centre) / scale).round(6), axis=0, return_inverse=True)
+    mesh.from_pydata(xyz.tolist(), [], weld.ravel()[f].tolist())
     mesh.uv_layers.new().data.foreach_set('uv', uv[f].astype('f').ravel())
     obj = bpy.data.objects.new('leaf', mesh)
     bpy.context.collection.objects.link(obj)
@@ -198,33 +217,80 @@ def simplify(data, count):
     out.uv_layers.active.data.foreach_get('uv', coords.ravel())
     bpy.data.objects.remove(obj, do_unlink=True)
     bpy.data.meshes.remove(mesh)
-    tex = np.zeros((len(xyz), 2), 'f')
-    tex[indices] = coords
-    return subset((xyz, tex, indices), indices.reshape(-1, 3))
+    _, corners, faces = np.unique(np.column_stack([indices, coords.round(6)]),
+                                  axis=0, return_index=True, return_inverse=True)
+    return xyz[indices[corners]] * scale + centre, coords[corners], faces.reshape(-1, 3)
 
 
 def unit(v):
     return v / np.linalg.norm(v, axis=-1, keepdims=True).clip(1e-10)
 
 
+LITTER = {'dry_branches_medium_01', 'bark_debris_01'}
+
+
+def is_stem(name, mat, uv, faces):
+    # Stem islands in each source texture. On anthurium and weed the petiole
+    # is integral to the leaf and the flutter gradient starts at the root.
+    u, v = uv.min(0)
+    return (name in LITTER or mat.endswith('_bark')
+            or name in ('shrub_01', 'shrub_03') and v > .9
+            or name == 'shrub_02' and uv[:, 0].max() < .22
+            or name == 'shrub_04' and u > .74
+            or name == 'shrub_sorrel_01' and (u > .93 or v > .84)
+            or name == 'nettle_plant' and u > .94
+            or name == 'calathea_orbifolia_01' and (u > .87 or v > .94)
+            or name == 'periwinkle_plant' and uv[:, 0].max() < .1
+            or name == 'pachira_aquatica_01' and faces <= 100
+            or name == 'didelta_spinosa' and faces == 54)
+
+
+def stalk(p, uv, limit):
+    # Fit a tapered three-sided section along the scanned branch. Thin closed
+    # tubes otherwise keep dozens of triangles when collapse stops early.
+    axis = np.linalg.eigh(np.cov(p.T))[1][:, -1]
+    d = p @ axis
+    side = unit(np.cross(axis, np.eye(3)[np.abs(axis).argmin()]))
+    up = np.cross(axis, side)
+    radius = np.linalg.norm(np.ptp(p, axis=0)) * .014
+    steps = max(1, limit // 6)
+    rings = []
+    coords = []
+    faces = []
+    for i, cut in enumerate(np.linspace(d.min(), d.max(), steps+1)):
+        near = np.argsort(abs(d-cut))[:min(12, len(p))]
+        centre = p[near].mean(axis=0)
+        centre += (cut-centre@axis) * axis
+        for j in range(3):
+            angle = 2*np.pi*j/3
+            rings.append(centre + radius*(side*np.cos(angle) + up*np.sin(angle)))
+            coords.append(uv[near].mean(0))
+            if i:
+                a, b = 3*i+j, 3*i+(j+1)%3
+                faces.extend([[a-3, b-3, b], [a-3, b, a]])
+    return np.array(rings), np.array(coords), np.array(faces)
+
+
 def levels(name, group):
+    from mathutils.kdtree import KDTree
     rng = np.random.default_rng(23)
     parts = []
     for mat, data in group:
         for p, uv, f in islands(data):
-            wood = name == 'shrub_01' and uv[:, 1].min() > .9
+            wood = is_stem(name, mat, uv, len(f))
             parts.append((wood, mat, p, uv, f, rng.uniform(.04, .98)))
     wood_points = [p for wood, _, p, *_ in parts if wood]
     base = np.vstack(wood_points or [a[2] for a in parts])
-    root = base[base[:, 1] < base[:, 1].min() + .002].mean(0)
-    root[1] = 0
-    if name == 'fern_02':
-        root[:] = 0
+    root = np.zeros(3)
+    if name in ('shrub_01', 'shrub_04', 'didelta_spinosa'):
+        root = base[base[:, 1] <= base[:, 1].min() + .002].mean(0)
+        root[1] = 0
+    if name in LITTER:
+        root[1] = np.percentile(base[:, 1], 5)
     for _, _, p, *_ in parts:
         p -= root
     tree = None
-    if wood_points:
-        from mathutils.kdtree import KDTree
+    if wood_points and name not in LITTER:
         trunk = np.vstack(wood_points)
         tree = KDTree(len(trunk))
         for i, v in enumerate(trunk):
@@ -236,33 +302,81 @@ def levels(name, group):
             foot = p[np.argmin([tree.find(v)[2] for v in p])]
         else:
             foot = p[np.argmin(np.linalg.norm(p, axis=1))]
-        area = np.linalg.norm(np.ptp(p, axis=0))
-        leaves.append((wood, mat, p, uv, f, tint, foot, area))
-    for level, budget in enumerate([3900, 980, 196]):
-        chosen = sorted(leaves, key=lambda a: (a[0], a[-1]), reverse=True)
-        count = len(chosen)
-        chosen = chosen[:budget // (10 if name == 'fern_02' else 6)]
-        weights = np.array([min(len(f), 120) ** .5 * area ** .55 * (1.4 if wood else 1)
-                            for wood, mat, p, uv, f, _, _, area in chosen])
-        limits = (4 + weights / weights.sum() * (budget - len(weights)*4)).astype(int)
+        span = np.linalg.norm(np.ptp(p, axis=0))
+        leaves.append((wood, mat, p, uv, f, tint, foot, span))
+
+    total = sum(len(a[4]) for a in leaves)
+    small = name in ('shrub_sorrel_01', 'nettle_plant', 'weed_plant_02', 'periwinkle_plant')
+    budgets = [1800, 570, 145] if small else [3940, 990, 200]
+    for level, budget in enumerate(budgets):
+        if total > 30:
+            budget = min(budget, round(total * [1, .54, .26][level]))
+        # Keep the framework. Rank foliage by spread, giving outer leaves and
+        # previously uncovered crown sectors priority when thinning the plant.
+        ranked = sorted(leaves, key=lambda a: a[-1], reverse=True)
+        sectors = defaultdict(int)
+        scores = []
+        for wood, mat, p, uv, f, tint, foot, span in ranked:
+            x, y, z = p.mean(0)
+            sector = int((np.arctan2(z, x) + np.pi)*2), int(y*4/max(.001, base[:, 1].max()))
+            score = span / (1 + sectors[sector]) ** .48
+            if not wood:
+                sectors[sector] += 1
+            if name == 'didelta_spinosa' and not wood:
+                a, b, c = p[f].transpose(1, 0, 2)
+                area = np.linalg.norm(np.cross(b-a, c-a), axis=1).sum() / 2
+                # The longest islands are slender twigs. Keep broad foliage
+                # in the outer crown alongside the supporting branches.
+                score *= min(1., 3*area / span**2)
+            if wood and name == 'pachira_aquatica_01' and mat == name:
+                score *= .25
+            elif wood:
+                score = span * 10
+            scores.append(score)
+        capacity = budget // (10 if name == 'fern_02' else 6)
+        if name == 'didelta_spinosa':
+            capacity = budget // 4
+        if total <= 30:
+            capacity = len(leaves)
+        chosen = [ranked[i] for i in np.argsort(-np.array(scores))[:max(1, capacity)]]
+        weights = np.array([min(len(f), 300) ** .5 * span ** .55 * (1.4 if wood else 1)
+                            for wood, mat, p, uv, f, _, _, span in chosen])
+        minimum = 3 if name == 'didelta_spinosa' else 4
+        limits = (minimum + weights / weights.sum() * max(0, budget - len(weights)*minimum)).astype(int)
+        if budget >= total:
+            limits = [len(a[4]) for a in chosen]
         chunks = []
-        for (wood, mat, p, uv, f, tint, foot, area), limit in zip(chosen, limits):
-            v, tex, tri = simplify((p, uv, f), limit)
+        for (wood, mat, p, uv, f, tint, foot, span), limit in zip(chosen, limits):
+            if wood and name in ('shrub_02', 'shrub_04') and limit < 60:
+                v, tex, tri = stalk(p, uv, limit)
+            else:
+                v, tex, tri = simplify((p, uv, f), limit)
             if not len(tri):
                 continue
-            gain = min(1.22, (count / len(chosen)) ** .24)
             if not wood:
-                v = foot + (v - foot) * gain
+                gain = min(1.3, (len(leaves) / len(chosen)) ** .26)
+                if name == 'didelta_spinosa':
+                    gain = min(2.8, (len(leaves) / len(chosen)) ** .35)
+                    centre = p.mean(0)
+                    v = centre + (v-centre) * gain
+                else:
+                    v = foot + (v - foot) * gain
             x, y, w = tile(mat)
+            if name == 'periwinkle_plant' and wood:
+                tex[:, 1] = tex[:, 1] % 1
             tex = (np.array([x, y]) + PAD + tex.clip(0, 1) * (w - 2*PAD)) / SIZE
             flutter = np.linalg.norm(v - foot, axis=1)
-            flutter = flutter / max(flutter.max(), 1e-7) * (0 if wood else 1)
+            flutter = (flutter / max(flutter.max(), 1e-7)) ** 1.6 * (0 if wood else 1)
             col = np.column_stack([np.linalg.norm(v, axis=1), flutter, np.ones(len(v)), np.full(len(v), tint)])
             chunks.append((v, tex, col, np.full(len(v), wood), tri))
-        yield finish(chunks)
+        # On non-manifold twigs the modifier can stop early. Drop complete
+        # lower-priority components, never a partial fan of triangles.
+        while sum(len(c[-1]) for c in chunks) > [4000, 1000, 200][level]:
+            chunks.pop()
+        yield finish(chunks, name)
 
 
-def finish(chunks):
+def finish(chunks, name):
     offsets = np.cumsum([0] + [len(c[0]) for c in chunks])
     f = np.vstack([c[-1]+i for c, i in zip(chunks, offsets)])
     p, uv, col, wood = (np.concatenate(a) for a in list(zip(*chunks))[:-1])
@@ -275,14 +389,29 @@ def finish(chunks):
     normals = unit(normals)
     radial = unit((p - (p.max(0) + p.min(0)) / 2) / np.ptp(p, axis=0).clip(.001))
     normals[~wood] = unit(.54 * normals[~wood] + .46 * radial[~wood])
+    if name not in LITTER and p[:, 1].min() > 0:
+        low = np.argmin(np.linalg.norm(p, axis=1))
+        p[low, 1] = 0
     col[:, 0] = (col[:, 0] / col[:, 0].max()) ** 1.4
     col[p[:, 1] <= 0, :2] = 0
+    col[col[:, 0].argmin(), :2] = 0
+    if name in LITTER:
+        col[:, :2] = 0
+        col[:, 3] = .4 + .15 * np.sin(18 * p[:, 2])
+    elif np.ptp(col[:, 3]) == 0:
+        # Single grass or moss tuft. Give each constituent blade a stable tint.
+        col[:, 3] += .04 * np.sin(9 * uv[:, 0] * SIZE)
+    if np.ptp(p[:, 1]) < .1 and name not in LITTER:
+        col[:, :2] *= .22
     bvh = BVHTree.FromPolygons(p.tolist(), f.tolist(), all_triangles=True)
     dirs = unit(np.array([[np.cos(i*2.4), .3 + i/7, np.sin(i*2.4)] for i in range(12)]))
     eps = np.ptp(p, axis=0).max() * .001
     for i, v in enumerate(p):
         blocked = sum(bvh.ray_cast(v + d * eps, d)[0] is not None for d in dirs)
         col[i, 2] = 1 - .65 * blocked / len(dirs)
+    # Even an isolated grass blade receives less sky at the soil line.
+    col[:, 2] -= .08 * (1-col[:, 0]) * (col[:, 2]-.35)
+    normals[np.linalg.norm(normals, axis=1) < .99] = [0, 1, 0]
     return subset((p, normals, uv, col, f), f)
 
 
@@ -319,20 +448,32 @@ def export(piece, meshes):
                 triangles=[len(m[-1]) for m in meshes])
 
 
-def main(folder, *ids):
+def generate(folder, ids):
     ids = ids or IDS
     folder = Path(folder).resolve()
     OUT.mkdir(exist_ok=True, parents=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    download(folder, ids)
     manifest = OUT / 'undergrowth.json'
     info = json.loads(manifest.read_text()) if manifest.exists() else {}
-    atlases(folder / 'models', [i for i in IDS if i in ids or i + '_a' in info])
     for name in ids:
         for piece, group in parts(folder / 'models', name):
             info[piece] = export(piece, list(levels(name, group)))
             print(piece, info[piece], flush=True)
-    manifest.write_text(json.dumps(info, indent=2, sort_keys=True) + '\n')
+        manifest.write_text(json.dumps(info, indent=2, sort_keys=True) + '\n')
+
+
+def main(folder, *ids):
+    if any(i not in IDS for i in ids):
+        raise ValueError('unknown source')
+    folder = Path(folder).resolve()
+    OUT.mkdir(exist_ok=True, parents=True)
+    ids = ids or IDS
+    manifest = OUT / 'undergrowth.json'
+    info = json.loads(manifest.read_text()) if manifest.exists() else {}
+    active = [i for i in IDS if i in ids or i + '_a' in info]
+    download(folder, active)
+    atlases(folder / 'models', active)
+    generate(folder, ids)
 
 
 if __name__ == '__main__':
