@@ -3,7 +3,7 @@ extends SceneTree
 ## a fake player, and fake cinematics that take a few ticks.
 
 const Fakes := preload("res://tests/places_fakes.gd")
-const FOLDER := "user://test_places"
+var folder := "user://test_places_%d" % OS.get_process_id()  # two tests may run at once
 
 var checks := 0
 var failed := 0
@@ -31,9 +31,9 @@ func check(good: bool, what: String) -> void:
 func finish(title: String) -> void:
 	if failed == 0:
 		print("OK %s %d" % [title, checks])
-	for file in DirAccess.get_files_at(FOLDER):
-		DirAccess.remove_absolute(FOLDER.path_join(file))
-	DirAccess.remove_absolute(FOLDER)
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
 	quit(0 if failed == 0 else 1)
 
 
@@ -62,7 +62,7 @@ func set_stage() -> void:
 	quests = root.get_node("Quests")
 	dialogue = root.get_node("Dialogue")
 	root.get_node("Sound").free()  # sounds still playing at the end count as leaks
-	save.folder = FOLDER
+	save.folder = folder
 	events.zone_entered.connect(func(id: StringName) -> void: _note("zone", id))
 	events.interacted.connect(func(id: StringName) -> void: _note("used", id))
 	events.item_collected.connect(func(id: StringName, _n: int) -> void: _note("item", id))
