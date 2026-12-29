@@ -38,8 +38,18 @@ From `vr-cinematics`, player:
 - `vr-places`, `vr-allies`: put people of a place and crowds into the group `hidden_in_cinematics`, or Rama and Sugriva stand there twice.
 - `vr-interface`: read `pause` in `_unhandled_input` (a hold on it skips a cinematic, a tap still opens the menu), and hide the HUD and the mouse pointer between `cinematic_started` and `cinematic_finished`.
 
+From Places:
+
+- Player: the fall limit `y = -120` must not hold in the cave, whose floor is near -300 (for example only when `y > -150` a moment before, or below -330).
+- Main: `opening` belongs before `Quests.start()` in a new game, and `ending` after `game_completed`. Neither has a place, so Places does not ask for them. Main also calls `Places.build(world)`, turns the player into Sugriva for `vali_duel`, and starts the flight in step `flight`.
+- Enemies: emit `encounter_cleared(&"vali_duel")` only after `cinematic_finished(&"vali_arrow")`, or Vali's last words begin before the arrow. Places asks for the cinematic when it hears `story_event(&"vali_arrow")` in the duel.
+- Buildings: Places also shows `gajapushpi`, `lotus`, `mango`, `hidden_stone` and `city_doors` (the closed leaves inside `kishkindha_gate`), which are not in the list of props.
+- Buildings and whoever places the world's fixed props: chapter 1 needs `giant_branch` standing across the Pampa gorge, with collision the player can walk on. No travel crosses it, so without the branch the game stops at step `ch1_river/branch`. On the line from checkpoint `pampa_river` to `court_path` the west rim is near (-393, -311) at 81 m, the east rim near (-337, -325) at 82 m, and the floor near 51 m: about 58 m to span. It stays there for the whole game.
+- Story: step `ch5_cave/mouth` has the mood `cave`, which has no sun, while the player still walks over the open hills. `golden` would fit until the player is inside; the travel into the cave asks for `cave`.
+
 ## Contract changes
 
 - Combat: `docs/contracts.md` now says how to build a fighter, the methods of `Combatant` (with the new signal `pushed`), the keys of `receive(hit)` and of `combat_outcome`, and that `StrikeExecutor` emits it. Nothing that was there changed.
+- Places: the format of `places.json` and what Places listens to are now in `docs/contracts.md`.
 - Added: the world as the others see it, Places, Cinematics, Flight, Allies and animals, Props, and the signal `cinematic_requested(id)`.
 - Cinematics: `docs/contracts.md` now has the file format, skipping, `abort()`, and the group `hidden_in_cinematics`.
