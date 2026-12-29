@@ -1,7 +1,8 @@
 """Renders the music and ambience loops: python build.py <output folder> [id or kind/id ...]
 
 Writes <output folder>/music/<id>.wav and <output folder>/ambience/<id>.wav, 32 kHz stereo.
-The seed comes from the name, so every run gives the same sound. Needs Python 3 and numpy.
+The seed comes from the name, so every run gives the same sound. Needs Python 3 and
+numpy 1.20 or newer.
 """
 
 import sys
@@ -9,10 +10,18 @@ import time
 import zlib
 from pathlib import Path
 
+# Before the imports, so that it also works without numpy.
+if __name__ == "__main__" and {"-h", "--help"} & set(sys.argv[1:]):
+    print(__doc__)
+    sys.exit()
+
 try:
     import numpy as np
+    found = tuple(int(part) for part in np.__version__.split(".")[:2])
 except ModuleNotFoundError:
-    sys.exit(f'build.py needs numpy. Install it with: "{sys.executable}" -m pip install numpy')
+    found = (0, 0)
+if found < (1, 20):
+    sys.exit(f'build.py needs numpy 1.20 or newer. Install it with: "{sys.executable}" -m pip install --upgrade numpy')
 
 import ambience
 import music
@@ -35,9 +44,6 @@ def render(kind, name, folder):
 
 
 def main(arguments):
-    if "-h" in arguments or "--help" in arguments:
-        print(__doc__)
-        return
     if not arguments or arguments[0].startswith("-"):
         sys.exit(__doc__)
     folder, wanted = Path(arguments[0]), set(arguments[1:])
