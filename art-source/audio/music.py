@@ -89,7 +89,7 @@ def night_city(sr, rng):
             notes = phrase(sa * 2, KHAMAJ, steps, loop.beat)
             strum(loop, lute, notes, rng, i * 8, 0.24, -0.15, 0.3, bright=0.65, buzz=0.45, seconds=2.0)
             if i in (5, 6, 7, 10, 11):
-                ensemble(loop, flute, phrase(sa * 4, KHAMAJ, steps, loop.beat), rng, i * 8, 0.1, 1, 0, 0.5, glide=0.05, attack=0.05)
+                ensemble(loop, flute, phrase(sa * 4, KHAMAJ, steps, loop.beat), rng, i * 8, 0.065, 1, 0, 0.5, glide=0.05, attack=0.05)
     for bar, step in enumerate([0, 0, 3, 0, 0, 4, 3, 0] * 4):
         for beat, up in ((0, 0), (1.5, 4), (2.5, 2), (3, 4)):
             strum(loop, lute, [(0, 0, hz(sa, KHAMAJ, step + up), 1 if beat == 0 else 0.6)], rng, bar * 4 + beat, 0.13, 0.4,
@@ -124,7 +124,7 @@ def duel(sr, rng):
     cry = [(5, 3, 1), (6, 1, .8), (5, 2, .9), (4, 2, .8), (3, 4, .9), (2, 1, .7), (3, 3, .8)]
     reply = [(7, 3, 1), (6, 1, .9), (5, 2, .9), (4, 1, .8), (3, 1, .8), (5, 5, 1), (None, 3)]
     for at, steps in ((32, cry), (48, reply), (96, cry), (112, reply), (128, cry), (144, reply)):
-        ensemble(loop, bowed, phrase(sa * 2, CHANDRAKAUNS, steps, loop.beat), rng, at, 0.2, 3, 0.7, 0.5, bright=0.7)
+        ensemble(loop, bowed, phrase(sa * 2, CHANDRAKAUNS, steps, loop.beat), rng, at, 0.27, 3, 0.7, 0.5, bright=0.7)
         if at >= 128:
             ensemble(loop, singer, phrase(sa * 2, CHANDRAKAUNS, steps, loop.beat), rng, at, 0.22, 3, 0.8, 0.6, attack=0.2)
     pads(loop, singer, sa, CHANDRAKAUNS, [((0, 2), 8), ((0, 3), 8)], rng, 80, 0.2, 3)
