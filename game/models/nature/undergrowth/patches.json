@@ -1,0 +1,151 @@
+{
+  "stream_bank": {
+    "radius": 3.5,
+    "pieces": [
+      ["pachira_aquatica_01_d", 4, [0.9, 1.35], "middle"],
+      ["pachira_aquatica_01_a", 7, [0.85, 1.25], "middle"],
+      ["anthurium_botany_01_a", 11, [0.8, 1.35], "anywhere"],
+      ["fern_02_b", 16, [0.85, 1.35], "edge"],
+      ["fern_02_c", 11, [0.75, 1.2], "anywhere"],
+      ["calathea_orbifolia_01_b", 10, [0.9, 1.3], "edge"],
+      ["weed_plant_02_a", 24, [0.8, 1.4], "anywhere"],
+      ["moss_01_a", 45, [0.85, 1.3], "edge"]
+    ]
+  },
+  "sal_forest_floor": {
+    "radius": 2.7,
+    "pieces": [
+      ["shrub_02_b", 4, [0.75, 1.15], "middle"],
+      ["shrub_03_a", 11, [0.9, 1.45], "anywhere"],
+      ["fern_02_b", 13, [0.8, 1.3], "anywhere"],
+      ["fern_02_d", 16, [0.8, 1.25], "edge"],
+      ["shrub_sorrel_01_b", 52, [0.9, 1.4], "anywhere"],
+      ["dry_branches_medium_01_b", 4, [0.8, 1.1], "edge"],
+      ["bark_debris_01_a", 9, [0.75, 1.3], "anywhere"],
+      ["weed_plant_02_b", 21, [0.9, 1.35], "middle"]
+    ]
+  },
+  "deep_jungle": {
+    "radius": 3,
+    "pieces": [
+      ["pachira_aquatica_01_d", 7, [1, 1.45], "middle"],
+      ["shrub_02_a", 5, [0.8, 1.25], "anywhere"],
+      ["pachira_aquatica_01_c", 8, [0.9, 1.3], "anywhere"],
+      ["anthurium_botany_01_a", 11, [1, 1.45], "anywhere"],
+      ["anthurium_botany_01_c", 9, [0.8, 1.25], "edge"],
+      ["calathea_orbifolia_01_a", 16, [1, 1.4], "anywhere"],
+      ["fern_02_c", 13, [0.85, 1.25], "edge"],
+      ["nettle_plant_e", 24, [0.9, 1.35], "edge"]
+    ]
+  },
+  "banyan_roots": {
+    "radius": 1.85,
+    "pieces": [
+      ["shrub_01_a", 4, [0.7, 1.05], "middle"],
+      ["fern_02_c", 8, [0.75, 1.25], "edge"],
+      ["calathea_orbifolia_01_a", 8, [0.9, 1.3], "anywhere"],
+      ["anthurium_botany_01_b", 6, [0.85, 1.2], "middle"],
+      ["dry_branches_medium_01_a", 3, [0.9, 1.25], "middle"],
+      ["bark_debris_01_d", 8, [0.8, 1.15], "anywhere"],
+      ["moss_01_c", 70, [1, 1.5], "middle"],
+      ["shrub_sorrel_01_a", 44, [0.85, 1.35], "edge"]
+    ]
+  },
+  "dry_slope": {
+    "radius": 2.6,
+    "pieces": [
+      ["didelta_spinosa_b", 3, [0.75, 1.1], "middle"],
+      ["didelta_spinosa_c", 7, [0.7, 1.15], "anywhere"],
+      ["shrub_03_c", 13, [0.9, 1.4], "edge"],
+      ["shrub_04_a", 17, [0.95, 1.35], "anywhere"],
+      ["weed_plant_02_a", 32, [0.9, 1.3], "edge"],
+      ["dry_branches_medium_01_c", 5, [0.75, 1.15], "anywhere"],
+      ["grass_bermuda_01_a", 64, [0.8, 1.4], "anywhere"]
+    ]
+  },
+  "fallen_trunk": {
+    "radius": 1.65,
+    "pieces": [
+      ["dry_branches_medium_01_a", 3, [0.9, 1.3], "middle"],
+      ["dry_branches_medium_01_c", 5, [0.75, 1.25], "anywhere"],
+      ["bark_debris_01_c", 8, [0.8, 1.2], "middle"],
+      ["bark_debris_01_b", 7, [0.85, 1.4], "edge"],
+      ["moss_01_d", 70, [0.9, 1.35], "middle"],
+      ["fern_02_b", 6, [0.85, 1.25], "edge"],
+      ["fern_02_a", 8, [0.75, 1.25], "anywhere"],
+      ["nettle_plant_a", 28, [0.9, 1.3], "edge"]
+    ]
+  },
+  "shrine": {
+    "radius": 1.5,
+    "pieces": [
+      ["pachira_aquatica_01_b", 3, [0.8, 1.1], "middle"],
+      ["calathea_orbifolia_01_a", 7, [0.95, 1.3], "middle"],
+      ["calathea_orbifolia_01_c", 9, [0.85, 1.15], "anywhere"],
+      ["periwinkle_plant_a", 14, [0.8, 1.15], "edge"],
+      ["periwinkle_plant_b", 9, [0.75, 1.05], "edge"],
+      ["fern_02_d", 9, [0.7, 1.15], "anywhere"],
+      ["moss_01_b", 48, [1, 1.4], "edge"]
+    ]
+  },
+  "bear_grove": {
+    "radius": 3.1,
+    "pieces": [
+      ["shrub_02_c", 5, [0.85, 1.25], "middle"],
+      ["shrub_02_d", 6, [0.85, 1.1], "anywhere"],
+      ["shrub_01_a", 9, [0.8, 1.25], "anywhere"],
+      ["fern_02_b", 14, [0.9, 1.25], "edge"],
+      ["nettle_plant_f", 32, [0.9, 1.35], "anywhere"],
+      ["dry_branches_medium_01_b", 7, [0.75, 1.2], "middle"],
+      ["bark_debris_01_d", 11, [0.7, 1.2], "anywhere"],
+      ["weed_plant_02_a", 32, [0.85, 1.35], "edge"]
+    ]
+  },
+  "trail_edge": {
+    "radius": 1.35,
+    "pieces": [
+      ["shrub_03_b", 8, [0.85, 1.35], "middle"],
+      ["fern_02_a", 7, [0.9, 1.25], "middle"],
+      ["nettle_plant_e", 17, [0.8, 1.25], "anywhere"],
+      ["weed_plant_02_a", 21, [0.85, 1.3], "edge"],
+      ["shrub_sorrel_01_b", 30, [0.9, 1.25], "anywhere"],
+      ["grass_bermuda_01_c", 45, [0.85, 1.4], "edge"],
+      ["bark_debris_01_a", 4, [0.75, 1.15], "anywhere"]
+    ]
+  },
+  "meadow_rim": {
+    "radius": 1.8,
+    "pieces": [
+      ["shrub_03_a", 10, [0.95, 1.35], "middle"],
+      ["shrub_04_a", 12, [0.85, 1.25], "anywhere"],
+      ["periwinkle_plant_a", 18, [0.9, 1.3], "anywhere"],
+      ["periwinkle_plant_c", 15, [0.85, 1.2], "edge"],
+      ["weed_plant_02_a", 23, [0.95, 1.3], "anywhere"],
+      ["grass_bermuda_01_f", 62, [0.85, 1.35], "anywhere"],
+      ["grass_bermuda_01_j", 51, [0.85, 1.3], "edge"]
+    ]
+  },
+  "cliff_foot": {
+    "radius": 2.3,
+    "pieces": [
+      ["shrub_02_a", 3, [0.9, 1.3], "middle"],
+      ["shrub_01_a", 8, [0.85, 1.2], "middle"],
+      ["anthurium_botany_01_b", 7, [0.9, 1.3], "anywhere"],
+      ["fern_02_c", 13, [0.85, 1.3], "edge"],
+      ["fern_02_d", 9, [0.7, 1.15], "anywhere"],
+      ["nettle_plant_f", 20, [0.9, 1.4], "edge"],
+      ["moss_01_e", 65, [1, 1.5], "middle"]
+    ]
+  },
+  "cliff_ledge": {
+    "radius": 1.05,
+    "pieces": [
+      ["didelta_spinosa_c", 2, [0.65, 0.95], "middle"],
+      ["shrub_04_a", 5, [0.75, 1.15], "middle"],
+      ["shrub_03_d", 6, [0.75, 1.2], "anywhere"],
+      ["weed_plant_02_b", 14, [0.8, 1.2], "edge"],
+      ["grass_bermuda_01_b", 18, [0.9, 1.25], "anywhere"],
+      ["grass_bermuda_01_e", 33, [0.8, 1.15], "edge"]
+    ]
+  }
+}
