@@ -1,5 +1,13 @@
 extends SceneTree
 
+const EFFECTS := [
+	"step_grass", "step_rock", "step_water", "step_snow", "step_wood", "swing_light",
+	"swing_heavy", "hit_flesh", "hit_armor", "block", "parry", "gada_slam", "leap_charge",
+	"leap", "land_soft", "land_hard", "dodge", "ember_burst", "raider_shout", "brute_roar",
+	"wolf_growl", "wolf_bite", "watcher_hum", "arrow", "conch", "bell", "fire_crackle",
+	"thunder", "ui_move", "ui_accept", "ui_back", "pickup", "heal", "boulder",
+]
+
 var checks := 0
 var failures := 0
 var sound: Node
@@ -14,18 +22,34 @@ func _initialize() -> void:
 	events = root.get_node("Events")
 	settings = root.get_node("Settings")
 	_test_buses()
+	_test_real_effects()
 	_test_effects()
 	_test_warnings()
 	_test_moods()
 	_test_fades()
 	_test_missing()
-	# Let the headless audio driver release stopped playbacks before shutdown.
-	for player in sound.get_children():
-		player.stop()
-	await create_timer(0.25).timeout
+	await _drain_audio()
 	if failures == 0:
 		print("OK audio_service ", checks)
 	quit(0 if failures == 0 else 1)
+
+
+func _drain_audio() -> void:
+	# The mixer releases stopped playbacks asynchronously, independently of game time.
+	var pending := fixtures.map(func(clip: AudioStream) -> WeakRef: return weakref(clip))
+	for player in sound.get_children():
+		player.stop()
+		player.queue_free()
+	sound._variants.clear()
+	fixtures.clear()
+	var deadline := Time.get_ticks_msec() + 5000
+	while pending.any(func(ref: WeakRef) -> bool: return ref.get_ref() != null):
+		if Time.get_ticks_msec() >= deadline:
+			for ref: WeakRef in pending:
+				if ref.get_ref() != null:
+					_check(false, "audio fixture still retained: " + ref.get_ref().resource_path)
+			return
+		await process_frame
 
 
 func _check(ok: bool, message: String) -> void:
@@ -59,6 +83,9 @@ func _set_volume(key: String, volume: float) -> void:
 
 
 func _test_buses() -> void:
+	var master := AudioServer.get_bus_index(&"Master")
+	var limiter := AudioServer.get_bus_effect(master, 0) as AudioEffectHardLimiter
+	_check(limiter != null and limiter.ceiling_db < 0.0, "Master peak protection")
 	for bus: String in ["Master", "Music", "Effects", "Ambience", "Voice", "Warnings"]:
 		var index := AudioServer.get_bus_index(bus)
 		_check(index >= 0, "created " + bus)
@@ -77,6 +104,18 @@ func _test_buses() -> void:
 		_set_volume(key, initial)
 
 
+func _test_real_effects() -> void:
+	for id: String in EFFECTS:
+		var clips: Array[AudioStream] = sound._effect_clips(id)
+		var single := id.begins_with("ui_") or id in ["pickup", "heal"]
+		_check(clips.size() == (1 if single else 3), "real variants for " + id)
+		for clip in clips:
+			_check(clip is AudioStreamWAV and not clip.stereo and clip.mix_rate == 44100
+				and clip.get_length() > 0 and clip.loop_mode == AudioStreamWAV.LOOP_DISABLED,
+				"one-shot mono WAV " + clip.resource_path)
+			fixtures.append(clip)
+
+
 func _test_effects() -> void:
 	var ogg := _clip("sfx/test_hit_1.ogg")
 	_clip("sfx/test_hit_1.wav")
@@ -88,7 +127,7 @@ func _test_effects() -> void:
 		events.sfx.emit(&"test_hit", pos)
 		var player: AudioStreamPlayer3D = pool.back()
 		_check(player.playing and player.global_position == pos, "positional playback")
-		_check(player.bus == &"Effects" and player.stream in [ogg, wav], "effect routing")
+		_check(player.bus == &"Effects" and player.stream in [ogg, wav] and player.max_db <= 0, "effect routing and gain")
 		_check(player.pitch_scale >= 0.959 and player.pitch_scale <= 1.041, "pitch range")
 	_check(sound._variants[&"test_hit"] == [ogg, wav], "Ogg first, then WAV, per variant")
 	var oldest: AudioStreamPlayer3D = pool.front()
@@ -97,6 +136,7 @@ func _test_effects() -> void:
 	_check(pool.size() == 24 and pool.back() == oldest and oldest.stream == step, "recycle for step")
 	var ui := _clip("sfx/ui_test_1.wav")
 	paused = true
+	_check(not oldest.can_process(), "world effects pause")
 	events.sfx.emit(&"ui_test", pos)
 	_check(sound._ui.playing and sound._ui.stream == ui and sound._ui.can_process(), "paused UI")
 	_check(pool.back() == oldest and sound._ui.bus == &"Effects", "UI bypasses pool")
@@ -106,11 +146,15 @@ func _test_effects() -> void:
 
 
 func _test_warnings() -> void:
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.make_current()
 	var initial: float = settings.get_value("volume_ambience")
 	_set_volume("volume_ambience", 0.8)
+	events.sfx.emit(&"wolf_growl", Vector3(0, 0, -300))
+	_check(sound._pool.back().bus == &"Warnings" and sound._warnings.is_empty(), "no distant duck")
 	var voices: Array[AudioStreamPlayer3D] = []
 	for id: StringName in [&"raider_shout", &"brute_roar", &"wolf_growl", &"watcher_hum"]:
-		_clip("sfx/%s_1.wav" % id)
 		events.sfx.emit(id, Vector3.ZERO)
 		voices.append(sound._pool.back())
 		_check(voices.back().bus == &"Warnings", "warning " + id)
@@ -134,6 +178,7 @@ func _test_warnings() -> void:
 	sound._duck.custom_step(0.5)
 	_check(is_equal_approx(_volume(&"Ambience"), 0.5), "release when warning finishes")
 	_set_volume("volume_ambience", initial)
+	camera.queue_free()
 
 
 func _test_moods() -> void:
@@ -155,21 +200,29 @@ func _test_fades() -> void:
 	vorbis.take_over_path("res://audio/music/test_loop.ogg")
 	_clip("music/test_loop.wav")
 	_check(sound._load_loop("res://audio/music/test_loop") == vorbis and vorbis.loop, "Vorbis loop")
-	var dawn := _clip("music/dawn.wav")
-	var river := _clip("ambience/river.wav")
-	_clip("music/forest.wav")
-	_clip("ambience/forest.wav")
-	_clip("ambience/waterfall.wav")
-	_clip("music/duel.wav")
+	var ima := _clip("music/test_ima.wav")
+	ima.format = AudioStreamWAV.FORMAT_IMA_ADPCM
+	_check(sound._load_loop("res://audio/music/test_ima").loop_end == 31992, "IMA excludes header")
+	# Override the preferred paths so local Ogg exports cannot replace the test clips.
+	var dawn := _clip("music/dawn.ogg")
+	var river := _clip("ambience/river.ogg")
+	_clip("music/forest.ogg")
+	_clip("ambience/forest.ogg")
+	_clip("ambience/waterfall.ogg")
+	_clip("music/duel.ogg")
 	events.mood_requested.emit(&"dawn", 0.1)
 	var music: Dictionary = sound._music
 	var ambience: Dictionary = sound._ambience
 	_check(music.dawn.bus == &"Music" and ambience.river.bus == &"Ambience", "loop buses")
+	paused = true
+	_check(music.dawn.can_process() and ambience.river.can_process(), "loops play in pause menu")
 	for stream in [dawn, river]:
 		_check(stream.loop_mode == AudioStreamWAV.LOOP_FORWARD and stream.loop_end == 8000, "WAV loop")
 	music.dawn.fade.custom_step(2.6)
 	ambience.river.fade.custom_step(2.6)
 	events.mood_requested.emit(&"forest", 8.0)
+	_check(music.forest.can_process() and ambience.waterfall.can_process(), "paused mood change")
+	paused = false
 	for player in [music.dawn, music.forest, ambience.river, ambience.forest, ambience.waterfall]:
 		player.fade.custom_step(1.25)
 	_check(is_equal_approx(music.dawn.volume_linear, 0.5), "music fades out in 2.5 s")
@@ -193,6 +246,9 @@ func _test_fades() -> void:
 
 
 func _test_missing() -> void:
+	var river: Array[StringName] = [&"river"]
+	sound.set_ambience(river)
+	sound._ambience.river.fade.custom_step(2.6)
 	var missing: Array[StringName] = [&"test_absent"]
 	var last: AudioStreamPlayer3D = sound._pool.back()
 	for i in 2:
@@ -200,4 +256,7 @@ func _test_missing() -> void:
 		events.music.emit(&"test_absent")
 		sound.set_ambience(missing)
 	_check(sound._missing.size() == 3, "one warning per missing stem")
-	_check(sound._pool.back() == last and sound._music.duel.target == 1.0, "skip missing files")
+	_check(sound._pool.back() == last, "skip missing effect")
+	for player in sound._music.values() + sound._ambience.values():
+		player.fade.custom_step(2.6)
+	_check(sound._music.is_empty() and sound._ambience.is_empty(), "fade out stale loops")
