@@ -2,11 +2,10 @@ extends SceneTree
 
 
 class Fighter extends CharacterBody3D:
-	var health := 100.0
-	var ready_for_combat := true
+	var combatant: Node
 
-	func get_combatant() -> Fighter:
-		return self if ready_for_combat else null
+	func get_combatant() -> Node:
+		return combatant
 
 
 class ResetCounter extends Node3D:
@@ -19,6 +18,8 @@ class ResetCounter extends Node3D:
 
 var player := Node3D.new()
 var rig: Variant
+var combatant_script: Script
+var strike: Resource
 var options: Dictionary
 var events: Node
 var locks: Array[Node3D] = []
@@ -34,6 +35,8 @@ func _initialize() -> void:
 	var settings := root.get_node("Settings")
 	settings._values = settings.DEFAULTS.duplicate()
 	options = settings._values
+	combatant_script = load("res://combat/combatant.gd")
+	strike = load("res://combat/attack_def.gd").new()
 	rig = load("res://actors/player/camera_rig.gd").new()
 	player.add_child(rig)
 	root.add_child(player)
@@ -168,6 +171,9 @@ func _look() -> void:
 
 func _fighter(at: Vector3, layer := 4) -> Fighter:
 	var actor := Fighter.new()
+	actor.combatant = combatant_script.new()
+	actor.combatant.team = &"rakshasa" if layer == 4 else &"vanara"
+	actor.add_child(actor.combatant)
 	actor.position = at
 	actor.collision_layer = layer
 	actor.add_to_group(&"combatant")
@@ -227,7 +233,7 @@ func _toggle_lock() -> void:
 
 func _lock() -> void:
 	_fighter(Vector3(0, 0, -1), 8)
-	_fighter(Vector3(0, 0, -2)).health = 0
+	_fighter(Vector3(0, 0, -2)).combatant.health = 0
 	_fighter(Vector3(0, 0, 1))
 	var center := _fighter(Vector3(0, 0, -5))
 	var right := _fighter(Vector3(3, 0, -5))
@@ -272,6 +278,9 @@ func _lock() -> void:
 	await physics_frame
 	await _toggle_lock()
 	_check(rig.lock_target == right, "lock after wall clears")
+	rig.reset(0.0)
+	_check(rig.lock_target == null and locks.back() == null, "reset clears lock and HUD target")
+	await _toggle_lock()
 	rig.set_control(false)
 	_check(rig.lock_target == null and locks.back() == null, "disabled control clears lock")
 	rig.set_control(true)
@@ -334,6 +343,8 @@ func _near_wall() -> void:
 
 
 func _target_lifetime() -> void:
+	var attacker: Node = combatant_script.new()
+	player.add_child(attacker)
 	var foe := _fighter(Vector3(5, 0, -3))
 	var start: Quaternion = rig.quaternion
 	Input.action_press("lock_on")
@@ -346,21 +357,24 @@ func _target_lifetime() -> void:
 		await physics_frame
 	_check(rig.lock_target == foe and rig.is_position_in_frustum(foe.position), "lock settles")
 	start = rig.quaternion
-	foe.health = 0
+	foe.combatant.receive({"attacker": attacker, "strike": strike, "damage": 100.0})
 	await physics_frame
 	_check(start.angle_to(rig.quaternion) < 0.05, "release eases into free view")
-	_check(rig.lock_target == null and locks.back() == null, "defeated target releases")
-	foe.health = 100
+	_check(foe.combatant.is_defeated() and rig.lock_target == null and locks.back() == null,
+		"defeated target releases")
+	foe.combatant.revive()
 	rig.reset(0.0)
 	await _toggle_lock()
+	_check(rig.lock_target == foe, "revived target eligible")
 	foe.position.z = -25
 	await physics_frame
 	_check(rig.lock_target == null, "out-of-range target releases")
 	foe.position.z = -3
-	foe.ready_for_combat = false
+	foe.combatant = null
 	await _toggle_lock()
 	_check(rig.lock_target == null, "ignore uninitialized combatant")
 	foe.free()
+	attacker.free()
 	rig.reset(0.0)
 	await physics_frame
 
