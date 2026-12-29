@@ -24,7 +24,7 @@ func _initialize() -> void:
 	_test_buses()
 	_test_real_effects()
 	_test_effects()
-	_test_warnings()
+	await _test_warnings()
 	_test_moods()
 	_test_fades()
 	_test_missing()
@@ -140,7 +140,9 @@ func _test_effects() -> void:
 	events.sfx.emit(&"ui_test", pos)
 	_check(sound._ui.playing and sound._ui.stream == ui and sound._ui.can_process(), "paused UI")
 	_check(pool.back() == oldest and sound._ui.bus == &"Effects", "UI bypasses pool")
+	events.sfx.emit(&"gada_slam", pos)
 	paused = false
+	_check(pool.back() == oldest and oldest.stream == step, "drop world effects sent during pause")
 	for player: AudioStreamPlayer3D in pool:
 		player.stop()
 
@@ -173,6 +175,12 @@ func _test_warnings() -> void:
 	events.sfx.emit(&"wolf_growl", Vector3.ZERO)
 	sound._duck.custom_step(0.1)
 	var wolf: AudioStreamPlayer3D = sound._pool.back()
+	paused = true
+	await create_timer(0.5).timeout
+	_check(is_equal_approx(_volume(&"Ambience"), 0.5), "recover ambience while warning is paused")
+	paused = false
+	sound._duck.custom_step(0.1)
+	_check(_volume(&"Ambience") < 0.25, "duck while warning resumes")
 	wolf.stop()
 	wolf.finished.emit()
 	sound._duck.custom_step(0.5)
