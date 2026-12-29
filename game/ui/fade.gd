@@ -93,11 +93,12 @@ func _clear(color: Color, seconds: float) -> void:
 func _fade(target: Color, seconds: float) -> void:
 	var generation := _generation
 	if not is_inside_tree():
-		# A threaded load can flush deferred calls while the root is still busy.
 		var tree := Engine.get_main_loop() as SceneTree
-		await tree.process_frame
-		if generation != _generation:
-			return
+		if not tree.root.is_node_ready():
+			# Threaded loads can flush deferred calls before the startup root unlocks.
+			await tree.process_frame
+			if generation != _generation:
+				return
 		tree.root.add_child(self)
 	var start := _ground.color
 	if start.a == 0:

@@ -4,41 +4,48 @@ var checks := 0
 var failed := false
 
 
-class Startup extends Node:
-	var fades: Script
+class Level extends Node:
 	var done := false
 	var loaded := false
 
-	func _notification(what: int) -> void:
-		if what == 7001:
-			_start_fade()
+	func _ready() -> void:
+		_start_fade()
+		if not get_tree().root.is_node_ready():
 			# Waiting for a threaded load flushes deferred calls before the root is unlocked.
 			var path := "res://ui/dialogue_view.tscn"
 			if ResourceLoader.load_threaded_request(path) == OK:
 				loaded = ResourceLoader.load_threaded_get(path) is PackedScene
 
 	func _start_fade() -> void:
-		await fades.from_black(0.05)
+		await load("res://ui/fade.gd").from_black(0.05)
 		done = true
 
 
 func _initialize() -> void:
+	# Install the level before Godot readies the root, just like a startup scene.
+	var startup := Level.new()
+	root.add_child(startup)
+	await startup.ready
+	_check(startup.loaded and not startup.done, "threaded load cannot finish a startup fade")
 	await process_frame
 	var fades := load("res://ui/fade.gd")
 	var settings := root.get_node("Settings")
 	var previous: bool = settings.get_value("reduced_flash")
 	settings.get("_values")["reduced_flash"] = false
-	# Like initial _ready(), propagation locks the root's child list.
-	var startup := Startup.new()
-	startup.fades = fades
-	root.add_child(startup)
-	root.propagate_notification(7001)
-	_check(startup.loaded and not startup.done, "threaded load cannot finish a startup fade")
-	await process_frame
 	var first := root.get_node_or_null("Fade")
-	_check(first != null and first.get_child(0).color.a > 0, "starts black while root is busy")
+	_check(first != null and first.get_child(0).color == Color.BLACK, "startup frame covered")
 	await _check_eventually(func() -> bool: return startup.done, "startup fade returns")
 	startup.free()
+	# Simulate a run with no existing fade layer when a level enters during play.
+	if first != null:
+		first.free()
+	var later := Level.new()
+	root.add_child(later)
+	first = root.get_node_or_null("Fade")
+	_check(first != null and first.visible and first.get_child(0).color == Color.BLACK,
+			"first use during play covers the scene immediately")
+	await _check_eventually(func() -> bool: return later.done, "mid-game fade returns")
+	later.free()
 	if first == null:
 		quit(1)
 		return
