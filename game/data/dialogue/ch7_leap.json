@@ -1,0 +1,55 @@
+{
+  "ch7_council": [
+    { "speaker": "angada", "text": "She is there, across a hundred yojanas of water. Who can leap it? Speak plainly. There is no shame in the answer.", "mood": "grave" },
+    { "speaker": "nila", "text": "I have asked them all. Ten yojanas, says one. Thirty, says another. The best of them says eighty.", "mood": "grave" },
+    { "speaker": "jambavan", "text": "When Vishnu crossed the worlds in three strides, I walked around him. I was young. Now ninety is my limit.", "mood": "weary" },
+    { "speaker": "angada", "text": "I can reach the island. I do not know if I can come back.", "mood": "grave" },
+    { "speaker": "jambavan", "text": "Then you will not go. We do not spend our prince, not even for this.", "mood": "stern" },
+    { "speaker": "angada", "text": "Who is left, then? Shall we sit down in the grass again?", "mood": "bitter" },
+    { "speaker": "nila", "text": "One of us has said nothing. He is sitting over there by himself, looking at the water.", "mood": "calm" },
+    { "speaker": "jambavan", "text": "I know. I have waited a long time for this hour. Stay here. I will go and speak to him.", "mood": "warm" }
+  ],
+  "ch7_remember": [
+    { "speaker": "jambavan", "text": "Everyone has said how far he can leap. Why are you silent, Hanuman? You, of all people?", "mood": "warm" },
+    { "speaker": "hanuman", "text": "I had nothing to offer, grandfather. This is a matter for the strong.", "mood": "calm" },
+    { "speaker": "jambavan", "text": "Your mother is Anjana. Your father is the wind. One morning, when you were very small, you saw the sun rise.", "mood": "calm" },
+    { "speaker": "jambavan", "text": "You took it for a ripe fruit, and you leapt for it. I remember that morning. You very nearly had it.", "mood": "wonder" },
+    { "speaker": "jambavan", "text": "Indra struck you down with his thunderbolt, and your jaw was broken. Your father grew still, and nothing in the world could breathe.", "mood": "grave" },
+    { "speaker": "jambavan", "text": "So the gods came, one after another, and gave you their blessings. You were never weak, child. You were only never told.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "The heat on my face. The cold river, every morning. I thought that the sun was someone I had met.", "mood": "wonder" },
+    { "speaker": "jambavan", "text": "You had. Now stand up, son of the wind. Stand all the way up.", "mood": "joyful" },
+    { "speaker": "hanuman", "text": "I remember. I can reach her, Jambavan, and I can come back. At last I can be of use.", "mood": "joyful" }
+  ],
+  "ch7_general": [
+    { "speaker": "vikataksha", "text": "You have broken my host. I am Vikataksha. I was told to hold this shore, and I am still standing on it.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "You have held it well. Let me pass, and no one else need fall today.", "mood": "grave" },
+    { "speaker": "vikataksha", "text": "I saw you stand up among your friends. If you cross that water, it is the end of my king.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "He stole a woman who had done him no harm. You know what he is.", "mood": "calm" },
+    { "speaker": "vikataksha", "text": "I know. But I gave him my word, long ago. You serve a better master. That is your good fortune.", "mood": "weary" },
+    { "speaker": "hanuman", "text": "It is. I am sorry that we meet like this.", "mood": "sad" },
+    { "speaker": "vikataksha", "text": "So am I. Lift your gada, son of the wind.", "mood": "resolute" }
+  ],
+  "ch7_leap_stone": [
+    { "speaker": "angada", "text": "The whole mountain is shaking, and you are only standing on it.", "mood": "wonder" },
+    { "speaker": "jambavan", "text": "It feels what is coming. Give him room, prince.", "mood": "calm" },
+    { "speaker": "angada", "text": "We will wait here, all of us, until you are back. No one goes home before you.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "Then I will not keep you waiting long.", "mood": "warm" },
+    { "speaker": "jambavan", "text": "Take our blessing with you, child. Your father is at your back.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "I bow to the sun and to the wind. I bow to all who taught me.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "Rama, you are far away in the north, and I carry your ring. I am going to her now.", "mood": "resolute" }
+  ],
+  "ch7_visions": [
+    { "speaker": "narrator", "text": "The sea falls away. The clouds close beneath him, golden, like a second land.", "mood": "calm" },
+    { "speaker": "narrator", "text": "In that light he sees what has not happened yet. A giant lies asleep in the sea mist, as long as a hill.", "mood": "wonder" },
+    { "speaker": "hanuman", "text": "Who can sleep so deeply? It looks like a heavy sleep, and a sad one.", "mood": "wonder" },
+    { "speaker": "narrator", "text": "Then it is night, and there is a storm. He sees himself above a burning plain, with a mountain on his hand.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "There are herbs on it, and they shine. Someone I love is lying down there, and must not wait until morning.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "I do not understand it. But I will be asked, and I will be there.", "mood": "resolute" }
+  ],
+  "ch7_end": [
+    { "speaker": "narrator", "text": "Ahead the clouds open. There is a line of green on the edge of the world.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "The ring is safe. Rama did not say if I find her. He said when.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "A little longer, mother. Someone has seen you. Someone is coming.", "mood": "resolute" },
+    { "speaker": "narrator", "text": "Behind him his friends are watching the sky. Before him lies Lanka. The son of the wind flies on.", "mood": "calm" }
+  ]
+}

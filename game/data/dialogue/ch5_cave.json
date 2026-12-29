@@ -1,0 +1,28 @@
+{
+  "ch5_mouth": [
+    { "speaker": "angada", "text": "Our month is over. The streams are stones, and nobody complains any more. I would be glad to hear someone complain.", "mood": "weary" },
+    { "speaker": "jambavan", "text": "Be still, prince, and look there. Birds are coming out of the hill.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "Their wings are wet.", "mood": "wonder" },
+    { "speaker": "jambavan", "text": "Then there is water below, and a great deal of darkness on the way to it.", "mood": "warm" },
+    { "speaker": "angada", "text": "I cannot see my own hand in there. What if we do not find the way back?", "mood": "afraid" },
+    { "speaker": "hanuman", "text": "Then we will find the way on. Take my hand, and give your other hand to the one behind you.", "mood": "calm" },
+    { "speaker": "angada", "text": "Hold fast, all of you. Nobody lets go, and nobody is left behind.", "mood": "resolute" }
+  ],
+  "ch5_after_watcher": [
+    { "speaker": "narrator", "text": "The white eyes grow dim. The great shape sinks down between the crystals, slowly, like someone very tired.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "How long have you stood here? Did no one ever come to tell you that you could stop?", "mood": "sad" },
+    { "speaker": "hanuman", "text": "You have kept your watch well. We will not harm what you guard. Sleep now.", "mood": "warm" },
+    { "speaker": "narrator", "text": "The eyes close. Far down the passage there is a light that comes from no lamp, and a smell of ripe fruit.", "mood": "calm" }
+  ],
+  "ch5_swayamprabha": [
+    { "speaker": "swayamprabha", "text": "Sit down. Here is fruit, and the water is cold. Questions can wait until you have eaten.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "You do not know who we are, mother, and you feed us.", "mood": "wonder" },
+    { "speaker": "swayamprabha", "text": "I know that you are hungry. Now you have eaten, so tell me the rest.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "We are looking for Sita, the wife of Rama. Our month is gone, and we are lost. What is this place?", "mood": "grave" },
+    { "speaker": "swayamprabha", "text": "Maya made it, the great craftsman, with its golden trees and its light without a sun. Later it came to Hema, my friend.", "mood": "calm" },
+    { "speaker": "swayamprabha", "text": "I am Swayamprabha, and I keep it for her. It is long since I heard so many voices.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "I wish that we could stay and rest. But we must go on. Is there a way out?", "mood": "calm" },
+    { "speaker": "swayamprabha", "text": "No one who enters finds it alone. I can take you, but you must close your eyes, all of you, and trust me.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "Then lead us to the gate. I will close mine first.", "mood": "resolute" }
+  ]
+}

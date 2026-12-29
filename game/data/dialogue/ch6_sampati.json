@@ -1,0 +1,31 @@
+{
+  "ch6_sampati": [
+    { "speaker": "sampati", "text": "Who speaks of Jatayu? Whose voice was it that said my brother is dead?", "mood": "sad" },
+    { "speaker": "angada", "text": "Mine. I am Angada, and this is Hanuman. Jatayu fought Ravana to save Sita, and he gave his life for it.", "mood": "grave" },
+    { "speaker": "sampati", "text": "I am Sampati, his elder brother. When we were young we raced each other to the sun, and he began to burn.", "mood": "sad" },
+    { "speaker": "sampati", "text": "I spread my wings over him, and they burned instead. I never learned what became of him.", "mood": "sad" },
+    { "speaker": "hanuman", "text": "He lived to be old, because of you. And he spread his wings over Sita, as you had over him.", "mood": "warm" },
+    { "speaker": "angada", "text": "We will help you down to the water, to make his offering. Then we will go on fasting. We have not found her.", "mood": "weary" },
+    { "speaker": "sampati", "text": "The offering is made. Jatayu has his water. Now end your fast, prince. The eyes of a vulture do not grow old.", "mood": "grave" },
+    { "speaker": "sampati", "text": "A hundred yojanas out there is an island, and a city on it. Ravana keeps her there. I see her now.", "mood": "resolute" },
+    { "speaker": "sampati", "text": "Come close, Hanuman. Look where I am looking.", "mood": "calm" }
+  ],
+  "ch6_vision": [
+    { "speaker": "narrator", "text": "A garden in blue mist. A woman in worn orange cloth sits beneath a tree, and spears stand all around her.", "mood": "calm" },
+    { "speaker": "rakshasi", "text": "Still watching the sky? No one is coming, Sita. Forget Rama. Be sensible, and you could be a queen.", "mood": "stern" },
+    { "speaker": "narrator", "text": "She has laid a blade of grass on the ground between herself and them.", "mood": "calm" },
+    { "speaker": "sita", "text": "I am Rama's wife. You may ask me every day, and every day I will give you the same answer.", "mood": "calm" },
+    { "speaker": "rakshasi", "text": "He does not even know where you are.", "mood": "stern" },
+    { "speaker": "sita", "text": "Then he is looking for me. You do not know him, and I do. He will come.", "mood": "resolute" },
+    { "speaker": "narrator", "text": "Nobody there sees Hanuman. He sees her. She is grieving, and she is not afraid.", "mood": "grave" }
+  ],
+  "ch6_wings": [
+    { "speaker": "hanuman", "text": "I have seen her. She is alive, and she is waiting.", "mood": "warm" },
+    { "speaker": "sampati", "text": "Then it was worth growing old. But what is this? My scars are burning. Tell me what you see.", "mood": "wonder" },
+    { "speaker": "hanuman", "text": "Feathers. They are red, and small as new leaves. They are growing while I look.", "mood": "wonder" },
+    { "speaker": "sampati", "text": "A sage told me to wait here. On the day I helped the servants of Rama, he said, my wings would come back.", "mood": "wonder" },
+    { "speaker": "sampati", "text": "I waited so long that I had stopped believing him. Stand back, Hanuman!", "mood": "joyful" },
+    { "speaker": "hanuman", "text": "The wind has you, Sampati. Where will you go?", "mood": "joyful" },
+    { "speaker": "sampati", "text": "Up. My brother and I never finished that race.", "mood": "joyful" }
+  ]
+}
