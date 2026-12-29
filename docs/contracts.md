@@ -14,7 +14,7 @@ Reverence is a rule of the design, not decoration. Hanuman, Rama, Lakshmana, Sit
 
 | Area | Files | Written by |
 | --- | --- | --- |
-| World, terrain, sky, water, effects, models, scenes, integration | `game/world/`, `game/effects/`, `game/models/characters/`, `game/models/nature/`, `game/textures/`, `game/main.*`, `game/core/`, `game/actors/character_model.gd`, `art-source/blender/`, `art-source/textures/` | This computer |
+| World, terrain, sky, water, effects, models, scenes, integration | `game/world/`, `game/effects/`, `game/models/characters/`, `game/models/nature/`, `game/textures/`, `game/main.*`, `game/core/`, `game/actors/character_model.gd`, `art-source/blender/`, `art-source/textures/`, `art-source/scans/fetch.py` | This computer |
 | Player and combat | `game/actors/player/`, `game/combat/`, `game/tests/test_player*.gd`, `game/tests/test_combat*.gd` | swarmrun, project `vr-player-combat` |
 | Interface | `game/ui/`, `game/tests/test_ui*.gd` | swarmrun, project `vr-interface` |
 | Enemies and bosses | `game/actors/enemies/`, `game/data/enemies.json`, `game/tests/test_enemy*.gd` | guide, project `vr-enemies` |
@@ -22,10 +22,14 @@ Reverence is a rule of the design, not decoration. Hanuman, Rama, Lakshmana, Sit
 | Sound | `game/audio/`, `art-source/audio/`, `game/tests/test_audio*.gd` | guide, project `vr-sound` |
 | Story, dialogue text, quest data, codex | `review/story.md`, `game/data/quests.json`, `game/data/dialogue/`, `game/data/codex.json`, `game/data/check_data.py` | my-first-space, project `vr-story` |
 | Places in the world: zones, things to use, items, checkpoints, people, fights' positions | `game/places/`, `game/data/places.json`, `game/data/encounters.json`, `game/tests/test_places*.gd` | swarmrun, project `vr-places` |
-| The flight over the ocean | `game/flight/`, `game/tests/test_flight*.gd` | swarmrun, project `vr-flight` |
+| The flight over the ocean | `game/flight/`, `game/tests/test_flight*.gd` | my-first-space, project `vr-flight` |
 | Cinematics | `game/cinematics/`, `game/data/cinematics/`, `game/tests/test_cinematic*.gd` | my-first-space, project `vr-cinematics` |
-| Allies, crowds and animals | `game/actors/allies/`, `game/actors/animals/`, `game/data/allies.json`, `game/data/animals.json`, `game/tests/test_ally*.gd`, `game/tests/test_animal*.gd` | guide, project `vr-allies` |
+| Allies, crowds and animals | `game/actors/allies/`, `game/actors/animals/`, `game/data/allies.json`, `game/data/animals.json`, `game/tests/test_ally*.gd`, `game/tests/test_animal*.gd` | my-first-space, project `vr-allies` |
 | Buildings, ruins, props and weapons | `art-source/props/`, `game/models/props/`, `docs/props.md` | my-first-space, project `vr-buildings` |
+| Rocks and cliffs from scans | `art-source/scans/rocks/`, `game/models/nature/rocks/`, `docs/rocks.md` | cliffassets, project `vr-rocks` |
+| Undergrowth from scans | `art-source/scans/undergrowth/`, `game/models/nature/undergrowth/`, `docs/undergrowth.md` | cliffassets, project `vr-undergrowth` |
+| Air: mist, wind, drifting things, shafts of light | `game/effects/air/`, `game/data/air.json`, `game/tests/test_air*.gd`, `game/tests/show_air.gd`, `docs/air.md` | aircliff, project `vr-air` |
+| Climbing routes | `game/world/climb/`, `game/data/climb.json`, `art-source/world/climb_routes.py`, `game/tests/test_climb*.gd`, `docs/climb.md` | aircliff, project `vr-climb` |
 | Whole-game playthrough by a robot, data cross-checks | `tools/playthrough/`, `game/tests/test_flow*.gd`, `review/test-report.md` | swarmrun, project `vr-playthrough` |
 | Player guide and credits | `docs/guide.md`, `docs/credits.md`, `game/data/tips.json` | my-first-space, project `vr-guide` |
 
