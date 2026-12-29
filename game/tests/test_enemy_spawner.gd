@@ -27,6 +27,8 @@ func _initialize() -> void:
     await process_frame
     var script = load("res://actors/enemies/encounter_spawner.gd")
     var events := root.get_node("Events")
+    var quests := root.get_node("Quests")
+    quests.jump_to("ch1_river", "scouts")
     var save := root.get_node("Save")
     save.folder = "user://test_enemy_spawner_%d" % OS.get_process_id()
     var recorded: Array[String] = []
@@ -100,6 +102,7 @@ func _initialize() -> void:
         "live save announces each clear and reward once")
     var snapshot: Dictionary = spawner.flags.snapshot()
     spawner.flags.restore(partial)
+    quests.jump_to("ch1_river", "scouts")
     await process_frame
     await physics_frame
     await physics_frame
@@ -139,10 +142,12 @@ func _initialize() -> void:
     await physics_frame
     await physics_frame
     _check(spawner.get_child_count() == 0, "saved clear respected")
+    quests.jump_to("ch3_kishkindha", "duel")
     player.position.x = 60
     await physics_frame
     spawner.get_child(0).finish()
-    await physics_frame
+    for tick in 31:
+        await physics_frame
     _check(cleared == [&"scouts", &"vali_duel"] and shards == 3, "yield without defeat clears duel")
     _check(missing.get_child_count() == 0, "absent world data is safe")
     player.position = Vector3(121, 60, 0)

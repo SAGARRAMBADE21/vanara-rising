@@ -150,7 +150,9 @@ executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, Ch
 
 States: patrol, investigate, approach, circle, telegraph, strike, recover, staggered, defeated. `AttackDirector` (group coordinator) lets at most two enemies attack at once. Permission is given back on interruption, despawn, defeat and timeout.
 
-`EncounterSpawner` (`res://actors/enemies/encounter_spawner.gd`) reads `game/data/encounters.json` (owned by this computer), starts an encounter when the player comes within `radius`, emits `encounter_started` and `encounter_cleared`, and never repeats an encounter whose flag `encounter/<id>` is recorded.
+`EncounterSpawner` (`res://actors/enemies/encounter_spawner.gd`) reads `game/data/encounters.json` (owned by `vr-places`). Within `radius`, a fight targeted by a `clear` step in `quests.json` starts only when `Quests.current()` is a `clear` step with that target. Patrols without a quest step start freely. The spawner emits `encounter_started` and `encounter_cleared` and never repeats a recorded `encounter/<id>`.
+
+When Vali yields, the spawner waits for `cinematic_finished(&"vali_arrow")` before recording `encounter/vali_duel` or emitting `encounter_cleared(&"vali_duel")`. If the cinematic never starts, the duel clears after 30 physics ticks. Once it starts there is no timeout. Kneeling or restoring the player cancels the wait, including a restore in the same tick as a cinematic abort.
 
 ## Quests
 
