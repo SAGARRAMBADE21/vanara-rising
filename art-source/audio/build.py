@@ -4,15 +4,10 @@ Writes <output folder>/music/<id>.wav and <output folder>/ambience/<id>.wav, 32 
 The seed comes from the name, so every run gives the same sound. Needs Python 3 and numpy.
 """
 
-import os
 import sys
 import time
 import zlib
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-
-# The pieces run side by side, so each one keeps to a single thread. Set before numpy loads.
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import numpy as np
 
@@ -47,10 +42,9 @@ def main(arguments):
         sys.exit(f"unknown: {', '.join(sorted(unknown))}")
     for kind in KINDS:
         (folder / kind).mkdir(parents=True, exist_ok=True)
-    # Four at most: each one holds several hundred MB while it is made.
-    with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
-        for line in pool.map(render, *zip(*jobs), [folder] * len(jobs)):
-            print(line, flush=True)
+    # One after the other: a piece holds several hundred MB while it is made.
+    for kind, name in jobs:
+        print(render(kind, name, folder), flush=True)
 
 
 if __name__ == "__main__":
