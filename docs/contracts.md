@@ -134,6 +134,20 @@ executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, Ch
 | `damage` | damage of the blow, 0 unless the result is `hit` |
 | `heavy` | `AttackDef.heavy` |
 
+## The player's scene
+
+`res://actors/player/player.tscn`, script `Player`, a `CharacterBody3D` on layer 2 in the groups `player`, `combatant` and `saved`. The camera is its child `CameraRig`. He walks on layers 1 and 7, enemies on layer 3 stop him, allies do not. He climbs bodies on layer 7 only.
+
+- `setup(character)`: `&"hanuman"` or `&"sugriva"`, with full health.
+- `set_control(enabled)`: for dialogue and cinematics. Without control he stops and is `immune`. A button that is still down when control returns has to be let go first.
+- `teleport(position, yaw)`: position of the feet. Ends whatever he was doing, turns the camera and lets go of the lock. Until the first checkpoint the last teleport counts as one.
+- `Events.checkpoint_reached` sets the place he returns to. `set_checkpoint(id, position, yaw)` does the same with a direction.
+- `leap_level` (1 to 3), `can_focus`, `can_charge`, `ember_shards`: set them as the story goes on. `save_key()` is `"player"`; `snapshot()` and `restore(value) -> bool` carry these four.
+- `Events.item_collected`: he counts `ember_shard` (2 % damage each, at most 40 %) and is healed by `lotus` (40) and `mango` (15). Nobody else needs to.
+- At zero health: `player_kneeling`, 2.5 s later `player_restored(checkpoint_id)` with full health at the checkpoint.
+- Back to the checkpoint without harm when he is below `y = -120` and also 100 m below the ground he last stood on or was teleported to, because the cave lies at -300. So teleport him into the cave, do not only set his position.
+- Something to use is a node in the group `interactable` with a collider on layer 5, its own or a child's, and `interact_id`, `prompt`, `interact(player)`. He takes the nearest within about 2 m. The node itself emits `interacted`.
+
 ## Enemies
 
 `res://actors/enemies/enemy.tscn`, root `CharacterBody3D` with script `enemy.gd`. Set `kind: StringName` and `encounter_id: StringName` before adding it. The kinds come from `game/data/enemies.json`:

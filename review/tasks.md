@@ -73,3 +73,4 @@ From Places:
 - Cinematics: `docs/contracts.md` now has the file format, skipping, `abort()`, and the group `hidden_in_cinematics`.
 - Quests: added `Quests.announce()`, for a scene that is built after a load or a new game.
 - Saves: one journey in slot 0 with one Continue, and `load_slot()` can fail although `has_save()` is `true`. Nothing in the code changed for these two.
+- Added: the player's scene, its methods and what it listens to. The void starts at `y = -120` only outside the cave.
