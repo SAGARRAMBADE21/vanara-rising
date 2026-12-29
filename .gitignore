@@ -32,3 +32,5 @@ art-source/world/terrain_cache.npz
 art-source/blender/*.npz
 *.blend1
 art-source/blender/surfaces_cache/
+
+art-source/scans/cache/

@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0jfpmqgylqip"
-path.bptc="res://.godot/imported/cards_normal.png-87b0b5ff5271f005f639709abe327a2d.bptc.ctex"
+uid="uid://ct5kbtvbji3nq"
+path.bptc="res://.godot/imported/grass.webp-78b9ee958cf8dcd9afd3cf68b67f74a1.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://models/nature/cards_normal.png"
-dest_files=["res://.godot/imported/cards_normal.png-87b0b5ff5271f005f639709abe327a2d.bptc.ctex"]
+source_file="res://textures/grass.webp"
+dest_files=["res://.godot/imported/grass.webp-78b9ee958cf8dcd9afd3cf68b67f74a1.bptc.ctex"]
 
 [params]
 
@@ -27,8 +27,8 @@ compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-mipmaps/preserve_alpha_test_coverage=false
-mipmaps/alpha_test_threshold=0.5
+mipmaps/preserve_alpha_test_coverage=true
+mipmaps/alpha_test_threshold=0.42
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

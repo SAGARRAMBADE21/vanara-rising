@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://df11312o5etd4"
-path.bptc="res://.godot/imported/bark_detail.webp-0b4308db0ab4ec1b152fe36fb7c2a332.bptc.ctex"
+uid="uid://cct2x42dl35qq"
+path.bptc="res://.godot/imported/cards_normal.jpg-f7fa84c441234225bad983204af8c39f.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://textures/bark_detail.webp"
-dest_files=["res://.godot/imported/bark_detail.webp-0b4308db0ab4ec1b152fe36fb7c2a332.bptc.ctex"]
+source_file="res://models/nature/cards_normal.jpg"
+dest_files=["res://.godot/imported/cards_normal.jpg-f7fa84c441234225bad983204af8c39f.bptc.ctex"]
 
 [params]
 

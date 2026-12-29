@@ -1,9 +1,9 @@
 [remap]
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://d1lfsfn7fl0bw"
-path.bptc="res://.godot/imported/bark_colour.webp-2352d73880c3dbf1d0737615760285f7.bptc.ctex"
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://dkvoaxcch3ddv"
+path.bptc="res://.godot/imported/bark_colour.webp-2352d73880c3dbf1d0737615760285f7.bptc.ctexarray"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,7 +12,7 @@ metadata={
 [deps]
 
 source_file="res://textures/bark_colour.webp"
-dest_files=["res://.godot/imported/bark_colour.webp-2352d73880c3dbf1d0737615760285f7.bptc.ctex"]
+dest_files=["res://.godot/imported/bark_colour.webp-2352d73880c3dbf1d0737615760285f7.bptc.ctexarray"]
 
 [params]
 
@@ -23,22 +23,8 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-mipmaps/preserve_alpha_test_coverage=false
-mipmaps/alpha_test_threshold=0.5
-roughness/mode=0
-roughness/src_normal=""
-process/channel_remap/red=0
-process/channel_remap/green=1
-process/channel_remap/blue=2
-process/channel_remap/alpha=3
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=0
+slices/horizontal=1
+slices/vertical=5

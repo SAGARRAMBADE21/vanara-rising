@@ -7,12 +7,16 @@ const DIR := "res://world/terrain/"
 const NATURE := "res://models/nature/"
 const FLOATS := 16
 # kind: trunk radius at size 1, trunk height at size 1
-const TRUNKS := {"giant": [1.5, 18.0], "banyan": [1.35, 9.0], "pine": [0.36, 12.0], "pine2": [0.28, 9.0], "sal": [0.44, 14.0], "broad": [0.48, 9.0],
-	"broad2": [0.36, 7.0], "palm": [0.24, 6.0], "palm2": [0.22, 5.0], "bare": [0.45, 8.0]}
-const SMALL := {"bush": 95.0, "bush_b": 95.0, "bush_red": 95.0, "banana": 110.0, "fern": 48.0, "log": 110.0, "lotus": 90.0}
+const TRUNKS := {"giant": [1.6, 16.0], "banyan": [1.55, 5.0], "pine": [0.36, 12.0], "pine2": [0.28, 9.0], "sal": [0.42, 9.0], "broad": [0.48, 3.5],
+	"broad2": [0.38, 3.0], "palm": [0.24, 6.0], "palm2": [0.22, 5.0], "bare": [0.48, 4.0]}
+# kind: where the simple shape takes over, where it ends
+const SMALL := {"bush": [24.0, 95.0], "bush_b": [24.0, 95.0], "bush_red": [24.0, 95.0], "banana": [30.0, 110.0], "fern": [16.0, 52.0], "log": [110.0, 110.0], "lotus": [90.0, 90.0]}
 const STONES := {"rock_a": 1.0, "rock_b": 1.0, "rock_c": 1.0}
 const CLIFFS := ["cliff_a", "cliff_b", "cliff_c", "cliff_d"]
 const FAR_CELL := 128
+const SHADOW := GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+const NO_SHADOW := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+const ONLY_SHADOW := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 var near_to := 40.0
 var mid_to := 150.0
@@ -31,7 +35,7 @@ func build() -> void:
 	_data = packed.decompress(int(_info.count) * FLOATS * 4, FileAccess.COMPRESSION_GZIP).to_float32_array()
 	var quality: String = Settings.get_value("quality")
 	near_to = {"low": 28.0, "medium": 38.0, "ultra": 62.0}.get(quality, 40.0)
-	mid_to = {"low": 90.0, "medium": 120.0, "ultra": 210.0}.get(quality, 150.0)
+	mid_to = {"low": 90.0, "medium": 120.0, "ultra": 180.0}.get(quality, 125.0)
 	_collect(NATURE + "trees.glb")
 	_collect(NATURE + "plants.glb")
 	_collect(NATURE + "cliffs.glb")
@@ -39,17 +43,20 @@ func build() -> void:
 	for kind: String in _info.kinds:
 		var entry: Dictionary = _info.kinds[kind]
 		if TRUNKS.has(kind):
-			_squares(kind, 0, entry, 0.0, near_to, true)
-			_squares(kind, 1, entry, near_to, mid_to, true)
+			_near_squares(kind, entry)
+			_squares(kind, 1, entry, near_to, mid_to, NO_SHADOW)
+			_squares(kind, 2, entry, 0.0, mid_to, ONLY_SHADOW)     # a light shape of its own throws the shadow
 			_gather(kind, entry, cards)
 		elif STONES.has(kind):
-			_squares(kind, 0, entry, 0.0, 40.0, true)
-			_squares(kind, 1, entry, 40.0, 170.0, false)
+			_squares(kind, 0, entry, 0.0, 40.0, SHADOW)
+			_squares(kind, 1, entry, 40.0, 170.0, NO_SHADOW)
 		elif kind in CLIFFS:
-			_squares(kind, 0, entry, 0.0, 48.0, true)
-			_squares(kind, 1, entry, 48.0, 620.0, false)
+			_squares(kind, 0, entry, 0.0, 48.0, SHADOW)
+			_squares(kind, 1, entry, 48.0, 620.0, NO_SHADOW)
 		else:
-			_squares(kind, 0, entry, 0.0, SMALL[kind], kind != "fern")
+			_squares(kind, 0, entry, 0.0, SMALL[kind][0], SHADOW)
+			if SMALL[kind][1] > SMALL[kind][0]:
+				_squares(kind, 1, entry, SMALL[kind][0], SMALL[kind][1], NO_SHADOW if kind == "fern" else SHADOW)
 	_cards(cards)
 	_solid()
 
@@ -77,11 +84,14 @@ func _material(id: String, from: float, to: float) -> ShaderMaterial:
 	material.set_shader_parameter("far_to", to)
 	material.set_shader_parameter("noise_map", _texture("noise.webp"))
 	match id:
+		"leaf_shadow":
+			material.set_shader_parameter("leaves", _texture("leaves_colour.webp"))
 		"leaf":
-			material.set_shader_parameter("leaves", _texture("leaves.png"))
+			material.set_shader_parameter("leaves", _texture("leaves_colour.webp"))
+			material.set_shader_parameter("details", _texture("leaves_detail.jpg"))
 		"bark":
-			material.set_shader_parameter("colour_map", _texture("bark_colour.webp"))
-			material.set_shader_parameter("detail_map", _texture("bark_detail.webp"))
+			material.set_shader_parameter("colours", _texture("bark_colour.webp"))
+			material.set_shader_parameter("details", _texture("bark_detail.jpg"))
 		"cliff", "rock":
 			material.set_shader_parameter("colours", _texture("ground_colour.webp"))
 			material.set_shader_parameter("details", _texture("ground_detail.jpg"))
@@ -103,12 +113,8 @@ func _multi(mesh: Mesh, buffer: PackedFloat32Array, box: AABB) -> MultiMeshInsta
 	return node
 
 
-func _squares(kind: String, lod: int, entry: Dictionary, from: float, to: float, shadows: bool) -> void:
-	var source: Mesh = _meshes["%s_%d" % [kind, lod]]
-	var mesh: Mesh = source.duplicate()
-	for s in mesh.get_surface_count():
-		var id := "cliff" if kind in CLIFFS else String(source.surface_get_material(s).resource_name)
-		mesh.surface_set_material(s, _material(id, from, to))
+func _squares(kind: String, lod: int, entry: Dictionary, from: float, to: float, shadows: GeometryInstance3D.ShadowCastingSetting) -> void:
+	var mesh := _dressed(kind, lod, from, to)
 	var cell: float = entry.cell
 	var reach := mesh.get_aabb().get_longest_axis_size() * 1.3
 	for square: Array in entry.cells:
@@ -119,9 +125,69 @@ func _squares(kind: String, lod: int, entry: Dictionary, from: float, to: float,
 		var half := box.size.length() * 0.5
 		node.visibility_range_begin = maxf(from - half - 6.0, 0.0)
 		node.visibility_range_end = to + half
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.name = "%s_%d_%d_%d" % [kind, lod, square[0], square[1]]
+		node.cast_shadow = shadows
 		add_child(node)
+
+
+func _dressed(kind: String, lod: int, from: float, to: float) -> Mesh:
+	var source: Mesh = _meshes["%s_%d" % [kind, lod]]
+	var mesh: Mesh = source.duplicate()
+	for s in mesh.get_surface_count():
+		var id := "cliff" if kind in CLIFFS else String(source.surface_get_material(s).resource_name)
+		if lod == 2:
+			id += "_shadow"
+		mesh.surface_set_material(s, _material(id, from, to))
+	return mesh
+
+
+# The near shapes are heavy, so only the trees that are really near exist: each one by itself, so that the view can leave it out.
+const NEAR_CELL := 64.0
+const HALF := 1024.0
+const NEAR_STEP := 3.0
+var _near_grid := {}      # square: list of [kind, first number, count]
+var _near_mesh := {}
+var _near := {}           # number of the plant: node
+var _near_at := Vector3(INF, INF, INF)
+
+
+func _near_squares(kind: String, entry: Dictionary) -> void:
+	_near_mesh[kind] = _dressed(kind, 0, 0.0, near_to)
+	for square: Array in entry.cells:
+		var key := Vector2i(square[0], square[1])
+		if not _near_grid.has(key):
+			_near_grid[key] = []
+		_near_grid[key].append([kind, int(entry.start) + int(square[2]), int(square[3])])
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if not camera or camera.global_position.distance_squared_to(_near_at) < NEAR_STEP * NEAR_STEP:
+		return
+	_near_at = camera.global_position
+	var reach := near_to + NEAR_STEP
+	var wanted := {}
+	var here := Vector2(_near_at.x, _near_at.z) + Vector2(HALF, HALF)      # squares are counted from the corner of the land
+	var low := Vector2i(((here - Vector2(reach, reach)) / NEAR_CELL).floor())
+	var high := Vector2i(((here + Vector2(reach, reach)) / NEAR_CELL).floor())
+	for z in range(low.y, high.y + 1):
+		for x in range(low.x, high.x + 1):
+			for part: Array in _near_grid.get(Vector2i(x, z), []):
+				for n in range(part[1], int(part[1]) + int(part[2])):
+					var i := n * FLOATS
+					if Vector3(_data[i + 3], _data[i + 7], _data[i + 11]).distance_squared_to(_near_at) < reach * reach:
+						wanted[n] = part[0]
+	for n: int in _near.keys():
+		if not wanted.has(n):
+			_near[n].queue_free()
+			_near.erase(n)
+	for n: int in wanted:
+		if not _near.has(n):
+			var mesh: Mesh = _near_mesh[wanted[n]]
+			var buffer := _data.slice(n * FLOATS, (n + 1) * FLOATS)
+			var node := _multi(mesh, buffer, _box(buffer, mesh.get_aabb().get_longest_axis_size() * 1.1))
+			node.cast_shadow = NO_SHADOW
+			_near[n] = node
+			add_child(node)
 
 
 func _box(buffer: PackedFloat32Array, reach: float) -> AABB:
@@ -145,8 +211,9 @@ func _gather(kind: String, entry: Dictionary, cards: Dictionary) -> void:
 		var list: PackedFloat32Array = cards[key]
 		var start := (int(entry.start) + int(square[2])) * FLOATS
 		for i in range(start, start + int(square[3]) * FLOATS, FLOATS):
+			var turn := fposmod(atan2(-_data[i + 8], _data[i]) / TAU, 1.0) * 0.999
 			list.append_array([1.0, 0.0, 0.0, _data[i + 3], 0.0, 1.0, 0.0, _data[i + 7], 0.0, 0.0, 1.0, _data[i + 11],
-				_data[i + 12], float(info.cell), size * _data[i + 14], size * _data[i + 15]])
+				_data[i + 12], float(info.cell) + turn, size * _data[i + 14], size * _data[i + 15]])
 		cards[key] = list
 
 
@@ -161,9 +228,9 @@ func _card_info() -> Dictionary:
 
 func _cards(cards: Dictionary) -> void:
 	var material := _material("card", mid_to, far_to)
-	material.set_shader_parameter("card_colour", load(NATURE + "cards_colour.png"))
-	material.set_shader_parameter("card_normal", load(NATURE + "cards_normal.png"))
-	material.set_shader_parameter("grid", Vector2(_card_info().columns, _card_info().rows))
+	material.set_shader_parameter("card_colour", load(NATURE + "cards_colour.webp"))
+	material.set_shader_parameter("card_normal", load(NATURE + "cards_normal.jpg"))
+	material.set_shader_parameter("grid", Vector2(_card_info().sides, _card_info().rows))
 	var quad := QuadMesh.new()
 	quad.center_offset = Vector3(0.0, 0.5, 0.0)
 	quad.material = material
@@ -174,7 +241,7 @@ func _cards(cards: Dictionary) -> void:
 		var half := box.size.length() * 0.5
 		node.visibility_range_begin = maxf(mid_to - half - 6.0, 0.0)
 		node.visibility_range_end = far_to + half
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.cast_shadow = NO_SHADOW
 		add_child(node)
 
 

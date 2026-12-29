@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cd2sqyaqg2dk8"
-path.bptc="res://.godot/imported/leaves.png-fa5422c856cf39323c4115055d896538.bptc.ctex"
+uid="uid://blii6lf6hhtu"
+path.bptc="res://.godot/imported/cards_colour.webp-7d8ebda7c9938161055d40c77c8abfa7.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://textures/leaves.png"
-dest_files=["res://.godot/imported/leaves.png-fa5422c856cf39323c4115055d896538.bptc.ctex"]
+source_file="res://models/nature/cards_colour.webp"
+dest_files=["res://.godot/imported/cards_colour.webp-7d8ebda7c9938161055d40c77c8abfa7.bptc.ctex"]
 
 [params]
 
@@ -27,8 +27,8 @@ compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-mipmaps/preserve_alpha_test_coverage=false
-mipmaps/alpha_test_threshold=0.5
+mipmaps/preserve_alpha_test_coverage=true
+mipmaps/alpha_test_threshold=0.42
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
