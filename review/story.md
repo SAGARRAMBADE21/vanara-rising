@@ -68,7 +68,7 @@ The rains come and close the roads. Rama waits four months in a cave on the hill
 
 Hanuman goes to him. He does not shame him. He says: you were given back everything by a friend, and that friend is still sitting in a cave. A promise should be kept before anyone has to ask. Sugriva hears it, and it hurts. Lakshmana is already at the gate, with his bowstring sounding like thunder. Tara goes out to meet him when nobody else dares. She admits the fault and asks him to remember how long Sugriva suffered. Lakshmana's anger cools. Sugriva stands up and sends out the call. Nila and Nala will take it to the near hills. Hanuman will take it to the far ones, with three old conches to wake.
 
-**The snow.** In the high pass three shade wolves hunt, blue-grey and nearly silent. They have kept the white Vanaras in their caves all winter. Hanuman drives them off and sounds the first conch. White shapes stand up out of the white slope, one after another.
+**The snow.** In the high pass three shade wolves hunt, blue-grey and nearly silent. They have kept the white Vanaras in their caves through all the months of rain. Hanuman drives them off and sounds the first conch. White shapes stand up out of the white slope, one after another.
 
 **The bear grove.** A horned brute and two raiders have taken the grove where the bears hold their councils. Hanuman gives it back to them. When the second conch sounds, the eldest of the bears comes out to look at him. This is Jambavan, who was old when the hills were young. He says he will come. He looks at Hanuman a little too long and says that he remembers him, small, and much higher up. He won't explain it.
 
@@ -94,7 +94,7 @@ They stand on the southern cliffs in golden light, and there is no more land. Th
 
 On a high ledge sits a vulture as large as a boat, and he has no wings, only scars where wings were. The voices of the Vanaras have carried up to him. They were speaking of Jatayu, how he died for Sita and how fortunate he was to be of use. The old bird is shaking. Who is it, he asks, that speaks of my brother's death? Angada has heard that great voice and climbed up after Hanuman, and he is the one who answers.
 
-He is Sampati. When they were young he and Jatayu raced each other up to the sun. Jatayu began to burn, and Sampati spread his own wings over him. That was the last day he flew. He never learned what became of his brother until now. Hanuman and Angada help him down to the water, and he makes the offering for Jatayu.
+He is Sampati. When they were young he and Jatayu raced each other up to the sun. Jatayu began to burn, and Sampati spread his own wings over him. That was the last day he flew. He never learned what became of his brother until now. Hanuman and Angada help him down to the water, and he makes the offering for Jatayu. Angada wants to go back to his fast. Sampati tells him to end it.
 
 Then he looks south. A vulture's eyes don't grow old. A hundred yojanas out, he says, there is an island with a city on it, and she is there. He lets Hanuman see what he sees.
 
@@ -145,7 +145,7 @@ Here the game ends, and the next book begins.
 | `ch5_mouth` | ch5 `mouth` | end | Angada, Jambavan, Hanuman | Thirst, wet wings, hand in hand into the dark |
 | `ch5_after_watcher` | ch5 `watcher` | end | Hanuman, narrator | Pity for the guardian. Light ahead |
 | `ch5_swayamprabha` | ch5 `ascetic` | talk | Swayamprabha, Hanuman | Food first. Maya and Hema. Close your eyes |
-| `ch6_sampati` | ch6 `sampati` | talk | Sampati, Hanuman, Angada | A brother's death, burned wings, where Sita is |
+| `ch6_sampati` | ch6 `sampati` | talk | Sampati, Hanuman, Angada, narrator | A brother's death, burned wings, where Sita is |
 | `ch6_vision` | ch6 `vision` | start | Sita, rakshasi, narrator | Sita's calm. Nobody sees Hanuman |
 | `ch6_wings` | ch6 `wings` | talk | Sampati, Hanuman | The promise is kept, and he flies |
 | `ch7_council` | ch7 `council` | talk | Angada, Jambavan, Nila | Who can cross? Hanuman is silent |
@@ -174,7 +174,7 @@ The numbers are the sargas (cantos) of the Kishkindha Kand in the common text of
 - Sugriva gives the order to gather the army first to Nila, and Hanuman then sends out many messengers (29, 37). Here Hanuman carries the call to the far places himself.
 - In the source Sampati comes upon the fasting party, Angada has him helped down and tells him of Jatayu (56, 57). Here Hanuman climbs up and finds him, and Angada follows.
 
-**Changed order, place or time**
+**Changed order, place, time or person**
 
 - Hanuman first comes to Rama and Lakshmana disguised as an ascetic, then carries them to Sugriva on his back (3, 4). Here he meets them as himself, after a fight.
 - The vow before the fire comes first (5), and the proof with the bones and the seven trees comes much later (11, 12). The game turns this round, so that the chapter ends with the vow. The jewels are shown after the vow, as in the source (6).
@@ -182,6 +182,11 @@ The numbers are the sargas (cantos) of the Kishkindha Kand in the common text of
 - Lakshmana's anger and Tara's answer fill several sargas (31 to 36). The game gives them a few lines.
 - In the source the last of the month passes while the party is inside the cave (52, 53). Here it has run out before they find the cave.
 - The first duel happens between chapters 1 and 2 and is only told.
+- In the source Vali's body is burned with full honours first (25), and only then is Sugriva crowned (26). Here the crowning follows in the same night, and the funeral is not shown.
+- Vali's last speech in the source is advice to Angada (22). Here his last words are to Sugriva.
+- Sampati tells where Sita is and then makes the offering for his brother (58). Here the offering comes first.
+- In the source it is Hanuman who sees the wet birds and understands that there must be water (50). Here Jambavan does.
+- Sugriva and Hanuman have long known Jambavan in the source. Sugriva sends for him as one of the elders (29). Here Hanuman first meets him in the bear grove.
 
 **Shortened or left out**
 
