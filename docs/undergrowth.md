@@ -66,13 +66,16 @@ Keep scans and previews outside the game.
 ```sh
 src=art-source/scans/undergrowth
 /tmp/blender/run.sh -b -t 2 --python-exit-code 1 --python "$src/build.py" -- /tmp/scans
-/tmp/blender/run.sh -b -t 2 --python-exit-code 1 --python "$src/look.py" -- build/undergrowth fern_02_b stream_bank
+flock /tmp/render.lock /tmp/blender/run.sh -b -t 2 --python-exit-code 1 --python "$src/look.py" -- build/undergrowth fern_02_b stream_bank
 ```
 
-Omit IDs to render every piece and community. Use `--resume` with an unchanged
+Omit IDs to render every piece and community. Use `--level 0`, `--level 1` or
+`--level 2` to inspect one level. Use `--resume` with an unchanged
 build to skip existing pictures. For a changed mesh, atlas or recipe, render
-the affected IDs again without that flag. The script takes an exclusive
-`flock` on `/tmp/render.lock` per render. Leave the outer command unlocked.
+the affected IDs again without that flag. Keep the outer `flock` so queued
+jobs wait before Blender loads. On a shared machine, run one ID per command
+with `--resume` to share the studio backgrounds and let other jobs run
+between IDs.
 
 Compare `<id>/<level>_<distance>m.png` across levels 0, 1 and 2. Each picture
 is 960 × 540, rendered with CPU Cycles, 48 samples with adaptive sampling,

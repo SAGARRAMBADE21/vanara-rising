@@ -1,6 +1,5 @@
 """Render the exported undergrowth. See docs/undergrowth.md for commands."""
 import argparse
-import fcntl
 import json
 import math
 from pathlib import Path
@@ -117,7 +116,7 @@ def studio():
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.compression = 15
     scene.world = bpy.data.worlds.new("Open sky")
-    scene.world.color = (.55, .67, .83)
+    scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.58, .68, .8, 1)
     scene.world.cycles.sampling_method = "NONE"
     bpy.ops.object.light_add(type="SUN")
     sun = bpy.context.object
@@ -220,9 +219,7 @@ def frame(camera, person, distance, radius, height, patch):
 
 def render(scene, path):
     scene.render.filepath = str(path)
-    with open("/tmp/render.lock", "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        bpy.ops.render.render(write_still=True)
+    bpy.ops.render.render(write_still=True)
 
 
 def read_pixels(path):
@@ -273,6 +270,7 @@ def main():
     parser.add_argument("names", nargs="*")
     parser.add_argument("--assets", type=Path, default=ASSETS)
     parser.add_argument("--resume", action="store_true", help="skip finished frames in the same build")
+    parser.add_argument("--level", type=int, choices=range(3), help="render a single detail level")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     folder = args.assets.resolve()
     pieces = json.loads((folder / "undergrowth.json").read_text())
@@ -288,7 +286,7 @@ def main():
         height = max(pieces[key]["height"] * size for key, _, _, size, _ in layout)
         directory = args.out.resolve() / name
         directory.mkdir(parents=True, exist_ok=True)
-        for level in range(3):
+        for level in range(3) if args.level is None else [args.level]:
             paths = {d: directory / f"{level}_{d}m.png" for d in DISTANCES}
             pending = [d for d in DISTANCES if not args.resume or not paths[d].is_file()]
             if not pending:
@@ -298,7 +296,8 @@ def main():
                     if distance != 1.5 and distance not in plates:
                         frame(scene.camera, person, distance, radius, height, patch)
                         plate = directory.parent / f"studio_{distance}m.png"
-                        render(scene, plate)
+                        if not args.resume or not plate.is_file():
+                            render(scene, plate)
                         plates[distance] = read_pixels(plate)
             group = []
             for key, x, y, size, turn in layout:
