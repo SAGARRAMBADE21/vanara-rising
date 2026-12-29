@@ -11,6 +11,7 @@ from scipy import ndimage as nd
 
 sys.path.insert(0, str(Path(__file__).parent))
 import layout as L
+from rivers import rivers_cut
 
 OUT = Path(__file__).resolve().parents[2] / "game/world/terrain"
 DRAFT = "--draft" in sys.argv      # half resolution, for trying out the layout
@@ -102,6 +103,39 @@ keep = np.maximum(keep, bump(-320, -90, 90, 90))     # the great forest lies in 
 h += bump(-330, -90, 110, 80) * noise(64, 171, 3, 0.45) * 7
 peaks = smooth(-0.05, 0.42, noise(210, 131, 3, 0.45, warp=warp)) * (0.55 + 0.6 * np.clip(noise(120, 151, 4, 0.5, ridged=True, warp=warp), 0, 1))
 h += peaks * 105 * (1 - keep) * inland * (1 - bump(500, 50, 100, 60))
+# The hills so far are only a wish for how high the land should be. Now it rises to that while rain and rivers cut it, so that
+# ridges, spurs and valleys belong together. Trails, places and water stay where they are and are what the valleys drain to.
+def carve_land(h):
+    wish = nd.gaussian_filter(h, 10 / STEP)
+    low = lambda a, m: np.asarray(Image.fromarray(a.astype(np.float32)).resize((m, m), Image.BICUBIC))
+    small = low(wish, 513)
+    floor = nd.gaussian_filter(nd.grey_erosion(small, size=(45, 45)), 12)
+    floor = np.minimum(floor, small)
+    water = np.zeros((N, N), np.float32)
+    for name, (pts, half) in L.RIVERS.items():
+        water = np.maximum(water, 1 - smooth(half + 4, half + 8, path_field(L.spline(pts, 9, 4.5, len(name)))[0]))
+    for x, z, level, r in L.LAKES:
+        water = np.maximum(water, bump(x, z, r, 10))
+    hold = np.maximum(np.maximum(water, keep > 0.55), Z > 760).astype(np.float32)
+    rise = np.maximum(small - floor, 0)
+    now = floor + rise * 0.25
+    for m, rounds in ((513, 70), (1025, 14)):
+        f = low(hold, m) > 0.5
+        f[0, :] = f[-1, :] = f[:, 0] = f[:, -1] = True
+        goal, bottom = low(small, m), low(floor, m)
+        now = np.where(f, goal, np.maximum(low(now, m), bottom) + np.random.default_rng(m).random((m, m)).astype(np.float32) * 1.5)
+        cell = L.SIZE / (m - 1)
+        now = rivers_cut(now, low(rise, m) * 0.10, f, cell, rounds, 0.030, 0.12)
+        tall = nd.gaussian_filter(np.maximum(now - bottom, 0), 70 / cell) + 1
+        now = np.where(f, goal, bottom + np.maximum(now - bottom, 0) * np.clip((nd.gaussian_filter(np.maximum(goal - bottom, 0), 70 / cell) + 1) / tall, 0.3, 4.0))
+    out = low(now, N)
+    w = nd.gaussian_filter(np.clip(keep * 1.6 - 0.2, 0, 1), 14 / STEP)
+    w = np.maximum(w, smooth(700, 790, Z))
+    return h * w + (out + fine * 1.6 + noise(17, 63, 2) * 0.7) * (1 - w)
+
+
+h = carve_land(h)
+print("rivers cut the hills", round(time.time() - t0, 1))
 # Rock pillars and tables of the red cliffs.
 mesa = noise(74, 71, 2, 0.4)
 region = bump(500, 50, 90, 90)
@@ -113,7 +147,7 @@ part = h / step + fine * 0.35 - level
 terraced = (level + smooth(0.5, 0.95, part) - fine * 0.35) * step
 gz, gx = np.gradient(nd.gaussian_filter(h, 5 / STEP), STEP)
 steep = smooth(0.42, 0.95, np.hypot(gx, gz))
-rocky = np.clip(region + smooth(60, 105, city) * (1 - smooth(200, 300, city)) + vindhya * 0.8 + rim * 0.5 + bump(-600, -440, 80, 60) + bump(-520, 20, 60, 40) + peaks * 0.9, 0, 1) * steep
+rocky = np.clip(region + smooth(60, 105, city) * (1 - smooth(200, 300, city)) + vindhya * 0.8 + rim * 0.5 + bump(-600, -440, 80, 60) + bump(-520, 20, 60, 40) + peaks * 0.2, 0, 1) * steep
 h = h * (1 - rocky * 0.72) + terraced * rocky * 0.72
 # Sea.
 coast = 772 + hills * 46 - bump(486, 604, 60, 200) * -46
@@ -242,7 +276,8 @@ if not DRAFT:
     np.savez(Path(__file__).parent / "terrain_cache.npz", h=h.astype(np.float32), slope=slope.astype(np.float16), trail=trail.astype(np.float16), woods=woods.astype(np.float16), sand=sand.astype(np.float16), snow=snow.astype(np.float16), wet=wet.astype(np.float16), flat=flat.astype(np.float16))
 
 # A shaded picture for checking, when a path is given.
-if len(sys.argv) < 2:
+picture = next((a for a in sys.argv[1:] if not a.startswith("--")), None)
+if not picture:
     sys.exit()
 sun = np.array([-0.55, 0.62, -0.56])
 lit = np.clip(n @ sun, 0, 1)[..., None] * 0.85 + 0.2
@@ -251,7 +286,7 @@ col = col * (1 - woods[..., None]) + np.array([.14, .28, .11]) * woods[..., None
 for m, c in ((sand, [.62, .56, .44]), (trail, [.6, .47, .3]), (snow, [.93, .95, 1])):
     col = col * (1 - m[..., None]) + np.array(c) * m[..., None]
 col = np.where((h < surface - .05)[..., None] | (h < 0)[..., None], [.16, .36, .46], col) * lit
-Image.fromarray(np.clip(col * 255, 0, 255).astype(np.uint8)).resize((1400, 1400), Image.LANCZOS).save(Path(sys.argv[1]), quality=88)
+Image.fromarray(np.clip(col * 255, 0, 255).astype(np.uint8)).resize((1400, 1400), Image.LANCZOS).save(Path(picture), quality=88)
 print("done", round(time.time() - t0, 1))
 for k, v in L.PLACES.items():
     if abs(places[k][1] - v[2]) > 2.5:
