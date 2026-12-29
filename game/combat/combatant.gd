@@ -193,7 +193,7 @@ func _physics_process(_delta: float) -> void:
 	if _next_age >= 0:
 		_guard_held = _next_held
 		if can_act():
-			_guard_age = _next_age
+			_guard_age = mini(_guard_age, _next_age)
 		_next_age = -1
 	_guard_age = mini(_guard_age + 1, LONG_AGO)
 	_dodge_age = mini(_dodge_age + 1, LONG_AGO)

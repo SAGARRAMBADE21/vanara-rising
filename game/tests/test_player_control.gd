@@ -256,7 +256,42 @@ func staggered_guard() -> void:
 		await ticks(left + 2)
 		check(mine.can_act() and strike(enemy, blow(5.0)) == &"blocked", "pressed %d ticks before a stagger ends: a guard without a counter" % left)
 		enemy.combatant.revive()
+	# In the air the guard rises only when he lands, so the stagger may be over before it. Without one the press counts.
+	for row: Array in [[0, 6, &"parried", &"parried"], [0, 9, &"parried", &"parried"], [0, 12, &"blocked", &"hit"],
+			[2, 6, &"blocked", &"hit"], [3, 6, &"blocked", &"hit"]]:
+		for held in [true, false]:
+			await air_guard(row[0], row[1], held)
+			var result := strike(enemy, blow(5.0))
+			check(result == row[2 if held else 3], "pressed in the air with %d ticks of stagger left, struck at age %d, held %s: %s" % [row[0], row[1], held, result])
+			enemy.combatant.revive()
 	enemy.free()
+
+
+## Presses guard so shortly before he lands that he stands again when the press is `age` ticks old.
+func air_guard(stagger_left: int, age: int, held: bool) -> void:
+	await fresh()
+	await tap("jump", 2)
+	while player.is_on_floor():
+		await physics_frame
+	var ticks_in_air := 0
+	while not player.is_on_floor():
+		await physics_frame
+		ticks_in_air += 1
+	await fresh()
+	await tap("jump", 2)
+	while player.is_on_floor():
+		await physics_frame
+	await ticks(ticks_in_air - age - 1)
+	Input.action_press("guard")
+	await ticks(1)
+	if stagger_left:
+		mine.stagger((stagger_left + 1) / 60.0)
+	await ticks(1)
+	check(player.get(&"_age")[&"guard"] == 0 and mine.is_staggered() == (stagger_left > 0) and not player.is_on_floor(), "guard pressed in the air")
+	if not held:
+		Input.action_release("guard")
+	await ticks(age)
+	check(player.is_on_floor() and mine.can_act() and player.get(&"_age")[&"guard"] == age, "he has landed, press %d ticks old" % player.get(&"_age")[&"guard"])
 
 
 ## 4 m around the body, wherever the hand is.

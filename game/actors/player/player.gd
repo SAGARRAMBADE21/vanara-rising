@@ -502,9 +502,10 @@ func _update_guard() -> void:
 ## counter window, but no block.
 func _raise_late_guard() -> void:
 	if _can_guard() and (_guard_fresh or _held[&"guard"] and not _guard_up):
-		_guard_fresh = false
 		_guard_up = _held[&"guard"]
-		_combatant.guard_next(_guard_up, _age[&"guard"])
+		# A press during a stagger opens no counter, however soon the guard rises after it.
+		_combatant.guard_next(_guard_up, _age[&"guard"] if _guard_fresh else LONG_AGO)
+		_guard_fresh = false
 
 
 func _begin_dodge() -> void:
