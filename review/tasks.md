@@ -38,8 +38,18 @@ From `vr-cinematics`, player:
 - `vr-places`, `vr-allies`: put people of a place and crowds into the group `hidden_in_cinematics`, or Rama and Sugriva stand there twice.
 - `vr-interface`: read `pause` in `_unhandled_input` (a hold on it skips a cinematic, a tap still opens the menu), and hide the HUD and the mouse pointer between `cinematic_started` and `cinematic_finished`.
 
+From Places:
+
+- Player: the fall limit `y = -120` must not hold in the cave, whose floor is near -300 (for example only when `y > -150` a moment before, or below -330).
+- Main: `opening` belongs before `Quests.start()` in a new game, and `ending` after `game_completed`. Neither has a place, so Places does not ask for them. Main also calls `Places.build(world)`, turns the player into Sugriva for `vali_duel`, and starts the flight in step `flight`.
+- Enemies: emit `encounter_cleared(&"vali_duel")` only after `cinematic_finished(&"vali_arrow")`, or Vali's last words begin before the arrow. Places asks for the cinematic when it hears `story_event(&"vali_arrow")` in the duel.
+- Enemies: a fight that a `clear` step names should start only while that step is current, or a walk past the duel ground in chapter 1 starts the duel. Fights that no step names can start at any time.
+- Allies: the `tiger` animal has no `interact_id` of its own. Places owns the spot where Hanuman uses it.
+- Story: step `ch5_cave/mouth` has the mood `cave`, which has no sun, while the player still walks over the open hills. `golden` would fit until the player is inside; the travel into the cave asks for `cave`.
+
 ## Contract changes
 
 - Combat: `docs/contracts.md` now says how to build a fighter, the methods of `Combatant` (with the new signal `pushed`), the keys of `receive(hit)` and of `combat_outcome`, and that `StrikeExecutor` emits it. Nothing that was there changed.
+- Places: the format of `places.json` and what Places listens to are now in `docs/contracts.md`.
 - Added: the world as the others see it, Places, Cinematics, Flight, Allies and animals, Props, and the signal `cinematic_requested(id)`.
 - Cinematics: `docs/contracts.md` now has the file format, skipping, `abort()`, and the group `hidden_in_cinematics`.
