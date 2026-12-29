@@ -318,16 +318,29 @@ func _off_the_edge(flat: Vector3) -> Vector3:
 
 func _ground_ahead(way: Vector3) -> bool:
 	var reach: Vector3 = way.normalized() * (data.radius + 0.45)
-	if _ground_at(global_position + reach) and _ground_at(global_position + reach * 0.5):
+	return _ground_or_wall(reach * 0.5) and _ground_or_wall(reach)
+
+
+func _ground_or_wall(offset: Vector3) -> bool:
+	if _ground_at(global_position + offset):
 		return true
 	# Rising ground can hide the start of the ray. That is a wall, not a drop.
 	var middle: Vector3 = global_position + Vector3.UP * data.height * 0.5
-	return not ray(middle, middle + reach, EnemySenses.WALLS).is_empty()
+	var start := global_position + offset + Vector3.UP * _rise(offset.length())
+	return not ray(middle, start, EnemySenses.WALLS).is_empty()
+
+
+## How much higher than its feet the ground can be at this distance and still be climbed. Whatever is above that,
+## or above its head, is a roof.
+func _rise(distance: float) -> float:
+	var step: float = data.radius * (1.0 - cos(floor_max_angle))  # The round foot of the capsule goes up this much.
+	return minf(distance * tan(floor_max_angle) + step, data.height)
 
 
 ## Whether there is ground to stand on here, measured from where it last stood and not from where it is falling.
 func _ground_at(point: Vector3) -> bool:
-	var hit := ray(point + Vector3.UP * 2.0, Vector3(point.x, _floor_y - DEEPEST_DROP, point.z), EnemySenses.WALLS)
+	var start := point + Vector3.UP * _rise(flat_distance(point))
+	var hit := ray(start, Vector3(point.x, _floor_y - DEEPEST_DROP, point.z), EnemySenses.WALLS)
 	return not hit.is_empty() and (hit.position.y > _floor_y - 0.5 or hit.normal.angle_to(Vector3.UP) <= floor_max_angle)
 
 
