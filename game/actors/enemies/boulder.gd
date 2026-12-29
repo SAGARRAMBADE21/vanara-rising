@@ -5,13 +5,13 @@ const PLAYER := 2
 const ENEMY := 4
 const SPEED := 19.0
 const GRAVITY := 9.8
-const DAMAGE := 24.0
 const MAX_FLIGHT := 4.0
 
 var _source: CharacterBody3D
 var _target: CharacterBody3D
 var _returned := false
 var _elapsed := 0.0
+var _tick := 0
 
 func _ready() -> void:
     Events.player_kneeling.connect(queue_free)
@@ -22,6 +22,7 @@ func launch(thrower: CharacterBody3D, target: CharacterBody3D) -> void:
     _source = thrower
     _target = target
     _returned = false
+    _tick = 0
     _aim()
     reset_physics_interpolation()
     set_physics_process(true)
@@ -35,12 +36,20 @@ func _aim() -> void:
     velocity = offset / duration + Vector3.UP * (0.5 * GRAVITY * duration)
 
 func _physics_process(delta: float) -> void:
+    _tick += 1
     _elapsed += delta
     if is_queued_for_deletion() or _elapsed > MAX_FLIGHT or not _present(_source) or not _present(_target):
         queue_free()
         return
     var fall := Vector3.DOWN * GRAVITY * delta
     var collision := move_and_collide((velocity + fall * 0.5) * delta)
+    # Retain world collisions and spend the rest of this tick's travel past bystanders.
+    while _returned and collision and collision.get_collider() != _target:
+        var body := collision.get_collider() as PhysicsBody3D
+        if not body or body.collision_layer & WORLD:
+            break
+        add_collision_exception_with(body)
+        collision = move_and_collide(collision.get_remainder())
     velocity += fall
     $Rock.rotate_x(5.0 * delta)
     if not collision:
@@ -56,21 +65,29 @@ func _physics_process(delta: float) -> void:
             return
     queue_free()
 
-func _present(actor: CharacterBody3D) -> bool:
+func _present(actor: Variant) -> bool:
     return is_instance_valid(actor) and actor.is_inside_tree() and not actor.is_queued_for_deletion()
 
 func _impact() -> StringName:
+    var strike := AttackDef.new()
+    strike.id = &"boulder"
+    strike.heavy = true
+    strike.parryable = not _returned
+    strike.damage = 24.0
+    strike.poise = 30.0
+    strike.knockback = 6.0
+    var target: Combatant = _target.get_combatant()
     var hit := {
-        "attacker": _source, "attacker_id": _source.get_instance_id(),
-        "target_id": _target.get_instance_id(), "strike": &"boulder",
-        "tick": Engine.get_physics_frames(), "position": global_position,
-        "direction": velocity.normalized(), "surface": &"body", "heavy": true,
-        "parryable": not _returned, "damage": DAMAGE, "poise": 30.0, "knockback": 6.0,
+        "attacker": _source.get_combatant(), "strike": strike,
+        "damage": strike.damage, "position": global_position,
     }
-    var result: StringName = _target.get_combatant().receive(hit)
-    Events.combat_outcome.emit({
-        "attacker_id": hit.attacker_id, "target_id": hit.target_id, "strike": hit.strike,
-        "tick": hit.tick, "position": hit.position, "surface": hit.surface, "result": result,
-        "damage": DAMAGE if result == &"hit" else 0.0, "heavy": hit.heavy,
-    })
+    var outcome := {
+        "attacker_id": _source.get_instance_id(), "target_id": _target.get_instance_id(),
+        "strike": strike.id, "tick": _tick, "position": global_position,
+        "surface": target.surface, "heavy": strike.heavy,
+    }
+    var result := target.receive(hit)
+    outcome.result = result
+    outcome.damage = hit.damage if result == &"hit" else 0.0
+    Events.combat_outcome.emit(outcome)
     return result

@@ -17,6 +17,8 @@ func _fighter(layer: int, point: Vector3) -> CharacterBody3D:
     var actor := load("res://tests/fixtures/enemy_spawner/fighter.gd").new() as CharacterBody3D
     actor.collision_layer = layer
     actor.position = point
+    if layer == 2:
+        actor.rotation.y = PI
     var collider := CollisionShape3D.new()
     collider.shape = CapsuleShape3D.new()
     collider.position.y = 1.0
@@ -26,13 +28,24 @@ func _fighter(layer: int, point: Vector3) -> CharacterBody3D:
 
 func _throw() -> CharacterBody3D:
     outcomes.clear()
-    player.hits.clear()
-    boss.hits.clear()
+    player.combatant.revive()
+    boss.combatant.revive()
     var stone = scene.instantiate()
     root.add_child(stone)
     stone.global_position = boss.global_position + Vector3.UP * 2
     stone.launch(boss, player)
     return stone
+
+func _defend(stone: CharacterBody3D, dodge := false) -> void:
+    # Wait for the incoming stone to enter the nine-tick counter window.
+    for tick in 20:
+        await physics_frame
+        if stone.global_position.z < -4.0:
+            break
+    if dodge:
+        player.combatant.start_dodge()
+    else:
+        player.combatant.set_guard(true)
 
 func _wait_for_impact(stone: CharacterBody3D) -> void:
     for tick in 100:
@@ -47,24 +60,35 @@ func _initialize() -> void:
     var events := root.get_node("Events")
     events.combat_outcome.connect(func(outcome): outcomes.append(outcome))
     boss = _fighter(4, Vector3.ZERO)
+    boss.combatant.surface = &"armor"
     player = _fighter(2, Vector3(0, 0, -6))
     await physics_frame
     for result in [&"hit", &"blocked", &"dodged", &"ignored"]:
-        player.response = result
-        await _wait_for_impact(_throw())
-        _check(player.hits.size() == 1 and boss.hits.is_empty(), str(result) + " consumes projectile")
+        var stone := _throw()
+        player.combatant.immune = result == &"ignored"
+        if result == &"blocked":
+            player.combatant.set_guard(true)
+        elif result == &"dodged":
+            await _defend(stone, true)
+        await _wait_for_impact(stone)
+        _check(player.combatant.health == (76 if result == &"hit" else 100) and
+            boss.combatant.health == 100, str(result) + " consumes projectile")
         _check(outcomes.size() == 1 and outcomes[0].result == result and
             (outcomes[0].damage > 0) == (result == &"hit"), str(result) + " outcome")
 
-    player.response = &"parried"
+    player.combatant.immune = false
+    var bystander = _fighter(4, Vector3(1, 0, -3))
     var counter := _throw()
     boss.position.x = 2.0
+    await _defend(counter)
     await _wait_for_impact(counter)
-    _check(player.hits.size() == 1 and player.hits[0].parryable, "counterable incoming hit")
-    _check(boss.hits.size() == 1 and boss.hits[0].attacker == player and
-        not boss.hits[0].parryable and boss.hits[0].damage > 0, "counter follows moved thrower")
+    _check(player.combatant.health == 100 and boss.combatant.is_staggered(), "counter staggers thrower")
+    _check(boss.combatant.health == 76, "counter follows moved thrower")
     _check(outcomes.size() == 2 and outcomes[0].result == &"parried" and
-        outcomes[1].target_id == boss.get_instance_id() and outcomes[1].result == &"hit", "both outcomes")
+        outcomes[1].target_id == boss.get_instance_id() and outcomes[1].result == &"hit" and
+        outcomes[1].attacker_id == player.get_instance_id() and outcomes[1].surface == &"armor" and
+        outcomes[1].strike == &"boulder" and outcomes[1].damage == 24, "both outcomes")
+    _check(bystander.combatant.health == 100 and boss.combatant.health == 76, "return passes through another enemy")
     boss.position.x = 0.0
 
     var wall := StaticBody3D.new()
@@ -74,10 +98,15 @@ func _initialize() -> void:
     shape.shape = box
     wall.add_child(shape)
     wall.position.z = -3.0
+    var obstructed := _throw()
+    await _defend(obstructed)
     root.add_child(wall)
+    await _wait_for_impact(obstructed)
+    _check(outcomes.size() == 1 and outcomes[0].result == &"parried" and
+        boss.combatant.health == 100, "wall stops returning boulder")
     await physics_frame
     await _wait_for_impact(_throw())
-    _check(player.hits.is_empty() and outcomes.is_empty(), "thin world obstacle blocks throw")
+    _check(outcomes.is_empty(), "thin world obstacle blocks throw")
     wall.queue_free()
     await process_frame
     var missed := _throw()
@@ -89,11 +118,18 @@ func _initialize() -> void:
     var cancelled := _throw()
     events.player_kneeling.emit()
     await _wait_for_impact(cancelled)
-    _check(player.hits.is_empty(), "kneeling clears projectiles")
+    _check(outcomes.is_empty(), "kneeling clears projectiles")
     var orphan := _throw()
-    boss.queue_free()
-    await _wait_for_impact(orphan)
-    _check(player.hits.is_empty(), "removed thrower cancels projectile")
+    boss.free()
+    await physics_frame
+    await physics_frame
+    _check(not is_instance_valid(orphan) or orphan.is_queued_for_deletion(), "freed thrower cancels projectile")
+    boss = _fighter(4, Vector3.ZERO)
+    var lost := _throw()
+    player.free()
+    await physics_frame
+    await physics_frame
+    _check(not is_instance_valid(lost) or lost.is_queued_for_deletion(), "freed target cancels projectile")
     if failures == 0:
         print("OK enemy_boulder ", checks)
     quit(int(failures > 0))
