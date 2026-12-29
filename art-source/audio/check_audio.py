@@ -43,12 +43,12 @@ def check_wav(path, kind):
                 raise ValueError("expected 32 kHz mono or stereo")
             low, high = LOOPS[kind]
             if not low * sr <= frames <= high * sr:
-                raise ValueError(f"{frames / sr:.3f} s outside {low}–{high} s")
+                raise ValueError(f"{frames / sr:.5f} s outside {low}–{high} s")
         raw = wav.readframes(frames)
     if not frames or len(raw) != frames * 2 * channels:
         raise ValueError("empty or truncated WAV")
     samples = np.frombuffer(raw, dtype="<i2").reshape(-1, channels)
-    if samples.min() == -32768 or samples.max() == 32767:
+    if samples.min() <= -32767 or samples.max() == 32767:
         raise ValueError("clipping at full scale")
     if kind in LOOPS:
         if seam_click(samples, sr):
