@@ -19,6 +19,66 @@
       350
     ]
   },
+  "namaqualand_cliff_02": {
+    "hull": 390,
+    "pictures": {
+      "arm": 2048,
+      "colour": 2048,
+      "normal": 2048
+    },
+    "size": [
+      20.22137,
+      7.97384,
+      7.44366
+    ],
+    "suits": "wall",
+    "triangles": [
+      25000,
+      6000,
+      1500,
+      350
+    ]
+  },
+  "rock_face_01": {
+    "hull": 390,
+    "pictures": {
+      "arm": 2048,
+      "colour": 2048,
+      "normal": 2048
+    },
+    "size": [
+      4.95351,
+      3.56405,
+      4.03479
+    ],
+    "suits": "wall",
+    "triangles": [
+      22826,
+      6000,
+      1500,
+      350
+    ]
+  },
+  "rock_face_02": {
+    "hull": 390,
+    "pictures": {
+      "arm": 2048,
+      "colour": 2048,
+      "normal": 2048
+    },
+    "size": [
+      2.71279,
+      2.4717,
+      2.26977
+    ],
+    "suits": "wall",
+    "triangles": [
+      25000,
+      6000,
+      1500,
+      350
+    ]
+  },
   "rock_moss_set_01_01": {
     "hull": 390,
     "pictures": {
