@@ -77,7 +77,7 @@ Models never move the body. The controller owns all movement.
 ## Combat
 
 - `Combatant` (`res://combat/combatant.gd`, a `Node` child of each `CharacterBody3D`) owns live health, stamina, poise, guard and invulnerability. Teams: `&"vanara"`, `&"rakshasa"`, `&"duel"`.
-- `AttackDef` (`res://combat/attack_def.gd`, a `Resource`) is shared, never changed at run time. Fields: `id`, `windup`, `active`, `recovery` (in ticks), `damage`, `stamina`, `reach`, `radius`, `knockback`, `poise`, `heavy`, `parryable`, `anim`, `lunge`.
+- `AttackDef` (`res://combat/attack_def.gd`, a `Resource`) is shared, never changed at run time. Fields: `id`, `windup`, `active`, `recovery` (in ticks), `damage`, `stamina`, `reach`, `radius`, `from_body`, `knockback`, `poise`, `heavy`, `parryable`, `anim`, `lunge`.
 - `StrikeWindow` (`res://combat/strike_window.gd`) is the framework's template, half-open window with one claim per target.
 - `StrikeExecutor` (`res://combat/strike_executor.gd`) is used by the player **and** by enemies: `start(def: AttackDef) -> bool`, `cancel()`, `tick()`, `busy() -> bool`, `phase() -> StringName` (`&"idle"`, `&"windup"`, `&"active"`, `&"recovery"`), signals `phase_changed(phase)` and `landed(outcome)`.
 - `Combatant.receive(hit: Dictionary) -> StringName` answers `&"ignored"`, `&"dodged"`, `&"parried"`, `&"blocked"` or `&"hit"`, resolved in that order.
@@ -101,13 +101,14 @@ executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, Ch
 - `start()` plays `def.anim` and takes `def.stamina` once. It answers `false` while busy, staggered or defeated, or with too little stamina. `cancel()` also stops the animation. A stagger or a defeat ends the strike by itself, and the controller shows `hit` or `down`.
 - `executor.power` (1.0) multiplies the damage: stronger gada, charged blow.
 - `reach` goes from the hand to the middle of the striking sphere, `radius` is its size. `lunge` is in metres and `knockback` in metres per second. The controller applies both.
-- A strike touches bodies and `Area3D` hurtboxes on layers 2, 3 and 4. A hurtbox is a child of its body. Keep other areas (sight, interact) off those layers. A ground shock is a strike with a wide `radius`.
+- A strike touches bodies and `Area3D` hurtboxes on layers 2, 3 and 4. A hurtbox is a child of its body. Keep other areas (sight, interact) off those layers. A ground shock is a strike with a wide `radius` and `from_body = true`: `reach` then goes from the middle of the body instead of the hand, so 0 puts the sphere right around it.
 
 ### Combatant
 
 - `health`, `stamina`, `poise`: read them, change them through the methods.
 - `heal(amount)`, `spend_stamina(amount) -> bool` (all or nothing), `stagger(seconds)`, `revive()` (full, clears every clock, also after a defeat).
-- `set_guard(held)`: safe to call each tick, only the press opens the counter window. `is_guarding()`.
+- `set_guard(held, age = 0)`: safe to call each tick, only the press opens the counter window. When the guard rises later than the button went down, `age` says how many ticks later, and only the rest of the window opens. `is_guarding()`.
+- `clear_windows()`: ends a dodge and a counter window at once, for a teleport or a cut.
 - `start_dodge()`: starts the clock, tick 0 is this tick, invulnerable on ticks 2 to 14. The controller moves the body and pays the stamina.
 - `immune = true`: every hit is `ignored` (cinematics, kneeling, a boss changing phase).
 - `can_act()`, `is_staggered()`, `is_defeated()`.
@@ -136,10 +137,13 @@ executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, Ch
 
 ## The player's scene
 
-`res://actors/player/player.tscn`, script `Player`, a `CharacterBody3D` on layer 2 in the groups `player`, `combatant` and `saved`. The camera is its child `CameraRig`. He walks on layers 1 and 7, enemies on layer 3 stop him, allies do not. He climbs bodies on layer 7 only.
+`res://actors/player/player.tscn`, a `CharacterBody3D` (no `class_name`, find him through the group `player`) on layer 2 in the groups `player`, `combatant` and `saved`. The camera is its child `CameraRig`. He walks on layers 1 and 7, enemies on layer 3 stop him, allies do not. He climbs bodies on layer 7 only, and not through a layer 1 wall that stands more than 5 cm in front of one.
 
 - `setup(character)`: `&"hanuman"` or `&"sugriva"`, with full health.
-- `set_control(enabled)`: for dialogue and cinematics. Without control he stops and is `immune`. A button that is still down when control returns has to be let go first.
+- `set_control(enabled)`: for dialogue and cinematics. Without control he is `immune`, and strike, roll, leap and plunge end at once: no blow lands any more, he moves no further sideways, falls straight down and the field of view goes back. On a wall he holds on, and a step over its top edge that has begun is finished.
+- When control returns, or the game goes on after a pause, movement and sprint go on if their keys are still down. Every other button that is down at that moment has to be let go and pressed again. A press after that moment counts at once.
+- Counter: the 0 to 9 ticks count from the press of guard, also when the press came during a strike and the guard could only rise after it. A guard still held after a strike or a stagger comes back, without a new counter.
+- A strike turns to the locked enemy at any distance, without a lock to the nearest within 4 m. The lunge carries him about 2 m, so a locked enemy further away than 4 m draws the blow but is not reached.
 - `teleport(position, yaw)`: position of the feet. Ends whatever he was doing, turns the camera and lets go of the lock. Until the first checkpoint the last teleport counts as one.
 - `Events.checkpoint_reached` sets the place he returns to. `set_checkpoint(id, position, yaw)` does the same with a direction.
 - `leap_level` (1 to 3), `can_focus`, `can_charge`, `ember_shards`: set them as the story goes on. `save_key()` is `"player"`; `snapshot()` and `restore(value) -> bool` carry these four.

@@ -58,8 +58,7 @@ func _ready() -> void:
 func revive() -> void:
 	_defeated = false
 	_guard_held = false
-	_guard_age = LONG_AGO
-	_dodge_age = LONG_AGO
+	clear_windows()
 	_stagger_left = 0
 	_stamina_wait = 0
 	_poise_wait = 0
@@ -100,9 +99,10 @@ func spend_stamina(amount: float) -> bool:
 
 
 ## Safe to call every tick. Only the change from down to up opens the counter window.
-func set_guard(held: bool) -> void:
+## `age` is how many ticks ago the button went down, when the guard could not rise at once.
+func set_guard(held: bool, age := 0) -> void:
 	if held and not _guard_held and can_act():
-		_guard_age = 0
+		_guard_age = age
 	_guard_held = held
 
 
@@ -116,12 +116,17 @@ func start_dodge() -> void:
 		_dodge_age = 0
 
 
+## Ends a dodge and a counter window at once.
+func clear_windows() -> void:
+	_guard_age = LONG_AGO
+	_dodge_age = LONG_AGO
+
+
 func stagger(seconds: float) -> void:
 	if _defeated:
 		return
 	_stagger_left = maxi(_stagger_left, _ticks(seconds))
-	_guard_age = LONG_AGO
-	_dodge_age = LONG_AGO
+	clear_windows()
 	staggered.emit(seconds)
 
 

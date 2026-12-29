@@ -166,6 +166,8 @@ func _fighter(node: Node) -> Node3D:
 
 func _weapon_position() -> Vector3:
 	var forward := -_body.global_basis.z.normalized()
+	if _def.from_body:
+		return _body.global_position + Vector3.UP * ARC_HEIGHT + forward * _def.reach
 	if _model.skeleton:
 		return _model.bone_position(&"hand_r") + forward * _def.reach
 	var share := clampf(float(_tick - _def.windup + 1) / _def.active, 0.0, 1.0)

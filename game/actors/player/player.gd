@@ -1,4 +1,3 @@
-class_name Player
 extends CharacterBody3D
 ## Hanuman, or Sugriva in the duel. Reads the input, owns all movement and decides what the fighter does.
 
@@ -68,9 +67,8 @@ static var LIGHT: Array[AttackDef] = [
 ]
 static var HEAVY := _attack({"id": &"heavy", "windup": 18, "active": 6, "recovery": 26, "damage": 30.0, "stamina": 20.0,
 		"reach": 1.0, "radius": 0.7, "knockback": 8.0, "poise": 40.0, "heavy": true, "lunge": 2.0, "anim": &"heavy"})
-## The reach brings the middle of the shock back to the body.
 static var SHOCK := _attack({"id": &"ground_shock", "windup": 0, "active": 3, "recovery": 26, "damage": 40.0, "stamina": 20.0,
-		"reach": -0.4, "radius": 4.0, "knockback": 10.0, "poise": 60.0, "heavy": true, "parryable": false, "anim": &"land"})
+		"reach": 0.0, "from_body": true, "radius": 4.0, "knockback": 10.0, "poise": 60.0, "heavy": true, "parryable": false, "anim": &"land"})
 static var CHARGE := _attack({"id": &"shoulder_charge", "windup": 4, "active": 18, "recovery": 14, "damage": 20.0, "stamina": 16.0,
 		"reach": 0.2, "radius": 0.8, "knockback": 9.0, "poise": 40.0, "heavy": true, "lunge": 7.0, "anim": &"sprint"})
 
@@ -190,11 +188,10 @@ func setup(id: StringName) -> void:
 func set_control(enabled: bool) -> void:
 	_control = enabled
 	_combatant.immune = not enabled
-	_forget_input()
-	if not enabled:
-		_executor.cancel()
-		if _state == &"focus":
-			_state = &"move"
+	if enabled:
+		_forget_input()
+	else:
+		_stop()
 	_sync_rig()
 
 
@@ -280,6 +277,8 @@ func _physics_process(delta: float) -> void:
 				_clock += 1
 				if _clock >= KNEEL_TICKS:
 					_rise()
+	if _state != &"move":
+		_sprinting = false
 	_executor.tick()
 	_show()
 	_look_around()
@@ -299,8 +298,6 @@ func _read_input() -> void:
 		_age[button] = 0 if pressed and heard else mini(_age[button] + 1, LONG_AGO)
 	if _age[&"guard"] == 0:
 		_guard_fresh = true
-	elif not _held[&"guard"]:
-		_guard_fresh = false
 	_wish = Vector3.ZERO
 	if _control and _combatant.can_act():
 		var stick := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
@@ -311,21 +308,25 @@ func _recent(button: StringName, ticks: int) -> bool:
 	return _age[button] <= ticks
 
 
+## All but the guard: its counter window counts from the press, whatever he does meanwhile.
 func _forget_presses() -> void:
 	for button in BUTTONS:
-		_age[button] = LONG_AGO
+		if button != &"guard":
+			_age[button] = LONG_AGO
 
 
 ## Nothing pressed before now counts, and a button still down has to be let go first.
 func _forget_input() -> void:
 	_forget_presses()
+	_age[&"guard"] = LONG_AGO
 	_drop_charges()
 	_guard_fresh = false
 	_guard_up = false
 	_combatant.set_guard(false)
 	for button in BUTTONS:
 		_held[button] = false
-		_muted[button] = true
+		if Input.is_action_pressed(button) or Input.is_action_just_pressed(button):
+			_muted[button] = true
 
 
 func _drop_charges() -> void:
@@ -337,18 +338,27 @@ func _drop_charges() -> void:
 		_model.stop_act()
 
 
-## Ends everything he is doing, but not a defeat.
-func _clear() -> void:
+## Drops strike, roll, leap and plunge. In the air he falls straight down, on a wall he holds on.
+func _stop() -> void:
 	_forget_input()
 	_executor.cancel()
 	_model.stop_act()
-	_state = &"kneel" if _combatant.is_defeated() else &"move"
-	floor_snap_length = SNAP
+	_combatant.clear_windows()
+	velocity = Vector3(0.0, 0.0 if _state == &"plunge" else minf(velocity.y, 0.0), 0.0)
+	if _state in [&"dodge", &"plunge", &"focus"]:
+		_state = &"move"
 	_push = Vector3.ZERO
 	_lunge_left = 0
 	_chain_left = 0
 	_leaping = false
 	_sprinting = false
+
+
+## Ends everything he is doing, but not a defeat.
+func _clear() -> void:
+	_stop()
+	_state = &"kneel" if _combatant.is_defeated() else &"move"
+	floor_snap_length = SNAP
 	_winded = false
 	_no_cling = 0
 	_air = 0
@@ -374,7 +384,7 @@ func _decide() -> void:
 		_drop_charges()
 		_forget_presses()
 		_state = &"focus"
-		_clock = 0
+		_clock = 1  # This tick counts.
 		return
 	_decide_jump()
 	if _leap_hold < 0:
@@ -471,13 +481,16 @@ func _nearest_enemy(reach: float, toward := Vector3.ZERO) -> Node3D:
 
 
 func _update_guard() -> void:
-	var ready := _state == &"move" and is_on_floor() and not _executor.busy() and _leap_hold < 0 and _heavy_hold < 0
-	var down := _held[&"guard"] or _age[&"guard"] == 0
-	# One press opens one counter window: a guard held through a strike has to be pressed again.
-	_guard_up = ready and down and (_guard_up or _guard_fresh)
-	if _guard_up:
+	var ready := _state == &"move" and is_on_floor() and _combatant.can_act() and not _executor.busy() \
+			and _leap_hold < 0 and _heavy_hold < 0
+	var age := _age[&"guard"]
+	# One press opens one counter window. A tap late in a strike still gets what is left of it.
+	var fresh := _guard_fresh and age <= Combatant.COUNTER_TICKS
+	_guard_up = ready and (_held[&"guard"] or fresh)
+	if _guard_up and fresh:
 		_guard_fresh = false
-	_combatant.set_guard(_guard_up)
+		_combatant.set_guard(false)
+	_combatant.set_guard(_guard_up, age)
 
 
 func _begin_dodge() -> void:
@@ -719,7 +732,7 @@ func _decide_climb() -> void:
 		reach = WALL_REACH
 	elif _air <= 3:
 		return  # A kerb or a teleport beside a cliff is not a jump at it.
-	var hit := _ray(global_position + Vector3.UP, way * reach, CLIMB)
+	var hit := _cliff(global_position + Vector3.UP, way * reach)
 	if hit.is_empty() or not _can_cling(hit["normal"]):
 		return
 	_wall = hit["normal"]
@@ -761,7 +774,7 @@ func _climb(delta: float) -> void:
 	var side := _wish.dot(right)
 	if absf(side) > 0.05:
 		var beside := right * signf(side)
-		var corner := _ray(global_position + Vector3.UP, beside * (RADIUS + 0.2), CLIMB)
+		var corner := _cliff(global_position + Vector3.UP, beside * (RADIUS + 0.2))
 		if not corner.is_empty() and _can_cling(corner["normal"]):
 			_wall = corner["normal"]
 			side = 0.0
@@ -782,7 +795,16 @@ func _climb(delta: float) -> void:
 
 
 func _wall_at(height: float, toward: Vector3, offset := Vector3.ZERO) -> Dictionary:
-	return _ray(global_position + offset + Vector3.UP * height, toward * WALL_REACH, CLIMB)
+	return _cliff(global_position + offset + Vector3.UP * height, toward * WALL_REACH)
+
+
+## What he can climb that way, unless an ordinary wall stands before it.
+func _cliff(from: Vector3, way: Vector3) -> Dictionary:
+	var hit := _ray(from, way, CLIMB)
+	# A little short of it, because a cliff may lie in the same plane as the ground around it.
+	if hit and _ray(from, hit["position"] - from - way.normalized() * 0.05, WORLD):
+		return {}
+	return hit
 
 
 ## Starts the move over the top edge when there is ground behind it with room to stand.

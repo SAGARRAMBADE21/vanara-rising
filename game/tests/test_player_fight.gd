@@ -288,7 +288,7 @@ func guards() -> void:
 	await ticks(4)
 	check(not mine.is_guarding(), "a strike lowers the guard")
 	await ticks(31)
-	check(strike(enemy, blow(10.0)) == &"hit", "a guard held since before the strike opens no new counter")
+	check(strike(enemy, blow(10.0)) == &"blocked", "a guard held since before the strike comes back without a counter")
 	await fresh()
 	await tap("attack_light", 1)
 	await ticks(20)

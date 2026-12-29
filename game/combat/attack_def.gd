@@ -12,6 +12,8 @@ extends Resource
 ## Metres from the hand to the middle of the striking sphere, and the size of that sphere.
 @export var reach := 0.8
 @export var radius := 0.5
+## Measures `reach` from the middle of the body instead, for a shock all around it.
+@export var from_body := false
 ## Metres per second given to the one who is pushed.
 @export var knockback := 3.0
 @export var poise := 10.0
