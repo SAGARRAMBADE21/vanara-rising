@@ -53,10 +53,24 @@ func _ready() -> void:
 	Events.marker_changed.connect(_marker_changed)
 	Events.lock_changed.connect(_lock_changed)
 	Events.telegraph.connect(_telegraph)
+	var dialogue := get_node_or_null("/root/Dialogue")
+	if dialogue and dialogue.has_signal("line_shown") and dialogue.has_signal("closed"):
+		dialogue.connect("line_shown", _hide_overlay)
+		dialogue.connect("closed", _restore_overlay)
+		if dialogue.has_method("active") and dialogue.call("active"):
+			overlay.hide()
 	var quests := get_node_or_null("/root/Quests")
 	if quests and quests.has_method("current"):
 		var current: Dictionary = quests.call("current")
 		_show_for(objective, current.get("text", ""), 6.0)
+
+
+func _hide_overlay(_speaker: StringName, _text: String, _mood: StringName) -> void:
+	overlay.hide()
+
+
+func _restore_overlay(_id: StringName) -> void:
+	overlay.show()
 
 
 func _meter(now: float, most: float, property: StringName) -> void:
@@ -152,12 +166,13 @@ func _telegraph(actor: Node3D, seconds: float, heavy: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	for label: Label in remaining.keys():
-		remaining[label] -= delta
-		label.modulate.a = clampf(remaining[label] / FADE_TIME, 0.0, 1.0)
-		if remaining[label] <= 0:
-			label.hide()
-			remaining.erase(label)
+	if overlay.visible:
+		for label: Label in remaining.keys():
+			remaining[label] -= delta
+			label.modulate.a = clampf(remaining[label] / FADE_TIME, 0.0, 1.0)
+			if remaining[label] <= 0:
+				label.hide()
+				remaining.erase(label)
 	if marker_shown or locked != null or not warnings.is_empty():
 		overlay.queue_redraw()
 	for i in range(warnings.size() - 1, -1, -1):
@@ -222,6 +237,19 @@ func _in_view(camera: Camera3D, point: Vector3) -> bool:
 			camera.unproject_position(point))
 
 
+func _distance_center(at: Vector2) -> Vector2:
+	var center := at
+	center.x += 70 if at.x < overlay.size.x * 0.5 else -70
+	var bounds := Rect2(center - Vector2(60, 18), Vector2(120, 36))
+	var bars := Rect2(62, overlay.size.y - 150, 310, 80)
+	if bounds.intersects(bars):
+		center.y = bars.position.y - 24 if at.y < bars.get_center().y else bars.end.y + 24
+	var box := objective.get_rect()
+	if objective.visible and bounds.intersects(box):
+		center.y = box.position.y - 24 if at.y < box.get_center().y else box.end.y + 24
+	return center
+
+
 func _draw_targets(camera: Camera3D) -> void:
 	if marker_shown:
 		var at := _edge(camera, marker, 30)
@@ -230,9 +258,7 @@ func _draw_targets(camera: Camera3D) -> void:
 				at + Vector2.DOWN * 15, at + Vector2.LEFT * 10, at + Vector2.UP * 15])
 		overlay.draw_colored_polygon(diamond, UI.GROUND)
 		overlay.draw_polyline(diamond, UI.BRASS, 3, true)
-		# Keep distances in the outer margin, clear of the boss bar and objective.
-		var text_at := at
-		text_at.x += 70 if at.x < overlay.size.x * 0.5 else -70
+		var text_at := _distance_center(at)
 		var font := overlay.get_theme_default_font()
 		var text := "%d m" % distance
 		overlay.draw_string_outline(font, text_at + Vector2(-60, 8), text,

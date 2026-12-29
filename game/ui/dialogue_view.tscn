@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://ui/dialogue_view.gd" id="1"]
 
 [node name="DialogueView" type="CanvasLayer"]
-layer = 10
+layer = 8
 visible = false
 script = ExtResource("1")
 

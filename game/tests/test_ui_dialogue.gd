@@ -35,7 +35,16 @@ func _initialize() -> void:
 	root.add_child(fake)
 	var view: Variant = scene.instantiate()
 	root.add_child(view)
+	var hud: Variant = load("res://ui/hud.tscn").instantiate()
+	root.add_child(hud)
+	_check(hud.layer < view.layer and view.layer < 10, "dialogue between HUD and menus")
+	var events := root.get_node("Events")
+	events.interact_focus.emit(&"offering", "Offer water")
 	fake.line_shown.emit(&"hanuman", "The river at dawn.", &"calm")
+	events.quest_step_changed.emit(&"ch1_river", &"pray", "Offer water to the rising sun")
+	hud._process(8.0)
+	_check(not hud.objective.is_visible_in_tree() and not hud.prompt.is_visible_in_tree(),
+			"letterbox hides prompt and objective")
 	_check(view.visible and view.get_node("%Speaker").text == "Hanuman", "speaker")
 	_check(view.get_node("Top").is_visible_in_tree() and view.get_node("Bottom").is_visible_in_tree(),
 			"letterbox")
@@ -60,6 +69,9 @@ func _initialize() -> void:
 	interact.pressed = true
 	root.push_input(interact)
 	_check(not view.visible and not view.is_processing_input() and fake.advances == 2, "closed")
+	hud._process(6.0)
+	_check(hud.prompt.is_visible_in_tree() and hud.objective.is_visible_in_tree()
+			and hud.objective.modulate.a == 1, "six visible seconds after conversation")
 	root.push_input(interact)
 	_check(fake.advances == 2, "no input after close")
 	fake.line_shown.emit(&"narrator", "Dawn", &"calm")
@@ -70,6 +82,7 @@ func _initialize() -> void:
 	_check(not view.is_processing() and view.line.visible_characters == -1, "reduced motion")
 	settings.get("_values")["reduced_motion"] = previous
 	view.free()
+	hud.free()
 	fake.free()
 	original.name = "Dialogue"
 	if not failed:

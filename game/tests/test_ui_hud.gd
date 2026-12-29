@@ -83,6 +83,9 @@ func _initialize() -> void:
 	_check(hud.marker_shown and hud._edge(camera, hud.marker, 48).x == hud.overlay.size.x - 48,
 			"behind camera right edge")
 	_check(hud._edge(camera, Vector3(0, 0, 1), 30).y == hud.overlay.size.y - 30, "directly behind")
+	events.quest_step_changed.emit(&"ch1_river", &"pray", "Offer water to the rising sun")
+	await process_frame
+	_check_markers(hud, camera)
 	actor.position.z = 5
 	await process_frame
 	_check(not hud._in_view(camera, actor.position) and hud.warnings[0].heavy, "offscreen warning")
@@ -104,6 +107,24 @@ func _initialize() -> void:
 	if not failed:
 		print("OK ui_hud ", checks)
 	quit(int(failed))
+
+
+func _check_markers(hud: Variant, camera: Camera3D) -> void:
+	camera.position.y = 3
+	camera.rotation_degrees.x = -15
+	var bars := Rect2(66, hud.overlay.size.y - 146, 300, 73)
+	var screen := Rect2(Vector2.ZERO, hud.overlay.size)
+	var overlaps := 0
+	for degree in 360:
+		var angle := deg_to_rad(degree)
+		for height in [0, 25]:
+			var point := Vector3(sin(angle) * 60, height, -cos(angle) * 60)
+			var center: Vector2 = hud._distance_center(hud._edge(camera, point, 30))
+			var text := Rect2(center - Vector2(60, 18), Vector2(120, 36))
+			if text.intersects(bars) or text.intersects(hud.objective.get_rect()) or not screen.encloses(text):
+				overlaps += 1
+	_check(overlaps == 0, "distance label overlaps at %d of 720 bearings" % overlaps)
+	camera.transform = Transform3D.IDENTITY
 
 
 func _check(ok: bool, what: String) -> void:
