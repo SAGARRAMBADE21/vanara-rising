@@ -165,6 +165,7 @@ func _notification(what: int) -> void:
 	# The button that closes the pause menu must not make him jump.
 	if what == NOTIFICATION_UNPAUSED and is_node_ready():
 		_forget_input()
+		_sync_rig()
 
 
 func get_combatant() -> Combatant:
@@ -280,6 +281,7 @@ func _physics_process(delta: float) -> void:
 	if _state != &"move":
 		_sprinting = false
 	_executor.tick()
+	_raise_late_guard()
 	_show()
 	_look_around()
 
@@ -297,7 +299,7 @@ func _read_input() -> void:
 		_held[button] = held and heard
 		_age[button] = 0 if pressed and heard else mini(_age[button] + 1, LONG_AGO)
 	if _age[&"guard"] == 0:
-		_guard_fresh = true
+		_guard_fresh = _combatant.can_act()
 	_wish = Vector3.ZERO
 	if _control and _combatant.can_act():
 		var stick := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
@@ -327,6 +329,8 @@ func _forget_input() -> void:
 		_held[button] = false
 		if Input.is_action_pressed(button) or Input.is_action_just_pressed(button):
 			_muted[button] = true
+		else:
+			_muted.erase(button)
 
 
 func _drop_charges() -> void:
@@ -480,17 +484,27 @@ func _nearest_enemy(reach: float, toward := Vector3.ZERO) -> Node3D:
 	return best
 
 
+func _can_guard() -> bool:
+	return _state == &"move" and is_on_floor() and not _executor.busy() and _leap_hold < 0 and _heavy_hold < 0
+
+
 func _update_guard() -> void:
-	var ready := _state == &"move" and is_on_floor() and _combatant.can_act() and not _executor.busy() \
-			and _leap_hold < 0 and _heavy_hold < 0
-	var age := _age[&"guard"]
-	# One press opens one counter window. A tap late in a strike still gets what is left of it.
-	var fresh := _guard_fresh and age <= Combatant.COUNTER_TICKS
-	_guard_up = ready and (_held[&"guard"] or fresh)
-	if _guard_up and fresh:
+	var pressed := _guard_fresh and _age[&"guard"] == 0 and _can_guard()
+	if pressed:
 		_guard_fresh = false
 		_combatant.set_guard(false)
-	_combatant.set_guard(_guard_up, age)
+		_combatant.set_guard(true)
+	_guard_up = _held[&"guard"] and _can_guard() and (_guard_up or pressed)
+	_combatant.set_guard(_guard_up)
+
+
+## When a strike, a roll or a fall ends, the guard rises for the next tick. A tap in the meantime gets the rest of its
+## counter window, but no block.
+func _raise_late_guard() -> void:
+	if _can_guard() and (_guard_fresh or _held[&"guard"] and not _guard_up):
+		_guard_fresh = false
+		_guard_up = _held[&"guard"]
+		_combatant.guard_next(_guard_up, _age[&"guard"])
 
 
 func _begin_dodge() -> void:
@@ -644,7 +658,7 @@ func _face(delta: float) -> void:
 	var way := _wish
 	if not _sprinting and not _leaping:
 		var target := _lock_target()
-		if not target and _guard_up:
+		if not target and _combatant.is_guarding():
 			target = _nearest_enemy(LUNGE_RANGE)
 		if target:
 			way = target.global_position - global_position
@@ -845,6 +859,7 @@ func _climb_over() -> void:
 
 func _on_staggered(seconds: float) -> void:
 	_drop_charges()
+	_guard_fresh = false
 	_lunge_left = 0
 	_chain_left = 0
 	if _state in [&"climb", &"mantle"]:

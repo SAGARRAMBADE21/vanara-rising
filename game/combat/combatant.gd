@@ -39,6 +39,9 @@ var immune := false
 var _defeated := false
 var _guard_held := false
 var _guard_age := LONG_AGO
+## Set by guard_next(), -1 when nothing waits.
+var _next_age := -1
+var _next_held := false
 var _dodge_age := LONG_AGO
 var _stagger_left := 0
 var _stamina_wait := 0
@@ -99,11 +102,18 @@ func spend_stamina(amount: float) -> bool:
 
 
 ## Safe to call every tick. Only the change from down to up opens the counter window.
-## `age` is how many ticks ago the button went down, when the guard could not rise at once.
-func set_guard(held: bool, age := 0) -> void:
+func set_guard(held: bool) -> void:
 	if held and not _guard_held and can_act():
-		_guard_age = age
+		_guard_age = 0
 	_guard_held = held
+	_next_age = -1
+
+
+## For a guard that could not rise when its button went down `age` ticks ago. From the start of the next tick on,
+## the same for everyone whoever acts first, it is up if `held`, and what is left of the counter window is open.
+func guard_next(held: bool, age: int) -> void:
+	_next_held = held
+	_next_age = age
 
 
 func is_guarding() -> bool:
@@ -120,6 +130,7 @@ func start_dodge() -> void:
 func clear_windows() -> void:
 	_guard_age = LONG_AGO
 	_dodge_age = LONG_AGO
+	_next_age = -1
 
 
 func stagger(seconds: float) -> void:
@@ -179,6 +190,11 @@ func _take(damage: float, strike: AttackDef, away: Vector3) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _next_age >= 0:
+		_guard_held = _next_held
+		if can_act():
+			_guard_age = _next_age
+		_next_age = -1
 	_guard_age = mini(_guard_age + 1, LONG_AGO)
 	_dodge_age = mini(_dodge_age + 1, LONG_AGO)
 	_stagger_left = maxi(_stagger_left - 1, 0)

@@ -2,6 +2,13 @@ extends "res://tests/test_player_fight.gd"
 ## What is left of a move when control goes or he is teleported, and what a button does that is old, early or late.
 
 
+class Swing extends Node:
+	var weapon: Node
+
+	func _physics_process(_delta: float) -> void:
+		weapon.tick()
+
+
 func groups() -> void:
 	mine = player.call(&"get_combatant")
 	executor = player.get(&"_executor")
@@ -10,6 +17,8 @@ func groups() -> void:
 	await control_returns()
 	await teleports()
 	await counter_window()
+	await either_order()
+	await staggered_guard()
 	await shock()
 	await charge_after_roll()
 	await focus_length()
@@ -117,6 +126,40 @@ func control_returns() -> void:
 	player.call(&"set_control", true)
 	await ticks(14)
 	near(flat_speed(), 11.0, 0.05, "movement and sprint go on")
+	# Let go and pressed again around that moment, all within one tick.
+	await fresh()
+	Input.action_press("guard")
+	await ticks(4)
+	player.call(&"set_control", false)
+	await ticks(4)
+	Input.action_release("guard")
+	player.call(&"set_control", true)
+	Input.action_press("guard")
+	await ticks(4)
+	check(mine.is_guarding(), "let go before control is back, pressed after it: he guards")
+	# The camera listens to the lock button by itself.
+	enemy = foe(FAR + Vector3(0, 0, -5))
+	for held in [0, 1, 5]:
+		for pausing in [false, true]:
+			await fresh()
+			if pausing:
+				paused = true
+			else:
+				player.call(&"set_control", false)
+			await ticks(4)
+			Input.action_press("lock_on")
+			await ticks(held)
+			if pausing:
+				paused = false
+			else:
+				player.call(&"set_control", true)
+			await ticks(3)
+			check(rig.lock_target == null, "a lock button down for %d ticks before locks nobody, pause %s" % [held, pausing])
+			Input.action_release("lock_on")
+			await ticks(2)
+			await tap("lock_on", 2)
+			check(rig.lock_target == enemy, "a new press locks")
+	enemy.free()
 
 
 func teleports() -> void:
@@ -157,6 +200,62 @@ func counter_window() -> void:
 	Input.action_press("guard")
 	await ticks(3)
 	check(strike(enemy, blow(5.0)) == &"parried", "a new press brings a new one")
+	enemy.free()
+
+
+## A real strike of an enemy who acts before or after him. Pressed 24 ticks into a light strike, the guard is 9 ticks old
+## in the first tick after it.
+func either_order() -> void:
+	var enemy := foe(FAR + Vector3(0, 0, -2))
+	enemy.rotation.y = PI
+	var model: Node = load("res://actors/character_model.gd").new()
+	model.call(&"setup", &"unused")
+	enemy.add_child(model)
+	var swing := Swing.new()
+	swing.weapon = load("res://combat/strike_executor.gd").new()
+	swing.add_child(swing.weapon)
+	enemy.add_child(swing)
+	swing.weapon.call(&"setup", enemy, enemy.combatant, model)
+	var attack := blow(10.0)
+	attack.id = &"probe"
+	attack.radius = 2.0
+	attack.windup = 0
+	attack.active = 1
+	attack.recovery = 0
+	# Age of the press at contact, then the result for a tap and for a guard still held, and both when it cannot be parried.
+	for row: Array in [[8, &"hit", &"hit", &"hit", &"hit"], [9, &"parried", &"parried", &"hit", &"blocked"], [10, &"hit", &"blocked", &"hit", &"blocked"]]:
+		for case in 4:
+			attack.parryable = case < 2
+			for first in [true, false]:
+				root.move_child(enemy, 0 if first else -1)
+				await fresh()
+				enemy.combatant.revive()
+				await tap("attack_light", 1)
+				await ticks(23)
+				Input.action_press("guard")
+				await ticks(2)
+				if case % 2 == 0:
+					Input.action_release("guard")
+				while player.get(&"_age")[&"guard"] < row[0] - 1:
+					await physics_frame
+				outcomes.clear()
+				swing.weapon.call(&"start", attack)
+				await ticks(1)
+				var result: StringName = outcomes[0]["result"] if outcomes else &"no contact"
+				check(result == row[case + 1], "guard %d ticks old, held %s, parryable %s, enemy first %s: %s" % [row[0], case % 2 == 1, attack.parryable, first, result])
+	enemy.free()
+
+
+func staggered_guard() -> void:
+	var enemy := foe(FAR + Vector3(0, 0, -2))
+	for left in [12, 5, 3]:
+		await fresh()
+		mine.stagger(0.5)
+		await ticks(30 - left)
+		Input.action_press("guard")
+		await ticks(left + 2)
+		check(mine.can_act() and strike(enemy, blow(5.0)) == &"blocked", "pressed %d ticks before a stagger ends: a guard without a counter" % left)
+		enemy.combatant.revive()
 	enemy.free()
 
 

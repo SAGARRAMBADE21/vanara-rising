@@ -74,4 +74,4 @@ From Places:
 - Quests: added `Quests.announce()`, for a scene that is built after a load or a new game.
 - Saves: one journey in slot 0 with one Continue, and `load_slot()` can fail although `has_save()` is `true`. Nothing in the code changed for these two.
 - Added: the player's scene, its methods and what it listens to. The void starts at `y = -120` only outside the cave.
-- Combat, after the review of the player: `set_guard(held, age = 0)`, `clear_windows()` and `AttackDef.from_body`. Nothing changes for those who do not use them.
+- Combat, after the review of the player: `guard_next(held, age)`, `clear_windows()` and `AttackDef.from_body`. Nothing changes for those who do not use them.

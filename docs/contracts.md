@@ -107,7 +107,8 @@ executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, Ch
 
 - `health`, `stamina`, `poise`: read them, change them through the methods.
 - `heal(amount)`, `spend_stamina(amount) -> bool` (all or nothing), `stagger(seconds)`, `revive()` (full, clears every clock, also after a defeat).
-- `set_guard(held, age = 0)`: safe to call each tick, only the press opens the counter window. When the guard rises later than the button went down, `age` says how many ticks later, and only the rest of the window opens. `is_guarding()`.
+- `set_guard(held)`: safe to call each tick, only the press opens the counter window. `is_guarding()`.
+- `guard_next(held, age)`: for a guard that could not rise when its button went down `age` ticks ago, because of a strike for example. At the start of the next tick, before anyone acts, the rest of the counter window opens, and the guard is up if `held`. A press during a stagger opens no counter.
 - `clear_windows()`: ends a dodge and a counter window at once, for a teleport or a cut.
 - `start_dodge()`: starts the clock, tick 0 is this tick, invulnerable on ticks 2 to 14. The controller moves the body and pays the stamina.
 - `immune = true`: every hit is `ignored` (cinematics, kneeling, a boss changing phase).
@@ -141,8 +142,9 @@ executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, Ch
 
 - `setup(character)`: `&"hanuman"` or `&"sugriva"`, with full health.
 - `set_control(enabled)`: for dialogue and cinematics. Without control he is `immune`, and strike, roll, leap and plunge end at once: no blow lands any more, he moves no further sideways, falls straight down and the field of view goes back. On a wall he holds on, and a step over its top edge that has begun is finished.
-- When control returns, or the game goes on after a pause, movement and sprint go on if their keys are still down. Every other button that is down at that moment has to be let go and pressed again. A press after that moment counts at once.
-- Counter: the 0 to 9 ticks count from the press of guard, also when the press came during a strike and the guard could only rise after it. A guard still held after a strike or a stagger comes back, without a new counter.
+- When control returns, or the game goes on after a pause, movement and sprint go on if their keys are still down. Every other button that is down at that moment, the lock-on button too, has to be let go and pressed again. A press after that moment counts at once.
+- Counter: the 0 to 9 ticks count from the press of guard, also when the press came during his own strike. In the first tick after the strike the rest of them opens, whoever acts first. If guard is let go by then, there is a counter but no block.
+- A press during a stagger opens no counter. Guard still held after a strike or a stagger comes up again and blocks, without a new counter.
 - A strike turns to the locked enemy at any distance, without a lock to the nearest within 4 m. The lunge carries him about 2 m, so a locked enemy further away than 4 m draws the blow but is not reached.
 - `teleport(position, yaw)`: position of the feet. Ends whatever he was doing, turns the camera and lets go of the lock. Until the first checkpoint the last teleport counts as one.
 - `Events.checkpoint_reached` sets the place he returns to. `set_checkpoint(id, position, yaw)` does the same with a direction.

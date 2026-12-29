@@ -13,6 +13,8 @@ var lock_target: Node3D
 
 var _pitch := 0.0
 var _enabled := true
+## The lock button was down when control came back: it has to be let go first.
+var _lock_muted := false
 var _mouse := Vector2.ZERO
 var _stick_ready := true
 var _swipe := 0.0
@@ -77,6 +79,7 @@ func set_control(enabled: bool) -> void:
 	_mouse = Vector2.ZERO
 	if is_inside_tree():
 		_sync_mouse()
+	_lock_muted = Input.is_action_pressed("lock_on") or Input.is_action_just_pressed("lock_on")
 	if not enabled:
 		_set_lock(null)
 		_fast = false
@@ -100,6 +103,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if current != _was_current:
 		_sync_mouse()
+	if not Input.is_action_pressed("lock_on") and not Input.is_action_just_pressed("lock_on"):
+		_lock_muted = false
 	if _enabled and current:
 		_look(delta)
 	_mouse = Vector2.ZERO
@@ -173,7 +178,7 @@ func _look(delta: float) -> void:
 		_swipe = 0.0
 		_switched = false
 	_swipe_idle = _swipe_idle + delta if mouse.x == 0.0 else 0.0
-	if Input.is_action_just_pressed("lock_on"):
+	if Input.is_action_just_pressed("lock_on") and not _lock_muted:
 		_set_lock(null if lock_target else _pick(0))
 		# Turning into a lock is not a request to switch away from it.
 		_stick_ready = absf(stick.x) < 0.25
