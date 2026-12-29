@@ -1,0 +1,13 @@
+# vr-allies
+
+The vanara army and the living forest. Files: `game/actors/allies/`, `game/actors/animals/`, `game/data/allies.json`, `game/data/animals.json`, `game/tests/test_ally*.gd`, `game/tests/test_animal*.gd`.
+
+- `ally.tscn`, `ally.gd`, driven by `allies.json`: `sugriva` (club), `angada` (young, fast), `jambavan` (old bear, slow, strong), `nila`, `nala`, `vanara_a`, `vanara_b`, `vanara_c` (soldiers), `bear`. Layer 4, group `combatant`, team `vanara`, body through `CharacterModel`, attacks through `StrikeExecutor`, exactly like the enemies. Read `game/actors/enemies/` once it is on `main` and share its ideas, but do not import from it.
+- Behaviour: follow (3 to 7 m behind the player, spread out, catch up by leaping when more than 25 m away), hold a post, fight (choose an enemy that fewer than two allies fight, do not steal the player's locked target, light damage: the player stays the one who decides the fight), fall back when hurt, kneel at zero health and stand up after 8 s. They never block the player: step aside when the player comes within 0.9 m.
+- `ally_squad.gd`: spawns the group for a step, for example Angada, Jambavan and four soldiers for `shore_host`, and takes them away cleanly at the end.
+- `crowd.gd`: contract in `docs/contracts.md`. Hundreds of figures with `MultiMeshInstance3D`, moved by a shader or in small groups per tick, clothes and size varied by instance data. Under 1 ms of script time a frame for 400 figures. The looks (mesh, shader) come from this computer through two exported fields; use capsules until then. Actions: `sit`, `cheer`, `stand`, and `run_to(point)`, which follows the ground through a height function given to it.
+- `animal.tscn`, `animal.gd`, driven by `animals.json`: `deer`, `peacock`, `rhino`, `lion`, `tiger`, `elephant`, `egret`, `goose`, `butterfly`. Grazing, wandering within a home range, fleeing from fast movement and fights, returning. The `tiger` of chapter 2 lies across the trail, looks at Hanuman, gets up and lets him pass when he uses it (`interact_id` `tiger`): two beings that know each other. No animal can be hurt: blows ignore them.
+- `flock.gd`: egrets and geese as one node with simple flocking for 60 birds, take off when the player comes near, circle over the lake, land again.
+- Far away they stop: no script work beyond 120 m, gone beyond 220 m.
+
+Tests: a squad follows over rough ground without getting stuck for 90 s, never more than two allies on one enemy, nobody attacks a team mate, kneel and stand up, animals never take damage, 400 figures and 60 birds within the time limit, nothing left behind after `clear()`.

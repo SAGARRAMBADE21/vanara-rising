@@ -1,0 +1,51 @@
+{
+  "ch4_remind": [
+    { "speaker": "hanuman", "text": "The rain has stopped, Sugriva. The roads have been dry for days.", "mood": "calm" },
+    { "speaker": "sugriva", "text": "Sit down, old friend. Drink with me. I was hungry for so many years.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "A friend gave you back everything, and he still sits in a cave, counting days. A promise should not wait to be asked for.", "mood": "grave" },
+    { "speaker": "lakshmana", "text": "Four months my brother listened to the rain. I come to your gate, and I hear music. Does this king remember anything?", "mood": "angry" },
+    { "speaker": "tara", "text": "You are right to be angry, Lakshmana. The fault is ours. Come in, and be angry where we can hear you.", "mood": "calm" },
+    { "speaker": "tara", "text": "He was hunted for years. Then he was safe, and he forgot to count the days. Remember that when you judge him.", "mood": "grave" },
+    { "speaker": "lakshmana", "text": "You do not hide the fault, and so I can put down my anger. My brother cannot put down his grief.", "mood": "grave" },
+    { "speaker": "sugriva", "text": "That hurts to hear, and it should. Nila and Nala will call the near hills. Hanuman, will you go to the far ones?", "mood": "resolute" },
+    { "speaker": "hanuman", "text": "Three old conches are waiting in the high places. I will wake them all.", "mood": "resolute" }
+  ],
+  "ch4_wolves": [
+    { "speaker": "narrator", "text": "The last of the shade wolves goes away into the snow without a sound. The pass is open.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "They were hungry too. But a whole people has been afraid to leave its caves since they came.", "mood": "grave" },
+    { "speaker": "narrator", "text": "High on the white slope something moves behind the stones. Many eyes are watching him.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "I see you, friends. The conch is near. When you hear it, come out and stand in the light.", "mood": "warm" }
+  ],
+  "ch4_jambavan": [
+    { "speaker": "jambavan", "text": "Who sounds the conch of the bears? I did not think that anyone was left with the breath for it.", "mood": "stern" },
+    { "speaker": "hanuman", "text": "I am Hanuman, and I serve Sugriva. He asks the bears to help us look for Sita, the wife of Rama.", "mood": "calm" },
+    { "speaker": "jambavan", "text": "You gave us back our grove before you asked for anything. The bears will come. Jambavan says so.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "Jambavan. They say that you were already old when the hills were young.", "mood": "wonder" },
+    { "speaker": "jambavan", "text": "People say many things. Come into the light, child, and let me look at you.", "mood": "warm" },
+    { "speaker": "jambavan", "text": "Yes. I remember you. You were much smaller then, and much higher up.", "mood": "wonder" },
+    { "speaker": "hanuman", "text": "Higher up, grandfather? In which tree?", "mood": "wonder" },
+    { "speaker": "jambavan", "text": "It was not a tree. Go now, you have one more conch to wake. Some things keep until they are needed.", "mood": "calm" }
+  ],
+  "ch4_angada": [
+    { "speaker": "angada", "text": "You climb well, Hanuman. I thought I had lost you at the last ledge.", "mood": "proud" },
+    { "speaker": "hanuman", "text": "You climb like someone who wants to leave a thing behind.", "mood": "calm" },
+    { "speaker": "angada", "text": "I have told no one this. I serve the king who sits in my father's place. I bow to him every morning.", "mood": "grave" },
+    { "speaker": "angada", "text": "Is that loyalty? Or am I only weak?", "mood": "bitter" },
+    { "speaker": "hanuman", "text": "Your father had very little breath left, and he used it for you. He did not ask you for revenge.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "He trusted you to live. That is harder.", "mood": "warm" },
+    { "speaker": "angada", "text": "Some days I am angry with all of you.", "mood": "sad" },
+    { "speaker": "hanuman", "text": "Then be angry, and climb beside us. No one will ask you to forget him.", "mood": "warm" },
+    { "speaker": "angada", "text": "Look, they have heard the conch. The whole cliff is moving. Come. I want to see that no one is left behind.", "mood": "resolute" }
+  ],
+  "ch4_rally": [
+    { "speaker": "nila", "text": "The golden, the black, the red and the white are here, my king, and the bears. The field cannot hold them.", "mood": "proud" },
+    { "speaker": "nala", "text": "So many hands. Give me these, and I could build a road to anywhere.", "mood": "wonder" },
+    { "speaker": "sugriva", "text": "I was late, Rama. I will not be late again. All of them have come for you.", "mood": "grave" },
+    { "speaker": "sugriva", "text": "Four parties, for the four quarters of the earth. Search every cave and every shore. Come back within one month.", "mood": "resolute" },
+    { "speaker": "sugriva", "text": "Angada leads the south, with Jambavan, Nila and Hanuman. That is the way she was carried.", "mood": "resolute" },
+    { "speaker": "rama", "text": "Hanuman, take my ring. She will know it, and she will not be afraid of you.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "If I find her, my lord, what shall I tell her?", "mood": "grave" },
+    { "speaker": "rama", "text": "When you find her, tell her that I am coming.", "mood": "resolute" },
+    { "speaker": "hanuman", "text": "When I find her, I will put it into her own hand.", "mood": "resolute" }
+  ]
+}

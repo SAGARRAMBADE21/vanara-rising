@@ -1,0 +1,24 @@
+{
+  "ch2_after_first_duel": [
+    { "speaker": "sugriva", "text": "I stood at his gate and called him out, as you told me to. He nearly killed me. Where was your arrow?", "mood": "bitter" },
+    { "speaker": "rama", "text": "On the string. I could not let it go.", "mood": "sad" },
+    { "speaker": "sugriva", "text": "You gave me your word before the fire.", "mood": "bitter" },
+    { "speaker": "rama", "text": "You stand alike, you move alike, you roar alike. In the dust I could not tell which of you was Vali.", "mood": "grave" },
+    { "speaker": "rama", "text": "If I had guessed, I might have killed my friend. So I waited, and you were hurt. The fault is mine.", "mood": "sad" },
+    { "speaker": "sugriva", "text": "Then how will the next time be different?", "mood": "weary" },
+    { "speaker": "hanuman", "text": "You will wear a sign. Gajapushpi climbs in Matanga's forest, and its flowers are pale enough to be seen at night.", "mood": "calm" },
+    { "speaker": "rama", "text": "A garland, then. Wear it, and I will know you in any dust and any dark.", "mood": "resolute" },
+    { "speaker": "hanuman", "text": "I will bring it. Rest now, Sugriva. Vali cannot follow you here.", "mood": "warm" }
+  ],
+  "ch2_offering": [
+    { "speaker": "matanga", "text": "You pour the water gently. Most who come here are in a hurry.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "Who speaks? I see only the stone and the falls.", "mood": "wonder" },
+    { "speaker": "matanga", "text": "This was my forest once. Call me Matanga, or call me what the water remembers of him.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "I have brought leaves and water, holy one. I have no better gift.", "mood": "calm" },
+    { "speaker": "matanga", "text": "There is no better gift. But you are hurt, and you hold your breath against the pain. Why?", "mood": "calm" },
+    { "speaker": "hanuman", "text": "I thought that was strength.", "mood": "calm" },
+    { "speaker": "matanga", "text": "Breath is older than strength. You are the son of the wind, and you have forgotten how to breathe.", "mood": "grave" },
+    { "speaker": "matanga", "text": "Sit. Let the air come in like a guest and go out like a friend. Let it find the wound.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "It is quiet now. The pain goes out with the breath.", "mood": "wonder" }
+  ]
+}

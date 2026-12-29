@@ -14,13 +14,19 @@ Reverence is a rule of the design, not decoration. Hanuman, Rama, Lakshmana, Sit
 
 | Area | Files | Written by |
 | --- | --- | --- |
-| World, terrain, sky, water, effects, models, scenes, integration | `game/world/`, `game/effects/`, `game/models/`, `game/textures/`, `game/main.*`, `game/core/`, `game/actors/character_model.gd`, `art-source/blender/`, `art-source/textures/` | This computer |
+| World, terrain, sky, water, effects, models, scenes, integration | `game/world/`, `game/effects/`, `game/models/characters/`, `game/models/nature/`, `game/textures/`, `game/main.*`, `game/core/`, `game/actors/character_model.gd`, `art-source/blender/`, `art-source/textures/` | This computer |
 | Player and combat | `game/actors/player/`, `game/combat/`, `game/tests/test_player*.gd`, `game/tests/test_combat*.gd` | swarmrun, project `vr-player-combat` |
 | Interface | `game/ui/`, `game/tests/test_ui*.gd` | swarmrun, project `vr-interface` |
 | Enemies and bosses | `game/actors/enemies/`, `game/data/enemies.json`, `game/tests/test_enemy*.gd` | guide, project `vr-enemies` |
 | Quests, dialogue engine, saves | `game/quests/`, `game/save/`, `game/tests/test_quest*.gd`, `game/tests/test_save*.gd` | guide, project `vr-quests-saves` |
 | Sound | `game/audio/`, `art-source/audio/`, `game/tests/test_audio*.gd` | guide, project `vr-sound` |
 | Story, dialogue text, quest data, codex | `review/story.md`, `game/data/quests.json`, `game/data/dialogue/`, `game/data/codex.json`, `game/data/check_data.py` | my-first-space, project `vr-story` |
+| Places in the world: zones, things to use, items, checkpoints, people, fights' positions | `game/places/`, `game/data/places.json`, `game/data/encounters.json`, `game/tests/test_places*.gd` | swarmrun, project `vr-places` |
+| The flight over the ocean | `game/flight/`, `game/tests/test_flight*.gd` | swarmrun, project `vr-flight` |
+| Cinematics | `game/cinematics/`, `game/data/cinematics/`, `game/tests/test_cinematic*.gd` | guide, project `vr-cinematics` |
+| Allies, crowds and animals | `game/actors/allies/`, `game/actors/animals/`, `game/data/allies.json`, `game/data/animals.json`, `game/tests/test_ally*.gd`, `game/tests/test_animal*.gd` | guide, project `vr-allies` |
+| Buildings, ruins, props and weapons | `art-source/props/`, `game/models/props/`, `docs/props.md` | my-first-space, project `vr-buildings` |
+| Whole-game playthrough by a robot, data cross-checks | `tools/playthrough/`, `game/tests/test_flow*.gd`, `review/test-report.md` | swarmrun, project `vr-playthrough` |
 | Player guide and credits | `docs/guide.md`, `docs/credits.md`, `game/data/tips.json` | my-first-space, project `vr-guide` |
 
 Do not edit a file you do not own. Need a change in one? Write it under "Requests" in `review/tasks.md`.
@@ -76,6 +82,54 @@ Models never move the body. The controller owns all movement.
 
 First light strike: 12 ticks windup, 5 active, 16 recovery. Contact is eligible on ticks 12 to 16.
 
+### Building a fighter
+
+```gdscript
+var combatant := Combatant.new()          # set team, max_health, max_stamina, max_poise, surface before adding it
+add_child(combatant)                      # changed a maximum later? call combatant.revive()
+var executor := StrikeExecutor.new()
+add_child(executor)
+executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, CharacterModel
+```
+
+- Turn the **body** (`rotation.y`), not only the model: its `-Z` decides what is in front, for strikes, guard and counter.
+- Every physics tick: read input or decide, move, then `executor.tick()`. The first call after `start()` is tick 0.
+- `start()` plays `def.anim` and takes `def.stamina` once. It answers `false` while busy, staggered or defeated, or with too little stamina. `cancel()` also stops the animation. A stagger or a defeat ends the strike by itself, and the controller shows `hit` or `down`.
+- `executor.power` (1.0) multiplies the damage: stronger gada, charged blow.
+- `reach` goes from the hand to the middle of the striking sphere, `radius` is its size. `lunge` is in metres and `knockback` in metres per second. The controller applies both.
+- A strike touches bodies and `Area3D` hurtboxes on layers 2, 3 and 4. A hurtbox is a child of its body. Keep other areas (sight, interact) off those layers. A ground shock is a strike with a wide `radius`.
+
+### Combatant
+
+- `health`, `stamina`, `poise`: read them, change them through the methods.
+- `heal(amount)`, `spend_stamina(amount) -> bool` (all or nothing), `stagger(seconds)`, `revive()` (full, clears every clock, also after a defeat).
+- `set_guard(held)`: safe to call each tick, only the press opens the counter window. `is_guarding()`.
+- `start_dodge()`: starts the clock, tick 0 is this tick, invulnerable on ticks 2 to 14. The controller moves the body and pays the stamina.
+- `immune = true`: every hit is `ignored` (cinematics, kneeling, a boss changing phase).
+- `can_act()`, `is_staggered()`, `is_defeated()`.
+- One more signal: `pushed(velocity)`, which the controller adds to its own movement.
+- Counter: guard pressed 0 to 9 ticks before contact, also when it is already let go. The attacker is staggered for 1.2 s and the defender gets 20 stamina. A strike with `parryable = false` can still be blocked. Counter and block work 75 degrees to each side of the front.
+- Block: costs as much stamina as the blow has damage, no health. Too little stamina breaks the guard: stagger 0.9 s, the result is still `blocked`.
+- Poise: every hit takes `def.poise`. At zero the target is staggered for 0.5 s and pushed, and poise is full again. It also fills after 2 s without a hit. A blow that defeats follows the same rules, but gives `pushed` and then `defeated` instead of a stagger. A heavy hit always pushes, but it interrupts through poise like any other, so give heavy strikes a high `poise`.
+- Press and contact in the same tick depend on who acts first. From one tick on the order of the actors in the tree does not matter.
+
+### A hit and its outcome
+
+`receive(hit)` takes `attacker: Combatant`, `strike: AttackDef`, `damage: float`, `position: Vector3`. The executor fills it. Something without an executor (a boulder) calls `receive` itself and emits `Events.combat_outcome` with the same keys. For armour or a limit to health, extend `Combatant`, change `hit["damage"]` in `receive` and return `super(hit)`.
+
+`StrikeExecutor` emits `landed` and then `Events.combat_outcome`, once for each strike and target:
+
+| Key | Value |
+| --- | --- |
+| `attacker_id`, `target_id` | `get_instance_id()` of the two bodies |
+| `strike` | `AttackDef.id` |
+| `tick` | tick of the strike at contact, 12 to 16 for the first light strike |
+| `position` | point of contact in the world, on the body or hurtbox that was struck |
+| `surface` | `Combatant.surface` of the target: `&"flesh"` or `&"armor"` |
+| `result` | what `receive` answered. Show nothing for `ignored` |
+| `damage` | damage of the blow, 0 unless the result is `hit` |
+| `heavy` | `AttackDef.heavy` |
+
 ## Enemies
 
 `res://actors/enemies/enemy.tscn`, root `CharacterBody3D` with script `enemy.gd`. Set `kind: StringName` and `encounter_id: StringName` before adding it. The kinds come from `game/data/enemies.json`:
@@ -117,9 +171,45 @@ Speakers: `hanuman rama lakshmana sugriva vali tara angada jambavan nala nila sw
 
 `Dialogue`: `play(id)`, `advance()`, `active() -> bool`, signals `line_shown(speaker, text, mood)`, `closed(id)`. The interface draws it.
 
+## The world as the others see it
+
+`GameWorld` (`res://world/world.gd`) is a `Node3D` in the group `world`: `terrain.height_at(x, z) -> float`, `terrain.normal_at(x, z) -> Vector3`, `terrain.place(id) -> Vector3`, `terrain.info` (the content of `res://world/terrain/world.json`: named places as `[x, y, z]`, rivers, lakes, falls). The named places, trails and waters are drawn in `art-source/world/layout.py`. A test that needs only heights builds a `WorldTerrain` (`res://world/terrain.gd`, `build()`), which takes under a second.
+
+Three parts lie outside the land:
+
+- **The cave**, floor at about `y = -300`. Entry `(0, -300, 0)`, passage to `(0, -302, -40)`, lamp hall around `(10, -304, -75)` with a radius of 22, lamps at `(-6, -304, -70)`, `(24, -304, -66)`, `(12, -304, -94)`, the watcher's hall around `(-30, -308, -130)` with a radius of 26, the golden garden of Swayamprabha around `(-10, -306, -190)` with a radius of 24, the gate at `(10, -306, -212)`.
+- **The ashoka garden**, open air, centre `(4000, 40, 0)`, radius 40. Seen in a vision only.
+- **The flight**, from `(486, 420, 700)` south over the clouds to `z = 9000`.
+
+Collision layers: 1 world, 2 player, 3 enemy, 4 ally, 5 interact, 6 trigger, 7 climb, 8 water.
+
+## Places
+
+`Places` (`res://places/places.gd`, `Node3D`) builds everything in `game/data/places.json`: `build(world: Node3D)`. It shows only what the present step needs, and it answers `marker_position(id: StringName) -> Vector3` for every marker in `quests.json`. It is the only part that turns the player's presence into `Events.zone_entered`, `interacted`, `item_collected`, `checkpoint_reached`, `dialogue_requested` and `cinematic_requested`.
+
+## Cinematics
+
+`Cinematics` (`res://cinematics/cinematics.gd`, `Node`) listens to `Events.cinematic_requested(id)`, plays `res://data/cinematics/<id>.json`, emits `cinematic_started(id)` and `cinematic_finished(id)`, and then `story_event(<event>)` when the file names one. While it plays, the player has no control (`set_control(false)`) and is `immune`. Ids: `opening`, `rama_test`, `vow`, `vali_arrow`, `army_rally`, `cave_out`, `vision_ashoka`, `wings`, `remember`, `leap`, `ending`.
+
+## Flight
+
+`Flight` (`res://flight/flight.gd`, `Node3D`): `begin(player: Node3D)` takes over the controls and the camera, `finished` is emitted at the end, together with `Events.story_event(&"flight_done")`.
+
+## Allies and animals
+
+`res://actors/allies/ally.tscn`: set `kind` (from `allies.json`) before adding. Team `vanara`, layer 4. `res://actors/animals/animal.tscn`: set `kind` (from `animals.json`). `Crowd` (`res://actors/allies/crowd.gd`): `fill(center, radius, count, kinds)` for hundreds of vanaras that only cheer, sit or run, without physics.
+
+## Props
+
+`res://models/props/<id>.glb`, listed with size, origin and collision in `docs/props.md`. Origin at the middle of the foot, `-Z` is the front. Materials by name: `stone`, `carved`, `gold`, `metal`, `wood`, `bark`, `cloth`, `bone`, `clay`, `leaf`, `glow`, `water`. The game puts its own shaders on these names.
+
 ## Saves
 
 `Save` writes `user://saves/slot_<n>.json`: version, checkpoint id, chapter and step, progression and facts. It checks a full candidate before it replaces live state, writes to a temporary file first and keeps a backup. `Save.flags` is the framework's `world_flags` template. A test uses its own folder, never the player's.
+
+The game rebuilds the world on every load and new game. Call `new_game()` or `load_slot()` before building the new world. Every `saved` node in the tree at that moment, the player included, belongs to the old world and must be freed. None is kept.
+
+Each placed pickup needs a stable, unique flag key. On collection the world calls `Save.flags.record(key)` before emitting `item_collected` or freeing the pickup. When the pickup appears, the world checks `Save.flags.contains(key)` and skips it if already collected.
 
 ## Tests
 

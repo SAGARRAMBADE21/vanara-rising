@@ -1,0 +1,5 @@
+{
+  "ch5_mouth": [{"speaker": "narrator", "text": "First line of ch5_mouth.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch5_mouth."}],
+  "ch5_after_watcher": [{"speaker": "narrator", "text": "First line of ch5_after_watcher.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch5_after_watcher."}],
+  "ch5_swayamprabha": [{"speaker": "narrator", "text": "First line of ch5_swayamprabha.", "mood": "calm"}, {"speaker": "hanuman", "text": "Last line of ch5_swayamprabha."}]
+}

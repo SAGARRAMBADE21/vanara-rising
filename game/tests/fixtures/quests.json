@@ -1,0 +1,50 @@
+{ "version": 1, "chapters": [
+  { "id": "ch1_river", "title": "The River at Dawn", "steps": [
+      {"id": "pray", "text": "Offer water to the rising sun", "type": "interact", "target": "sun_offering", "count": 1, "marker": "sun_offering", "mood": "dawn", "start_dialogue": "ch1_wake", "end_dialogue": "", "flags": ["ch1/prayed"]},
+      {"id": "branch", "text": "Cross the gorge on the great branch", "type": "reach", "target": "great_branch", "count": 1, "marker": "great_branch", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch1/branch"]},
+      {"id": "courtyard", "text": "Leap to the courtyard on Rishyamuka", "type": "reach", "target": "rishyamuka_court", "count": 1, "marker": "rishyamuka_court", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch1/courtyard"]},
+      {"id": "scouts", "text": "Drive off the scouts", "type": "clear", "target": "scouts", "count": 1, "marker": "scouts", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch1/scouts"]},
+      {"id": "strangers", "text": "Speak with the two strangers", "type": "talk", "target": "ch1_strangers", "count": 1, "marker": "ch1_strangers", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch1/strangers"]},
+      {"id": "proof", "text": "Watch the arrow and the seven trees", "type": "event", "target": "rama_test", "count": 1, "marker": "", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch1/proof"]},
+      {"id": "vow", "text": "Light the fire of friendship", "type": "interact", "target": "vow_fire", "count": 1, "marker": "vow_fire", "mood": "", "start_dialogue": "", "end_dialogue": "ch1_vow", "flags": ["ch1/vow"]} ] },
+  { "id": "ch2_forest", "title": "The Shrine Under the Falls", "steps": [
+      {"id": "enter", "text": "Enter the forest of Matanga", "type": "reach", "target": "matanga_forest", "count": 1, "marker": "matanga_forest", "mood": "forest", "start_dialogue": "ch2_after_first_duel", "end_dialogue": "", "flags": ["ch2/enter"]},
+      {"id": "tiger", "text": "Greet the tiger", "type": "interact", "target": "tiger", "count": 1, "marker": "tiger", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch2/tiger"]},
+      {"id": "flowers", "text": "Gather gajapushpi flowers", "type": "collect", "target": "gajapushpi", "count": 5, "marker": "gajapushpi", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch2/flowers"]},
+      {"id": "raiders", "text": "Defeat the raiders", "type": "clear", "target": "raiders_forest", "count": 1, "marker": "raiders_forest", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch2/raiders"]},
+      {"id": "offering", "text": "Bring water and leaves to the shrine", "type": "interact", "target": "shrine_linga", "count": 1, "marker": "shrine_linga", "mood": "", "start_dialogue": "", "end_dialogue": "ch2_offering", "flags": ["ch2/offering"]} ] },
+  { "id": "ch3_kishkindha", "title": "Two Brothers", "steps": [
+      {"id": "gate", "text": "Go to the gate of Kishkindha", "type": "reach", "target": "kishkindha_gate", "count": 1, "marker": "kishkindha_gate", "mood": "night_city", "start_dialogue": "", "end_dialogue": "ch3_gate", "flags": ["ch3/gate"]},
+      {"id": "feast", "text": "Find the feast terrace", "type": "reach", "target": "feast_terrace", "count": 1, "marker": "feast_terrace", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch3/feast"]},
+      {"id": "tara", "text": "Listen to Tara", "type": "talk", "target": "ch3_tara", "count": 1, "marker": "ch3_tara", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch3/tara"]},
+      {"id": "duel", "text": "Face Vali", "type": "clear", "target": "vali_duel", "count": 1, "marker": "vali_duel", "mood": "", "start_dialogue": "", "end_dialogue": "ch3_vali_last_words", "flags": ["ch3/duel"]},
+      {"id": "crown", "text": "Go to the throne", "type": "interact", "target": "throne", "count": 1, "marker": "throne", "mood": "", "start_dialogue": "", "end_dialogue": "ch3_crown", "flags": ["ch3/crown"]} ] },
+  { "id": "ch4_muster", "title": "The Call to the Four Quarters", "steps": [
+      {"id": "remind", "text": "Remind Sugriva of his promise", "type": "talk", "target": "ch4_remind", "count": 1, "marker": "ch4_remind", "mood": "monsoon", "start_dialogue": "", "end_dialogue": "", "flags": ["ch4/remind"]},
+      {"id": "wolves", "text": "Defeat the wolves in the snow", "type": "clear", "target": "wolves_snow", "count": 1, "marker": "wolves_snow", "mood": "snow", "start_dialogue": "ch4_wolves", "end_dialogue": "", "flags": ["ch4/wolves"]},
+      {"id": "snow_conch", "text": "Blow the conch in the snow", "type": "interact", "target": "conch_snow", "count": 1, "marker": "conch_snow", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch4/snow_conch"]},
+      {"id": "grove", "text": "Free the bear grove", "type": "clear", "target": "brute_grove", "count": 1, "marker": "brute_grove", "mood": "bear_grove", "start_dialogue": "", "end_dialogue": "", "flags": ["ch4/grove"]},
+      {"id": "bear_conch", "text": "Blow the conch of the bears", "type": "interact", "target": "conch_bears", "count": 1, "marker": "conch_bears", "mood": "", "start_dialogue": "", "end_dialogue": "ch4_jambavan", "flags": ["ch4/bear_conch"]},
+      {"id": "cliffs", "text": "Race to the top of the cliffs", "type": "reach", "target": "red_cliffs_top", "count": 1, "marker": "red_cliffs_top", "mood": "cliffs", "start_dialogue": "", "end_dialogue": "", "flags": ["ch4/cliffs"]},
+      {"id": "cliff_conch", "text": "Blow the conch on the cliffs", "type": "interact", "target": "conch_cliffs", "count": 1, "marker": "conch_cliffs", "mood": "", "start_dialogue": "", "end_dialogue": "ch4_angada", "flags": ["ch4/cliff_conch"]},
+      {"id": "rally", "text": "Stand with the army", "type": "event", "target": "army_rally", "count": 1, "marker": "", "mood": "muster", "start_dialogue": "", "end_dialogue": "ch4_rally", "flags": ["ch4/rally"]} ] },
+  { "id": "ch5_cave", "title": "The Cave of Eyes", "steps": [
+      {"id": "mouth", "text": "Enter the dark cave", "type": "reach", "target": "cave_mouth", "count": 1, "marker": "cave_mouth", "mood": "cave", "start_dialogue": "", "end_dialogue": "ch5_mouth", "flags": ["ch5/mouth"]},
+      {"id": "lamps", "text": "Light the lamps", "type": "interact", "target": "cave_lamp", "count": 3, "marker": "cave_lamp", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch5/lamps"]},
+      {"id": "watcher", "text": "Defeat the watcher", "type": "clear", "target": "watcher", "count": 1, "marker": "watcher", "mood": "", "start_dialogue": "", "end_dialogue": "ch5_after_watcher", "flags": ["ch5/watcher"]},
+      {"id": "ascetic", "text": "Speak with Swayamprabha", "type": "talk", "target": "ch5_swayamprabha", "count": 1, "marker": "ch5_swayamprabha", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch5/ascetic"]},
+      {"id": "out", "text": "Leave with closed eyes", "type": "interact", "target": "cave_gate", "count": 1, "marker": "cave_gate", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch5/out"]} ] },
+  { "id": "ch6_sampati", "title": "The One Who Saw", "steps": [
+      {"id": "ledge", "text": "Climb to the ledge", "type": "reach", "target": "sampati_ledge", "count": 1, "marker": "sampati_ledge", "mood": "golden", "start_dialogue": "", "end_dialogue": "", "flags": ["ch6/ledge"]},
+      {"id": "sampati", "text": "Listen to Sampati", "type": "talk", "target": "ch6_sampati", "count": 1, "marker": "ch6_sampati", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch6/sampati"]},
+      {"id": "vision", "text": "See what Sampati sees", "type": "event", "target": "vision_ashoka", "count": 1, "marker": "", "mood": "ashoka", "start_dialogue": "", "end_dialogue": "ch6_vision", "flags": ["ch6/vision"]},
+      {"id": "wings", "text": "Stay with Sampati", "type": "talk", "target": "ch6_wings", "count": 1, "marker": "ch6_wings", "mood": "golden", "start_dialogue": "", "end_dialogue": "", "flags": ["ch6/wings"]} ] },
+  { "id": "ch7_leap", "title": "The Leap", "steps": [
+      {"id": "council", "text": "Join the council", "type": "talk", "target": "ch7_council", "count": 1, "marker": "ch7_council", "mood": "storm", "start_dialogue": "", "end_dialogue": "", "flags": ["ch7/council"]},
+      {"id": "remember", "text": "Listen to Jambavan", "type": "talk", "target": "ch7_remember", "count": 1, "marker": "ch7_remember", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch7/remember"]},
+      {"id": "host", "text": "Hold the shore", "type": "clear", "target": "shore_host", "count": 1, "marker": "shore_host", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch7/host"]},
+      {"id": "general", "text": "Defeat Vikataksha", "type": "clear", "target": "vikataksha", "count": 1, "marker": "vikataksha", "mood": "", "start_dialogue": "ch7_general", "end_dialogue": "", "flags": ["ch7/general"]},
+      {"id": "peak", "text": "Climb Mount Mahendra", "type": "reach", "target": "mahendra_peak", "count": 1, "marker": "mahendra_peak", "mood": "", "start_dialogue": "", "end_dialogue": "", "flags": ["ch7/peak"]},
+      {"id": "leap", "text": "Step onto the leaping stone", "type": "interact", "target": "leap_stone", "count": 1, "marker": "leap_stone", "mood": "", "start_dialogue": "", "end_dialogue": "ch7_leap_stone", "flags": ["ch7/leap"]},
+      {"id": "flight", "text": "Fly across the ocean", "type": "event", "target": "flight_done", "count": 1, "marker": "", "mood": "clouds", "start_dialogue": "ch7_visions", "end_dialogue": "ch7_end", "flags": ["ch7/flight"]} ] }
+] }

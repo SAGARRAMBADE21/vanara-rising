@@ -1,0 +1,45 @@
+{
+  "ch3_gate": [
+    { "speaker": "sugriva", "text": "A thousand lamps, and I could name the house behind each one. My hands are shaking, Hanuman.", "mood": "afraid" },
+    { "speaker": "rama", "text": "Let them shake. You came back all the same.", "mood": "warm" },
+    { "speaker": "sugriva", "text": "And if you cannot tell us apart again?", "mood": "afraid" },
+    { "speaker": "rama", "text": "You are wearing the garland. This time I will know you. I give you my word again.", "mood": "resolute" },
+    { "speaker": "hanuman", "text": "Give me one hour before you call him out. I lived in this city. Let me see if blood can be spared.", "mood": "calm" },
+    { "speaker": "sugriva", "text": "You would go in alone, to ask him for peace? He has never been willing to hear me.", "mood": "weary" },
+    { "speaker": "hanuman", "text": "He may not listen. But no one should be able to say that we did not ask.", "mood": "grave" },
+    { "speaker": "rama", "text": "Go, then. I would be glad to put this arrow away.", "mood": "grave" },
+    { "speaker": "sugriva", "text": "One hour. After that I will call him, while I still have the courage.", "mood": "resolute" }
+  ],
+  "ch3_tara": [
+    { "speaker": "tara", "text": "I know your step, Hanuman. You did not climb all this way for the music.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "No, my queen. I came to ask for peace, while there is still time to ask.", "mood": "grave" },
+    { "speaker": "tara", "text": "Sugriva was beaten, and within days he is back. My son has heard of two princes with bows. Someone stands behind him.", "mood": "grave" },
+    { "speaker": "tara", "text": "Vali, hear me. Call your brother home. Give him his place beside you, and make a friend of Rama.", "mood": "resolute" },
+    { "speaker": "vali", "text": "You see further than I do, Tara. I have always known it. But listen. He is calling me.", "mood": "warm" },
+    { "speaker": "hanuman", "text": "The hour has run out. Vali, you could still go down to him with an open hand.", "mood": "sad" },
+    { "speaker": "vali", "text": "I have never left a challenge unanswered. I will humble him, and no more. He will keep his life. I promise you that.", "mood": "proud" },
+    { "speaker": "tara", "text": "It is not Sugriva that I fear. It is the one who stands among the trees.", "mood": "afraid" },
+    { "speaker": "vali", "text": "Rama is known for doing right. What wrong would he do to me? Keep the lamps lit. I will not be long.", "mood": "warm" }
+  ],
+  "ch3_vali_last_words": [
+    { "speaker": "vali", "text": "So you are Rama. I was fighting another man, and you stood hidden in the dark. What wrong had I done you?", "mood": "bitter" },
+    { "speaker": "vali", "text": "What will you say of this among good people? Had you come to me, I would have brought Sita home in a day.", "mood": "bitter" },
+    { "speaker": "rama", "text": "Your brother meant you no harm. You drove him out, and took his wife while he lived. An elder brother should be a father.", "mood": "grave" },
+    { "speaker": "rama", "text": "I stood hidden, and I do not deny it. The law of my house reaches this forest, and I had given Sugriva my word.", "mood": "grave" },
+    { "speaker": "vali", "text": "I have little breath left, and I will not spend it on anger. I wronged my brother. I accept your answer.", "mood": "weary" },
+    { "speaker": "vali", "text": "For myself I ask nothing. Let no one make Angada pay for this night, or Tara.", "mood": "sad" },
+    { "speaker": "rama", "text": "No one will. Angada will be cared for as a son of this house. I promise it.", "mood": "sad" },
+    { "speaker": "vali", "text": "Come here, Sugriva. Take my father's necklace, while the light is still in it. Be a father to Angada, and listen to Tara.", "mood": "warm" },
+    { "speaker": "vali", "text": "Perhaps you and I were not meant to be happy at the same time. I am sorry for that, little brother.", "mood": "calm" }
+  ],
+  "ch3_crown": [
+    { "speaker": "tara", "text": "I told him who was waiting among the trees. He asked me to keep the lamps lit. They are still burning.", "mood": "sad" },
+    { "speaker": "hanuman", "text": "I will not give you reasons, my queen. None of them would help. But Angada is at the door, and he needs you.", "mood": "sad" },
+    { "speaker": "tara", "text": "Then let him come to me. At sunrise we will give his father the last rites. Do not hurry us, any of you.", "mood": "sad" },
+    { "speaker": "sugriva", "text": "I wanted this for years. He could have killed me, and he let me go. I would give it all back.", "mood": "sad" },
+    { "speaker": "hanuman", "text": "You cannot give it back. You can only be worthy of it. Rama asks one thing of you.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "His exile allows him no roof among people, so he waits outside the gate. He asks that Angada be named heir.", "mood": "calm" },
+    { "speaker": "sugriva", "text": "Come, Angada. This seat was your father's, and after me it will be yours. I say it before the whole city.", "mood": "resolute" },
+    { "speaker": "tara", "text": "My son heard you, Sugriva, and so did I. Now sit down. The city should not wake without a king.", "mood": "grave" }
+  ]
+}

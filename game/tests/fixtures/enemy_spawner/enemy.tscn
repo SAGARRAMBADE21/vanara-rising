@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/fixtures/enemy_spawner/enemy.gd" id="1"]
+
+[node name="Enemy" type="CharacterBody3D"]
+script = ExtResource("1")
+collision_layer = 4

@@ -1,0 +1,88 @@
+extends SceneTree
+
+var checks := 0
+var failed := false
+
+
+class Startup extends Node:
+	var fades: Script
+	var done := false
+
+	func _notification(what: int) -> void:
+		if what == 7001:
+			await fades.from_black(0.05)
+			done = true
+
+
+func _initialize() -> void:
+	await process_frame
+	var fades := load("res://ui/fade.gd")
+	var settings := root.get_node("Settings")
+	var previous: bool = settings.get_value("reduced_flash")
+	settings.get("_values")["reduced_flash"] = false
+	# Like initial _ready(), propagation locks the root's child list.
+	var startup := Startup.new()
+	startup.fades = fades
+	root.add_child(startup)
+	root.propagate_notification(7001)
+	await process_frame
+	var first := root.get_node_or_null("Fade")
+	_check(first != null and first.get_child(0).color.a > 0, "starts black while root is busy")
+	await create_timer(0.15).timeout
+	_check(startup.done, "startup fade returns")
+	startup.free()
+	if first == null:
+		quit(1)
+		return
+	paused = true
+	Engine.time_scale = 0
+	fades.to_black(0.02)
+	await create_timer(0.1, true, false, true).timeout
+	_check(first.get_child(0).color == Color.BLACK, "unscaled fade")
+	Engine.time_scale = 1
+	root.remove_child(first)
+	await fades.to_black(0.05)
+	var layer: CanvasLayer = root.get_node("Fade")
+	_check(layer == first and layer.layer > 10, "reattached above menus")
+	var ground: ColorRect = layer.get_child(0)
+	_check(layer.visible and ground.color == Color.BLACK, "black while paused")
+	_check(ground.size == root.get_visible_rect().size, "covers viewport")
+	fades.from_black(0.2)
+	OS.delay_msec(250)  # The new scene keeps building after starting its fade.
+	await process_frame
+	_check(ground.color.a > 0 and ground.color.a < 1, "long first frame preserves fade")
+	var deadline := Time.get_ticks_msec() + 2000
+	while layer.visible and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_check(not layer.visible and ground.color.a == 0, "hidden when transparent")
+	await fades.to_white(0.02)
+	_check(layer.visible and ground.color == Color.WHITE, "white")
+	settings.get("_values")["reduced_flash"] = true
+	settings.changed.emit("reduced_flash")
+	_check(ground.color == Color.BLACK, "white removed when setting changes")
+	await fades.from_white(0)
+	await fades.to_white(0.02)
+	_check(ground.color == Color.BLACK, "no white with reduced flash")
+	await fades.from_white(0.02)
+	_check(not layer.visible, "safe return")
+	fades.chapter_card(1, "The River at Dawn", 0.15, 0)
+	var card: VBoxContainer = ground.get_child(0).get_child(0)
+	_check(card.is_visible_in_tree() and card.get_child(0).text == "Chapter One", "chapter")
+	_check(card.get_child(1).text == "The River at Dawn", "chapter title")
+	await fades.to_black(0)
+	await create_timer(0.2).timeout
+	_check(layer.visible and not card.visible, "interrupted card cannot clear new fade")
+	await fades.chapter_card(7, "The Leap", 0.01, 0.02)
+	_check(not layer.visible and card.get_child(0).text == "Chapter Seven", "chapter completes")
+	settings.get("_values")["reduced_flash"] = previous
+	paused = false
+	if not failed:
+		print("OK ui_fade ", checks)
+	quit(int(failed))
+
+
+func _check(ok: bool, what: String) -> void:
+	checks += 1
+	if not ok:
+		print("FAIL ", what)
+		failed = true

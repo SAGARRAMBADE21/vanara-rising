@@ -1,0 +1,31 @@
+{
+  "ch1_wake": [
+    { "speaker": "narrator", "text": "Before sunrise the river Pampa is cold, and mist lies on the water. Hanuman stands in it to the waist.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "Every morning I bring you water. I cannot say why you feel like someone I once met.", "mood": "wonder" },
+    { "speaker": "narrator", "text": "Word has come down from the hill. Two strangers walk beside the lake, in bark cloth, with the bows of kings.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "Sugriva has not slept. He believes that his brother Vali has sent them to kill him.", "mood": "grave" },
+    { "speaker": "hanuman", "text": "I told him I would go and look. From far away, a guest and an enemy look the same.", "mood": "calm" },
+    { "speaker": "hanuman", "text": "But the sun comes first. No day should begin with fear.", "mood": "warm" }
+  ],
+  "ch1_strangers": [
+    { "speaker": "hanuman", "text": "Peace to you. You dress like ascetics, and you carry the bows of kings. I am Hanuman. May I ask who you are?", "mood": "warm" },
+    { "speaker": "rama", "text": "Listen to him, Lakshmana. Not one word is out of place. Whoever sent him is fortunate in his friend.", "mood": "warm" },
+    { "speaker": "lakshmana", "text": "He fights well and he speaks well. I would still like to know who sent him.", "mood": "stern" },
+    { "speaker": "hanuman", "text": "Sugriva, who hides on this hill. His brother took his home and his wife. He saw your bows, and he was afraid.", "mood": "calm" },
+    { "speaker": "lakshmana", "text": "This is Rama of Ayodhya. He gave up a throne to keep his father's word. I am Lakshmana, his brother.", "mood": "grave" },
+    { "speaker": "lakshmana", "text": "His wife Sita came into exile with us. Ravana, king of the rakshasas, carried her away to the south. We cannot find her.", "mood": "sad" },
+    { "speaker": "rama", "text": "We were told that Sugriva might help us. I have come to ask for his friendship, and I am not ashamed to ask.", "mood": "sad" },
+    { "speaker": "hanuman", "text": "I have never seen you before, and I feel that I have been waiting for you. Come. Sugriva should hear this.", "mood": "wonder" }
+  ],
+  "ch1_vow": [
+    { "speaker": "hanuman", "text": "The fire is lit. What is said before it cannot be unsaid.", "mood": "grave" },
+    { "speaker": "sugriva", "text": "I asked you for proof, Rama, because I was afraid. You answered with one arrow. I am less afraid now.", "mood": "warm" },
+    { "speaker": "rama", "text": "Fear has kept you alive. I do not hold it against you. Give me your hand.", "mood": "warm" },
+    { "speaker": "sugriva", "text": "From today your sorrow is mine, and your joy is mine. I will search the whole earth for Sita.", "mood": "resolute" },
+    { "speaker": "rama", "text": "And I will stand with you against Vali. You will have your home again, and Ruma. You have my word.", "mood": "resolute" },
+    { "speaker": "sugriva", "text": "There is something I have kept for you without knowing it. A woman dropped these from the sky, tied in golden cloth.", "mood": "grave" },
+    { "speaker": "sugriva", "text": "She was being carried south. She saw us on the hilltop, and she let them fall.", "mood": "sad" },
+    { "speaker": "rama", "text": "They are hers. I know every one of them.", "mood": "sad" },
+    { "speaker": "hanuman", "text": "She left a sign for anyone who would look. We will look.", "mood": "resolute" }
+  ]
+}

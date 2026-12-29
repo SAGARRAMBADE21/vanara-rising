@@ -8,6 +8,7 @@ signal checkpoint_reached(id: StringName, position: Vector3)
 signal mood_requested(mood_id: StringName, seconds: float)
 signal marker_changed(position: Vector3, shown: bool)
 signal story_event(id: StringName)
+signal cinematic_requested(id: StringName)
 signal cinematic_started(id: StringName)
 signal cinematic_finished(id: StringName)
 
