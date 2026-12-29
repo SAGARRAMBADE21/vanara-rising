@@ -75,6 +75,9 @@ func _initialize() -> void:
             boss.combatant.health == 100, str(result) + " consumes projectile")
         _check(outcomes.size() == 1 and outcomes[0].result == result and
             (outcomes[0].damage > 0) == (result == &"hit"), str(result) + " outcome")
+        if result == &"hit":
+            _check(outcomes.size() == 1 and absf(outcomes[0].position.z + 5.5) < 0.03,
+                "contact lies on the front of the player's capsule")
 
     player.combatant.immune = false
     var bystander = _fighter(4, Vector3(1, 0, -3))

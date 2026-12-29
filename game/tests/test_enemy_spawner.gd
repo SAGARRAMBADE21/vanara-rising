@@ -142,6 +142,17 @@ func _initialize() -> void:
     _check(started.back() == &"peak", "radius uses ground height when data y is far below terrain")
     _check(spawner.get_child(-1).global_position.distance_to(Vector3(122, 60, 0)) < 0.01,
         "high terrain fallback reaches above 50 metres")
+    var previous = spawner.get_child(-1)
+    events.player_restored.emit(&"peak")
+    # Simulate a restart and a late defeat before the deletion queue drains.
+    spawner._physics_process(1.0 / 60.0)
+    var current = spawner.get_child(-1)
+    previous.finish()
+    _check(previous != current and not spawner.flags.contains("encounter/peak") and
+        cleared.size() == 2, "late defeat cannot clear a restarted wave")
+    current.finish()
+    _check(spawner.flags.contains("encounter/peak") and cleared.size() == 3,
+        "only the new fighter clears the restored encounter")
     if failures == 0:
         print("OK enemy_spawner ", checks)
     quit(int(failures > 0))

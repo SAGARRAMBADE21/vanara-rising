@@ -55,7 +55,7 @@ func _physics_process(delta: float) -> void:
     if not collision:
         return
     if collision.get_collider() == _target:
-        var result := _impact()
+        var result := _impact(collision.get_position())
         if result == &"parried" and not _returned and _present(_source) and _present(_target):
             var thrower := _source
             _source = _target
@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 func _present(actor: Variant) -> bool:
     return is_instance_valid(actor) and actor.is_inside_tree() and not actor.is_queued_for_deletion()
 
-func _impact() -> StringName:
+func _impact(contact: Vector3) -> StringName:
     var strike := AttackDef.new()
     strike.id = &"boulder"
     strike.heavy = true
@@ -79,11 +79,11 @@ func _impact() -> StringName:
     var target: Combatant = _target.get_combatant()
     var hit := {
         "attacker": _source.get_combatant(), "strike": strike,
-        "damage": strike.damage, "position": global_position,
+        "damage": strike.damage, "position": contact,
     }
     var outcome := {
         "attacker_id": _source.get_instance_id(), "target_id": _target.get_instance_id(),
-        "strike": strike.id, "tick": _tick, "position": global_position,
+        "strike": strike.id, "tick": _tick, "position": contact,
         "surface": target.surface, "heavy": strike.heavy,
     }
     var result := target.receive(hit)

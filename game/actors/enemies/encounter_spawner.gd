@@ -87,7 +87,7 @@ func _finished(enemy: Node, fight: Encounter, reward_key: String) -> void:
     # A final hit can pay out during the tick in which kneeling cancelled the wave.
     if enemy.kind != &"vali":
         _record(reward_key)
-    if fight.wave == -1:
+    if fight.wave == -1 or enemy.is_queued_for_deletion():
         return
     fight.remaining -= 1
     if fight.remaining == 0 and fight.wave == fight.waves.size() - 1:
