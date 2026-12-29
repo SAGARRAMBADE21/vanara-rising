@@ -115,8 +115,32 @@ func _unheard() -> void:
 	send("reach", "matanga_forest")
 	await process_frame
 	same(news(), ["flag ch2/enter", "step ch2_forest/tiger", "ask ch1_vow"] as Array[String], "not lost when the step ends in the frame of the load")
+	listen()
+
+	# What is asked for in the frame of the load comes after the restored end dialogue.
+	quests.jump_to("ch4_muster", "rally")
+	send("event", "army_rally")
+	var rally: Dictionary = through_json(quests.snapshot())
+	for early: String in ["quest", "world"]:
+		quests.restore(rally)
+		news()
+		quests.announce()
+		if early == "quest":
+			send("reach", "cave_mouth")
+		else:
+			events.dialogue_requested.emit(&"ch5_mouth")
+		same(dialogue.active(), false, "nothing is shown in the frame of the load")
+		await process_frame
+		listen()
+		var order := news().filter(func(line: String) -> bool: return line.begins_with("finished "))
+		same(order, ["finished ch4_rally", "finished ch5_mouth"], "the end of chapter four comes first, asked by the " + early)
+	quests.restore(rally)
 	quests.start()
 	same(quests.snapshot()["unheard"].is_empty(), true, "a new journey owes nothing")
+	same(dialogue.active(), true, "and starts to speak at once")
+	news()
+	await process_frame
+	same(news(), [] as Array[String], "the load before it says nothing more")
 
 	var old := saved.duplicate(true)
 	old.erase("unheard")
@@ -140,7 +164,22 @@ func _unheard() -> void:
 func _announce() -> void:
 	var shown: Array[String] = []
 	var note := func(_s: String, text: String, _m: String) -> void: shown.append(text)
+	# The scene is built while the restored step is being announced, on its first line.
 	forget()
+	quests.jump_to("ch1_river", "vow")
+	send("interact", "vow_fire")
+	quests.restore(through_json(quests.snapshot()))
+	dialogue.line_shown.connect(func(_s: String, _t: String, _m: String) -> void:
+		dialogue.line_shown.connect(note)
+		news()
+		quests.announce(), CONNECT_ONE_SHOT)
+	await process_frame
+	same(shown, ["First line of ch1_vow."] as Array[String], "a scene built on the first line hears it")
+	same(news(), ["mood forest", "step ch2_forest/enter"] as Array[String], "with the mood and the step")
+	dialogue.line_shown.disconnect(note)
+	shown.clear()
+	listen()
+
 	quests.start()
 	dialogue.advance()
 	news()
@@ -226,6 +265,23 @@ func _bad_snapshots() -> void:
 		same(quests.can_restore(full), false, "%s can't be running with a count of %d" % [case[1], case[2]])
 		full["count"] = case[2] - 1
 		same(quests.can_restore(full), true, "%s can with one less" % case[1])
+
+	# Only what can really be waiting there: end dialogues of earlier steps, once, in order.
+	for case: Array in [
+		["ch1_river", "strangers", ["ch1_strangers"], false], ["ch1_river", "vow", ["ch1_vow"], false],
+		["ch1_river", "strangers", ["no_such_id"], false], ["ch1_river", "strangers", ["ch1_wake"], false],
+		["ch2_forest", "enter", ["ch1_vow"], true], ["ch2_forest", "enter", ["ch1_vow", "ch1_vow"], false],
+		["ch3_kishkindha", "feast", ["ch1_vow", "ch3_gate"], true], ["ch3_kishkindha", "feast", ["ch3_gate", "ch1_vow"], false],
+		["ch3_kishkindha", "feast", ["ch3_crown"], false],
+	]:
+		quests.jump_to(case[0], case[1])
+		var waiting: Dictionary = quests.snapshot()
+		waiting["unheard"] = case[2]
+		same(quests.can_restore(through_json(waiting)), case[3], "%s waiting at %s" % [case[2], case[1]])
+	var nowhere := {"version": 1, "chapter": "", "step": "", "count": 0, "opened": false, "items": {}, "finished": false, "unheard": ["ch7_end"]}
+	same(quests.can_restore(nowhere), false, "nothing waits before the start")
+	nowhere["finished"] = true
+	same(quests.can_restore(nowhere), true, "the last dialogue can wait after the end")
 
 	# Flowers picked early: the save at the end of the step before already holds enough of them.
 	forget()

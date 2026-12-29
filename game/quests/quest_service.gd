@@ -17,6 +17,7 @@ var _items: Dictionary = {}  # item id -> collected and not yet used by a step
 var _visit := 0  # grows with every change of step
 var _opened := false  # the start dialogue of the current step has been heard
 var _unheard: Array[String] = []  # end dialogues asked for and not yet heard to the end
+var _owed: Array[String] = []  # those of a restored snapshot, until they are asked for again
 var _inbox: Array[Callable] = []
 var _busy := false
 var _announcing := false  # a restored step has not been announced yet
@@ -56,7 +57,7 @@ func load_data(path: String) -> bool:
 				step[key] = step.get(key, "")
 	_place(-1, 0)
 	_items = {}
-	_unheard = []
+	_forget_dialogue()
 	return true
 
 
@@ -126,9 +127,8 @@ func start() -> void:
 		return
 	_run(func() -> void:
 		_items = {}
-		_unheard = []
 		_place(0, 0)
-		Dialogue.clear()
+		_forget_dialogue()
 		_enter())
 
 
@@ -179,9 +179,8 @@ func jump_to(chapter_id: String, step_id: String) -> bool:
 	if at.x < 0:
 		return false
 	_run(func() -> void:
-		_unheard = []
 		_place(at.x, at.y)
-		Dialogue.clear()
+		_forget_dialogue()
 		_enter())
 	return true
 
@@ -209,14 +208,25 @@ func can_restore(value: Variant) -> bool:
 	if not unheard is Array or not unheard.all(_is_text):
 		return false
 	if value["chapter"] == "" and value["step"] == "":
-		return value["count"] == 0
+		var end := Vector2i(_chapters.size() if value["finished"] else 0, 0)
+		return value["count"] == 0 and _can_be_unheard(unheard, end)
 	var at := _find(value["chapter"], value["step"])
-	if value["finished"] or at.x < 0:
+	if value["finished"] or at.x < 0 or not _can_be_unheard(unheard, at):
 		return false
 	# A step moves on with its last event, so a running one is always short of its count.
 	# Items can be enough already: a save at the end of a chapter comes before the next step looks at them.
 	var step: Dictionary = _chapters[at.x]["steps"][at.y]
 	return value["count"] == 0 or (step["type"] not in ["collect", "clear"] and value["count"] < step["count"])
+
+
+## Only end dialogues of steps before this one can wait, each once and in the order of the story.
+func _can_be_unheard(ids: Array, before: Vector2i) -> bool:
+	var found := 0
+	for c in _chapters.size():
+		for s: int in _chapters[c]["steps"].size():
+			if found < ids.size() and Vector2i(c, s) < before and ids[found] == _chapters[c]["steps"][s]["end_dialogue"]:
+				found += 1
+	return found == ids.size()
 
 
 ## Puts a snapshot back, or answers false and leaves everything as it was.
@@ -234,10 +244,11 @@ func restore(value: Variant) -> bool:
 	_count = int(value["count"])
 	_opened = value["opened"]
 	_unheard.assign(value.get("unheard", []))
+	_owed = _unheard.duplicate()
 	_items = {}
 	for item: Variant in value["items"]:
 		_items[String(item)] = int(value["items"][item])
-	Dialogue.clear()
+	Dialogue.hold(_unheard)
 	_announcing = true
 	if not _deferred:
 		_deferred = true
@@ -260,11 +271,14 @@ func _repeat() -> void:
 
 func _announce_restored() -> void:
 	_deferred = false
-	for id: String in _unheard.duplicate():
-		Events.dialogue_requested.emit(StringName(id))
-	if _announcing and _is_running():
-		_announce()
+	var due := _announcing
 	_announcing = false
+	for id: String in _owed.duplicate():
+		Events.dialogue_requested.emit(StringName(id))
+	_owed = []
+	if due and _is_running():
+		_announce()
+	Dialogue.release()
 
 
 func _receive(type: String, id: StringName, amount := 1) -> void:
@@ -329,7 +343,8 @@ func _complete() -> void:
 	for flag: String in step["flags"]:
 		Save.flags.record(flag)
 	if step["end_dialogue"] != "":
-		_unheard.append(step["end_dialogue"])
+		if step["end_dialogue"] not in _unheard:
+			_unheard.append(step["end_dialogue"])
 		Events.dialogue_requested.emit(StringName(step["end_dialogue"]))
 	if ends_chapter:
 		Events.chapter_completed.emit(StringName(chapter["id"]))
@@ -358,6 +373,12 @@ func _announce_step() -> void:
 	if step["mood"] != "":
 		Events.mood_requested.emit(StringName(step["mood"]), MOOD_SECONDS)
 	Events.quest_step_changed.emit(StringName(_chapters[_chapter]["id"]), StringName(step["id"]), step["text"])
+
+
+func _forget_dialogue() -> void:
+	_unheard = []
+	_owed = []
+	Dialogue.clear()
 
 
 func _place(chapter: int, step: int) -> void:

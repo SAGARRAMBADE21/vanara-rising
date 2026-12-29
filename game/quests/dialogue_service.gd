@@ -15,6 +15,7 @@ var _id := &""
 var _index := 0
 var _queue: Array[StringName] = []
 var _busy := false
+var _held := false
 
 
 func _ready() -> void:
@@ -107,6 +108,7 @@ func repeat_line() -> void:
 ## Drops the open dialogue and the queue. `closed` is emitted for the interface,
 ## but not `Events.dialogue_finished`, because nobody heard it to the end.
 func clear() -> void:
+	_held = false
 	_queue.clear()
 	if active():
 		var id := _id
@@ -114,11 +116,24 @@ func clear() -> void:
 		closed.emit(id)
 
 
+## Starts over with these dialogues, but shows nothing until `release`. What is asked for meanwhile comes after them.
+func hold(ids: Array[String]) -> void:
+	clear()
+	_held = true
+	for id in ids:
+		_queue.append(StringName(id))
+
+
+func release() -> void:
+	_held = false
+	_play_next()
+
+
 func _play_next() -> void:
 	if _busy:
 		return
 	_busy = true
-	while not active() and not _queue.is_empty():
+	while not _held and not active() and not _queue.is_empty():
 		var id: StringName = _queue.pop_front()
 		if _dialogues.has(id):
 			_id = id
