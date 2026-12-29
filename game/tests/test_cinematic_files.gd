@@ -232,8 +232,8 @@ func _validate(data: Dictionary) -> void:
 		if event.has("sfx"):
 			_check(event.sfx in SOUNDS or ResourceLoader.exists("res://audio/sfx/%s_1.wav" % event.sfx), "%s: unknown sound '%s'" % [label, event.sfx])
 		if event.has("music"):
-			_check(event.music in MUSIC, "%s: unknown music '%s'" % [label, event.music])
-			if not ResourceLoader.exists("res://audio/music/%s.wav" % event.music):
+			_check(event.music in MUSIC or event.music == "", "%s: unknown music '%s'" % [label, event.music])
+			if event.music != "" and not ResourceLoader.exists("res://audio/music/%s.wav" % event.music):
 				_delivered("res://audio/music/%s.ogg" % event.music, "music " + event.music)
 		if event.has("mood"):
 			_check(moods.has(event.mood), "%s: unknown mood '%s'" % [label, event.mood])

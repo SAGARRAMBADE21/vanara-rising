@@ -20,7 +20,6 @@ var _next_event := 0
 var _story_event: StringName = &""
 var _slow_left := 0.0
 var _fade := {}
-var _opacity := 0.0
 var _player: Node
 var _owes_control := false
 var _hidden: Array = []
@@ -79,7 +78,13 @@ func begin(id: StringName, data: Dictionary) -> void:
 		_stage.queue_free()
 		_stage = null
 		Events.cinematic_started.emit(id)
+		# The story goes on without the picture.
+		for event: Dictionary in Stage.in_order(data.get("events", [])):
+			if event.has("dialogue"):
+				Events.dialogue_requested.emit(StringName(event.dialogue))
 		Events.cinematic_finished.emit(id)
+		if data.get("event", "") != "":
+			Events.story_event.emit(StringName(data.event))
 		_play_next.call_deferred()
 		return
 	_playing = id
@@ -89,7 +94,6 @@ func begin(id: StringName, data: Dictionary) -> void:
 	_story_event = StringName(data.get("event", ""))
 	_slow_left = 0.0
 	_fade = {}
-	_opacity = 0.0
 	_hold = 0.0
 	_ignore_held_keys()
 	Engine.time_scale = 1.0
@@ -105,6 +109,8 @@ func begin(id: StringName, data: Dictionary) -> void:
 	_bars.open()
 	Events.camera_shake.connect(_stage.shake)
 	Events.cinematic_started.emit(id)
+	# What happens at 0 s belongs to the first picture, above all a black screen.
+	step(0.0)
 
 
 func _process(delta: float) -> void:
@@ -132,8 +138,7 @@ func step(seconds: float) -> void:
 		if _playing == &"":
 			return
 	if not _fade.is_empty():
-		_opacity = lerpf(_fade.from, _fade.to, clampf((_time - _fade.start) / _fade.seconds, 0.0, 1.0))
-		_bars.cover(_fade.color, _opacity)
+		_bars.cover(_fade.color, _opacity_at(_time))
 	# The last picture stays for as long as somebody is still speaking.
 	if _time >= _stage.length and not _dialogue_open():
 		skip()
@@ -246,7 +251,7 @@ func _fire(event: Dictionary) -> void:
 		var color := Color(String(event.get("color", "#000000")))
 		if Settings.get_value("reduced_flash") and color.get_luminance() > 0.4:
 			color = color.darkened(0.6)
-		_fade = {"from": _opacity, "to": float(event.fade), "start": float(event.time), "seconds": maxf(seconds, 0.001), "color": color}
+		_fade = {"from": _opacity_at(event.time), "to": float(event.fade), "start": float(event.time), "seconds": seconds, "color": color}
 	if event.has("slow"):
 		Engine.time_scale = clampf(event.slow, 0.05, 2.0)
 		_slow_left = seconds
@@ -262,6 +267,13 @@ func _fire(event: Dictionary) -> void:
 		Events.music.emit(StringName(event.music))
 	if event.has("dialogue"):
 		Events.dialogue_requested.emit(StringName(event.dialogue))
+
+
+func _opacity_at(time: float) -> float:
+	if _fade.is_empty():
+		return 0.0
+	var done := clampf((time - _fade.start) / _fade.seconds, 0.0, 1.0) if _fade.seconds > 0.0 else 1.0
+	return lerpf(_fade.from, _fade.to, done)
 
 
 func _ignore_held_keys() -> void:

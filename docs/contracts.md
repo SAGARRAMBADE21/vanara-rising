@@ -191,7 +191,7 @@ Collision layers: 1 world, 2 player, 3 enemy, 4 ally, 5 interact, 6 trigger, 7 c
 
 `Cinematics` (`res://cinematics/cinematics.gd`, `Node`) listens to `Events.cinematic_requested(id)`, plays `res://data/cinematics/<id>.json`, emits `cinematic_started(id)` and `cinematic_finished(id)`, and then `story_event(<event>)` when the file names one. While it plays, the player has no control (`set_control(false)`) and is `immune`. Ids: `opening`, `rama_test`, `vow`, `vali_arrow`, `army_rally`, `cave_out`, `vision_ashoka`, `wings`, `remember`, `leap`, `ending`.
 
-- One plays at a time, later requests wait. An unknown id gives a warning, starts and finishes at once.
+- One plays at a time, later requests wait. A file that is missing or can't play gives a warning, starts and finishes at once, and its dialogues and story event, if the file can be read, still come once each, so the story is never blocked.
 - The scene has its own figures. Everything in the groups `player`, `combatant` and `hidden_in_cinematics` is hidden while it plays and shown again afterwards, if it was shown before. Put people of a place and crowds into `hidden_in_cinematics`.
 - Holding `interact` or `pause` for 0.8 s skips. A tap on `interact` still belongs to the dialogue. A tap on `pause` reaches the menu when the key is let go, so the menu must read `pause` in `_unhandled_input`, not by asking `Input`.
 - A skip still gives the last `mood` and `music`, every `dialogue` not yet asked for, `cinematic_finished` and the story event, each once. Skipped sounds and effects stay silent.
@@ -217,7 +217,7 @@ Collision layers: 1 world, 2 player, 3 enemy, 4 ally, 5 interact, 6 trigger, 7 c
 | `grow` | `to`, `seconds` | scales evenly from the feet. 0 makes the actor disappear |
 
 - `seconds: 0` on `move`, `turn` and `grow` means at once. Equal times keep the order of the file.
-- `events`: `time` and one or more of `sfx` (with `at`, else at the camera), `music`, `mood` (with `seconds`), `shake`, `slow` (time scale, with `seconds` of real time), `effect` (with `at`, `to`, `seconds`), `dialogue`, `fade` (opacity 0 to 1, with `seconds`, `color` `#rrggbb`, else black).
+- `events`: `time` and one or more of `sfx` (with `at`, else at the camera), `music` (`""` fades to silence), `mood` (with `seconds`), `shake`, `slow` (time scale, with `seconds` of real time), `effect` (with `at`, `to`, `seconds`), `dialogue`, `fade` (opacity 0 to 1, with `seconds`, `color` `#rrggbb`, else black).
 - An effect is `res://cinematics/effects/<id>.gd`, a `Node3D` with `play(from: Vector3, to: Vector3, seconds: float)` in world positions. It is freed at the end and on a skip.
 - `godot --headless --path game --script res://tests/test_cinematic_files.gd -- <id>` checks and plays one file.
 

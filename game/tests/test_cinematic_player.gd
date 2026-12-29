@@ -117,6 +117,8 @@ func _initialize() -> void:
 
 	_places()
 	_rates()
+	_fades()
+	_first_picture()
 	_skips()
 	_holds()
 	_dialogue()
@@ -224,6 +226,36 @@ func _rates() -> void:
 			_check(seen[30][i].is_equal_approx(seen[rate][i]), "same place at 30 and %d fps" % rate)
 
 
+func _fades() -> void:
+	var dark := scene.duplicate(true)
+	dark.events = [{"time": 0, "fade": 1, "seconds": 0}, {"time": 0.05, "fade": 0, "seconds": 2}]
+	for rate: int in [10, 15, 30, 60, 144]:
+		movie.begin(&"dark", dark)
+		for wanted: Array in [[0.0, 1.0], [0.2, 0.925], [1.0, 0.525], [2.0, 0.025]]:
+			while movie._time < wanted[0] - 0.001:
+				movie.step(1.0 / rate)
+			# The last step may go past the moment by a part of a frame.
+			var opacity: float = wanted[1] - (movie._time - wanted[0]) * 0.5
+			_check(absf(movie._bars._cover.color.a - opacity) < 0.001, "%d fps: fade at %.1f s is %.3f, not %.3f" % [rate, wanted[0], movie._bars._cover.color.a, opacity])
+		movie.abort()
+
+
+func _first_picture() -> void:
+	var dark := scene.duplicate(true)
+	dark.events.append({"time": 0.0, "fade": 1.0, "seconds": 0.0})
+	log_.clear()
+	movie.begin(&"dark", dark)
+	_check(movie._bars._cover.color.a == 1.0, "black before the first frame is drawn")
+	_check(log_ == ["start dark"], "started before anything happens")
+	movie.abort()
+	dark.events.append({"time": 0.0, "mood": "cave", "seconds": 0.0})
+	log_.clear()
+	events.cinematic_started.connect(func(_id: StringName) -> void: movie.abort(), CONNECT_ONE_SHOT)
+	movie.begin(&"dark", dark)
+	_clean("ended by whoever heard it start")
+	_check(log_ == ["start dark", "end dark"], "and nothing of it happens: %s" % [log_])
+
+
 func _skips() -> void:
 	for at: float in [0.0, 0.05, 0.5, 1.0, 1.7, 2.5, 2.95]:
 		_start()
@@ -325,6 +357,13 @@ func _requests() -> void:
 	await process_frame
 	_clean("unknown id")
 	_check(log_ == ["start nothing", "end nothing"], "an unknown id blocks nobody: %s" % [log_])
+	log_.clear()
+	var lost := scene.duplicate(true)
+	lost.place = "nowhere"
+	lost.events.append({"time": 0.6, "dialogue": "talk_zero"})
+	movie.begin(&"lost", lost)
+	_clean("unknown place")
+	_check(log_ == ["start lost", "talk talk_zero", "talk talk_one", "end lost", "story test_done"], "the story goes on without the picture: %s" % [log_])
 	_start()
 	events.cinematic_requested.emit(&"test")
 	events.cinematic_requested.emit(&"next")
