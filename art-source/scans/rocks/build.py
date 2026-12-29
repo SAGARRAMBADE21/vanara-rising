@@ -36,6 +36,14 @@ def pictures(folder, name, size, crop):
         rough = key == "arm" and not path.exists()
         if rough:
             path = path.with_name(path.name.replace("_arm_", "_rough_"))
+        output = OUT / f"{name}_{key}.webp"
+        if output.exists() and output.stat().st_mtime > path.stat().st_mtime:
+            with output.open("rb") as stream:
+                header = stream.read(30)
+            if (header[12:16] == b"VP8 " and len(header) == 30 and
+                    int.from_bytes(header[4:8], "little")+8 == output.stat().st_size and
+                    header[26:30] == size.to_bytes(2, "little")*2):
+                continue
         src = bpy.data.images.load(str(path))
         src.colorspace_settings.name = "Non-Color"
         data = np.empty((src.size[1], src.size[0], 4), np.float32)
@@ -50,7 +58,7 @@ def pictures(folder, name, size, crop):
         dst.pixels.foreach_set(data.ravel())
         dst.scale(size, size)
         dst.file_format = 'WEBP'
-        dst.save(filepath=str(OUT / f"{name}_{key}.webp"), quality=90)
+        dst.save(filepath=str(output), quality=90)
         bpy.data.images.remove(dst)
         bpy.data.images.remove(src)
 
@@ -67,14 +75,27 @@ def crop_uv(mesh, source):
     return int(offset[0]), int(offset[1]), width
 
 
+def clean_rim(bm):
+    # A few scans have pinched boundary loops and fins sharing one edge.
+    for i in range(16):
+        bad = {v for e in bm.edges if len(e.link_faces) > 2 for v in e.verts}
+        rim = {v for e in bm.edges if e.is_boundary for v in e.verts}
+        bad.update(v for v in rim if sum(e.is_boundary for e in v.link_edges) != 2)
+        if not bad:
+            break
+        bmesh.ops.delete(bm, geom=list(bad), context='VERTS')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+
+
 def close_scan(mesh, source):
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=0.000005)
+    clean_rim(bm)
     border = [e for e in bm.edges if e.is_boundary]
     if border:
         bm.normal_update()
-        bmesh.ops.holes_fill(bm, edges=border, sides=48)
+        bmesh.ops.holes_fill(bm, edges=border, sides=100)
         border = [e for e in bm.edges if e.is_boundary]
     if border:
         # Recess the closure behind the scanned perimeter, keeping the rim intact.
@@ -82,6 +103,7 @@ def close_scan(mesh, source):
         original = set(bm.faces)
         rim = {v for e in border for v in e.verts}
         center = sum((v.co for v in rim), Vector()) / len(rim)
+        foot = min(v.co.z for v in rim)
         extent = max((v.co-center).length for v in rim)
         axis = Vector((0, 1, -0.66)).normalized() if wall else Vector((0, 0, -1))
         result = bmesh.ops.extrude_edge_only(bm, edges=border)
@@ -90,18 +112,17 @@ def close_scan(mesh, source):
             p = v.co - center
             v.co = center + p * .93 + axis * (extent * .15 - .35 * p.dot(axis))
             if wall:
-                v.co.z = max(v.co.z, center.z - extent * .47)
+                v.co.z = max(v.co.z, foot)
         bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary])
         bm.normal_update()
         uv = bm.loops.layers.uv.active
         for f in bm.faces:
             if f not in original:
-                n = f.normal
-                u = Vector((1, 0, 0)) if abs(n.x) < .8 else Vector((0, 1, 0))
-                t = n.cross(u).normalized()
+                n = max(range(3), key=lambda i: abs(f.normal[i]))
+                u, t = (n+1)%3, (n+2)%3
                 for loop in f.loops:
                     p = (loop.vert.co - center) * (.34 / extent)
-                    loop[uv].uv = (.5 + p.dot(u), .5 + p.dot(t))
+                    loop[uv].uv = (.5 + p[u], .5 + p[t])
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
     bm.to_mesh(mesh)
@@ -119,6 +140,71 @@ def simplify(obj, count):
         bpy.ops.object.modifier_apply(modifier=mod.name)
 
 
+def distant_mesh(child, obj, target):
+    # Tiny scan tunnels can prevent collapse to the last level. Seal them
+    # on a coarse copy, then copy back the UVs and shading from level zero.
+    previous = child.data
+    child.data = obj.data.copy()
+    bpy.data.meshes.remove(previous)
+    mod = child.modifiers.new("Seal pores", "REMESH")
+    mod.mode = "VOXEL"
+    mod.voxel_size = max(obj.dimensions) / 40
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    mod = child.modifiers.new("Triangulate", "TRIANGULATE")
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    simplify(child, target)
+    child.data.shade_smooth()
+    if not child.data.uv_layers:
+        child.data.uv_layers.new(name=obj.data.uv_layers.active.name)
+    mod = child.modifiers.new("Scan UV", "DATA_TRANSFER")
+    mod.object = obj
+    mod.use_loop_data = True
+    mod.data_types_loops = {"UV"}
+    mod.loop_mapping = "POLYINTERP_NEAREST"
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+
+
+def fit_collision(mesh, base):
+    """Pull projecting edges and faces inward too, especially across crevices."""
+    tree = BVHTree.FromPolygons([v.co for v in base.vertices],
+                                [p.vertices[:] for p in base.polygons], all_triangles=True)
+    vertices = [v.co.copy() for v in mesh.vertices]
+    faces = [p.vertices[:] for p in mesh.polygons]
+    # Level shallow walking surfaces without flattening steep banks.
+    for p in mesh.polygons:
+        if p.normal.z > .97:
+            z = [vertices[i].z for i in p.vertices]
+            if max(z)-min(z) < .055:
+                for i in p.vertices:
+                    vertices[i].z = sum(z)/3
+    for steps in (3, 6, 12):
+        samples = [(x/steps, y/steps, 1-(x+y)/steps)
+                   for x in range(steps+1) for y in range(steps-x+1)]
+        for _ in range(12):
+            moves = {}
+            for face in faces:
+                a, b, c = (vertices[i] for i in face)
+                for weights in samples:
+                    x, y, z = weights
+                    point = a*x + b*y + c*z
+                    hit, normal, _, distance = tree.find_nearest(point)
+                    if distance < .045 or normal.dot(point-hit) <= 0:
+                        continue
+                    delta = (hit-point) * ((distance-.025)/distance)
+                    for i, w in zip(face, weights):
+                        if w > .15 and (i not in moves or moves[i].length < delta.length*w):
+                            moves[i] = delta*w
+            if not moves:
+                break
+            for i, move in moves.items():
+                vertices[i] += move
+        if max((v.co-vertices[0]).length for v in mesh.vertices) < 3:
+            break
+    for v, co in zip(mesh.vertices, vertices):
+        v.co = co
+    mesh.update()
+
+
 def bounds(mesh):
     coords = np.empty((len(mesh.vertices), 3), np.float32)
     mesh.vertices.foreach_get("co", coords.ravel())
@@ -127,7 +213,9 @@ def bounds(mesh):
 
 def piece(source, obj, name, folder):
     kind = "wall" if source in WALLS else "wood" if source in WOOD else "boulder"
-    small = source == "bark_debris_01"
+    if name in {"rock_moss_set_02_08", "rock_moss_set_02_09", "rock_moss_set_02_10", "rock_moss_set_02_12"}:
+        kind = "scree"
+    small = source == "bark_debris_01" or kind == "scree"
     divisor = 1 if kind == "wall" else 6 if small else 3
     size = 2048 if kind == "wall" else 512 if small else 1024
     mesh = obj.data
@@ -152,8 +240,12 @@ def piece(source, obj, name, folder):
         child.select_set(True)
         child.data.name = child.name
         simplify(child, limit if level == 4 else limit // divisor)
+        if level == 3 and len(child.data.polygons) > limit // divisor + 1:
+            distant_mesh(child, obj, limit // divisor)
+            child.data.name = child.name
         if level == 4:
             child.data.uv_layers.remove(child.data.uv_layers.active)
+            fit_collision(child.data, mesh)
         else:
             mod = child.modifiers.new("Level zero normals", "DATA_TRANSFER")
             mod.object = obj
