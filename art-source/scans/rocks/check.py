@@ -62,24 +62,50 @@ def topology(v, f):
     assert np.all(np.diff(directed)), "non-manifold edge"
 
 
-def clearance(tree, v, f):
-    # Bound the entire face, subdividing only where distance plus the
-    # circumferential reach from the centroid can exceed the limit.
+def inside(tree, p):
+    # At a concave crease either incident triangle can be the nearest one.
+    # Its face normal alone cannot tell which side of the boundary we are on.
+    direction = Vector((.976, .157, -.311)).normalized()
+    odd = False
+    while True:
+        hit, _, _, _ = tree.ray_cast(p, direction)
+        if hit is None:
+            return odd
+        p = hit + direction*.00001
+        odd = not odd
+
+
+class Projection(AssertionError):
+    def __init__(self, p, distance):
+        self.point = p
+        super().__init__(f"hull projects {distance:.5f} m at {tuple(p)}")
+
+
+def clearance(tree, v, f, limit=.08):
+    # Distance changes by at most the distance travelled. Only split
+    # faces where the centroid distance plus radius can exceed 8 cm.
     peak = 0
-    points = [Vector(p) for p in v]
+    points = v if isinstance(v[0], Vector) else [Vector(p) for p in v]
     stack = [(points[i], points[j], points[k]) for i,j,k in f]
     while stack:
         a, b, c = stack.pop()
         p = (a+b+c)/3
         hit, normal, _, d = tree.find_nearest(p)
-        if (p-hit).dot(normal) < 0:
+        if (d < .045 and (p-hit).dot(normal) < 0) or (d >= .045 and inside(tree,p)):
             d = -d
         peak = max(peak, d)
-        assert d <= .08, f"hull projects {d:.4f} m at {tuple(p)}"
-        if d + max((a-p).length, (b-p).length, (c-p).length) <= .08:
+        if d > limit:
+            raise Projection(p, d)
+        radius = max((a-p).length, (b-p).length, (c-p).length)
+        if d + radius <= limit or radius < 1e-5:
             continue
-        ab, bc, ca = (a+b)*.5, (b+c)*.5, (c+a)*.5
-        stack.extend(((a,ab,ca), (ab,b,bc), (ca,bc,c), (ab,bc,ca)))
+        ab, bc, ca = (a-b).length_squared, (b-c).length_squared, (c-a).length_squared
+        if bc > ab and bc >= ca:
+            a,b,c = b,c,a
+        elif ca > ab:
+            a,b,c = c,a,b
+        mid = (a+b)*.5
+        stack.extend(((a,mid,c), (mid,b,c)))
     return peak
 
 
@@ -103,6 +129,8 @@ def audit(name, item):
     v, f = meshes[name + "_hull"]
     topology(v, f)
     assert len(f) == item["hull"] and len(f) < 400
+    a, b, c = v[f].transpose(1, 0, 2)
+    assert (a*np.cross(b, c)).sum() > 0, "inverted hull"
     error = clearance(tree, v, f)
     for key in ("colour", "normal", "arm"):
         path = ROOT / f"{name}_{key}.webp"

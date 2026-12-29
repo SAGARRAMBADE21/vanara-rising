@@ -13,7 +13,8 @@ from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[2] / "game/models/nature/rocks"
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE), str(HERE.parent)]
+from check import Projection, clearance, topology
 import fetch
 from fetch import plan, get
 
@@ -133,6 +134,10 @@ def close_scan(mesh, source):
                 for loop in f.loops:
                     p = (loop.vert.co - center) * (.34 / extent)
                     loop[uv].uv = (.5 + p[u], .5 + p[t])
+                    if source == "rock_face_01":
+                        # Use the dark weathered island, avoiding the exposed
+                        # blue slab and the scan atlas dilation between charts.
+                        loop[uv].uv = (.375 + .23*p[u], .292 + .54*p[t])
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
     bm.to_mesh(mesh)
@@ -150,6 +155,30 @@ def simplify(obj, count):
         bpy.ops.object.modifier_apply(modifier=mod.name)
 
 
+def largest_component(mesh):
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    remaining = set(bm.verts)
+    largest = set()
+    while remaining:
+        seed = remaining.pop()
+        group = {seed}
+        stack = [seed]
+        while stack:
+            v = stack.pop()
+            for edge in v.link_edges:
+                other = edge.other_vert(v)
+                if other in remaining:
+                    remaining.remove(other)
+                    group.add(other)
+                    stack.append(other)
+        if len(group) > len(largest):
+            largest = group
+    bmesh.ops.delete(bm, geom=list(set(bm.verts)-largest), context="VERTS")
+    bm.to_mesh(mesh)
+    bm.free()
+
+
 def distant_mesh(child, obj, target):
     # Tiny scan tunnels can prevent collapse to the last level. Seal them
     # on a coarse copy, then copy back the UVs and shading from level zero.
@@ -160,6 +189,8 @@ def distant_mesh(child, obj, target):
     mod.mode = "VOXEL"
     mod.voxel_size = max(obj.dimensions) / 40
     bpy.ops.object.modifier_apply(modifier=mod.name)
+    # Discard disconnected voxel fragments before reducing the silhouette.
+    largest_component(child.data)
     mod = child.modifiers.new("Triangulate", "TRIANGULATE")
     bpy.ops.object.modifier_apply(modifier=mod.name)
     simplify(child, target)
@@ -172,6 +203,52 @@ def distant_mesh(child, obj, target):
     mod.data_types_loops = {"UV"}
     mod.loop_mapping = "POLYINTERP_NEAREST"
     bpy.ops.object.modifier_apply(modifier=mod.name)
+
+
+def tighten(tree, points, faces):
+    # Long, narrow triangles on the return can span whole clefts. Probe
+    # them at a fixed physical spacing, revisiting only the affected faces.
+    active = faces
+    center = sum(points, Vector()) / len(points)
+    for step in range(30):
+        moves = {}
+        for face in active:
+            a, b, c = (points[i] for i in face)
+            stack = [(a,b,c)]
+            worst = .060
+            while stack:
+                x,y,z = stack.pop()
+                p = (x+y+z)/3
+                hit, normal, _, d = tree.find_nearest(p)
+                if (p-hit).dot(normal) < 0:
+                    d = -d
+                if d > worst:
+                    worst = d
+                    inward = (center-p).normalized()
+                    shift = (hit-p).normalized()
+                    delta = (shift*.75 + inward*(.25 if step < 5 else .9)) * (d-.025)
+                    witness = p
+                if d + max((x-p).length, (y-p).length, (z-p).length) < .073 or d > .060:
+                    continue
+                xy, yz, zx = (x-y).length_squared, (y-z).length_squared, (z-x).length_squared
+                if yz > xy and yz >= zx:
+                    x,y,z = y,z,x
+                elif zx > xy:
+                    x,y,z = z,x,y
+                mid = (x+y)*.5
+                stack.extend(((x,mid,z), (mid,y,z)))
+            if worst > .060:
+                n = (b-a).cross(c-a)
+                for i, x, y in zip(face, (b,c,a), (c,a,b)):
+                    weight = (x-witness).cross(y-witness).dot(n) / max(n.length_squared, 1e-12)
+                    move = delta * weight
+                    if weight > .1 and (i not in moves or moves[i].length < move.length):
+                        moves[i] = move
+        if not moves:
+            break
+        for i, move in moves.items():
+            points[i] += move
+        active = [face for face in faces if any(i in moves for i in face)]
 
 
 def fit_collision(mesh, base):
@@ -210,9 +287,99 @@ def fit_collision(mesh, base):
                 vertices[i] += move
         if max((v.co-vertices[0]).length for v in mesh.vertices) < 3:
             break
+    if len(base.polygons) > 15000:
+        tighten(tree, vertices, faces)
     for v, co in zip(mesh.vertices, vertices):
         v.co = co
     mesh.update()
+
+
+def volume_grid(tree, base, step):
+    # Sweep through the closed scan and record every solid interval.
+    lo = base.min(0) - 2*step
+    shape = np.ceil(np.ptp(base, axis=0) / step).astype(int) + 5
+    grid = np.zeros(shape, np.float32)
+    axis = Vector((0, 0, 1))
+    for x, y in np.ndindex(*shape[:2]):
+        origin = Vector(lo) + Vector((x*step, y*step, 0))
+        p = origin
+        while True:
+            hit = tree.ray_cast(p, axis)[0]
+            if hit is None:
+                break
+            k = int((hit.z-origin.z)/step)+1
+            grid[x,y,k:] = 1-grid[x,y,k:]
+            p = hit + axis*.00001
+        if grid[x,y,-1]:
+            grid[x,y,:] = 0
+    for _ in range(3):
+        for i in range(3):
+            grid = (np.roll(grid, 1, i) + np.roll(grid, -1, i) + grid*2)/4
+    return lo, grid > .71
+
+
+def grid_surface(obj, grid, lo, step):
+    # Emit only the faces between solid and empty cells.
+    sides = []
+    for i in range(3):
+        a = np.argwhere(grid != np.roll(grid, 1, i))
+        axes = np.eye(3, dtype=int)
+        x, y = axes[(i+1)%3], axes[(i+2)%3]
+        faces = np.stack([a, a+x, a+x+y, a+y], axis=1)
+        flip = grid[tuple(a.T)]
+        faces[flip] = faces[flip, ::-1]
+        sides.append(faces)
+    verts, faces = np.unique(np.vstack(sides).reshape(-1, 3), axis=0, return_inverse=True)
+    obj.data.clear_geometry()
+    obj.data.from_pydata(((verts-.5)*step+lo).tolist(), [], faces.reshape(-1, 4).tolist())
+    obj.data.update()
+    bpy.context.view_layer.objects.active = obj
+    mod = obj.modifiers.new("Seal voxel corners", "REMESH")
+    mod.mode = "VOXEL"
+    mod.voxel_size = step*.68
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    largest_component(obj.data)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    for _ in range(5):
+        bmesh.ops.smooth_vert(bm, verts=list(bm.verts), factor=.78,
+                              use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    simplify(obj, 394)
+
+
+def interior_hull(obj, mesh):
+    # On deeply undercut walls a collapse can bridge two sides of a crevice.
+    # Work in export axes and cut away just the cells where that happened.
+    base = np.array([(v.co.x, v.co.z, -v.co.y) for v in mesh.vertices], np.float32)
+    tree = BVHTree.FromPolygons(base.tolist(), [p.vertices[:] for p in mesh.polygons],
+                                all_triangles=True)
+    step = max(np.ptp(base, axis=0))/65
+    lo, grid = volume_grid(tree, base, step)
+    for _ in range(12):
+        grid_surface(obj, grid, lo, step)
+        points = [v.co.copy() for v in obj.data.vertices]
+        faces = [p.vertices[:] for p in obj.data.polygons]
+        cuts = []
+        for face in faces:
+            try:
+                clearance(tree, points, [face], limit=.077)
+            except Projection as err:
+                cuts.append(np.rint((np.array(err.point)-lo)/step).astype(int))
+        if not cuts:
+            topology(np.array(points), np.array(faces))
+            for v in obj.data.vertices:
+                x, y, z = v.co
+                v.co = x, -z, y
+            obj.data.update()
+            return
+        for x,y,z in cuts:
+            grid[max(0,x-2):x+3, max(0,y-2):y+3, max(0,z-2):z+3] = False
+    raise ValueError(f"Could not fit {obj.name}")
 
 
 def bounds(mesh):
@@ -234,6 +401,15 @@ def piece(source, obj, name, folder):
     obj.matrix_world = Matrix.Identity(4)
     crop = crop_uv(mesh, source)
     close_scan(mesh, source)
+    if name == "rock_moss_set_01_01":
+        # Two projecting nubs on the scanned underside leave the toe
+        # hanging in the air. Seat the stone to its natural bedding plane.
+        foot = min(v.co.z for v in mesh.vertices)
+        for v in mesh.vertices:
+            h = v.co.z - foot
+            if h < .235:
+                v.co.z = foot + .235 + (h-.235)*.055
+        mesh.update()
     # The scans face -Y in Blender. Turning them maps their front to Godot -Z.
     mesh.transform(Matrix.Rotation(pi, 4, 'Z'))
     bpy.ops.object.select_all(action="DESELECT")
@@ -250,6 +426,11 @@ def piece(source, obj, name, folder):
         bpy.context.collection.objects.link(child)
         child.select_set(True)
         child.data.name = child.name
+        if level == 4 and source in {"mountainside", "namaqualand_cliff_01", "namaqualand_cliff_02", "root_cluster_01"}:
+            child.data.uv_layers.remove(child.data.uv_layers.active)
+            interior_hull(child, mesh)
+            counts.append(len(child.data.polygons))
+            continue
         simplify(child, limit if level == 4 else limit // divisor)
         if level == 3 and len(child.data.polygons) > limit // divisor + 1:
             distant_mesh(child, obj, limit // divisor)
@@ -282,7 +463,7 @@ def main(root, target=None):
     fetch_missing(root, ids)
     OUT.mkdir(parents=True, exist_ok=True)
     manifest = OUT / "rocks.json"
-    rocks = json.loads(manifest.read_text()) if target and manifest.exists() else {}
+    rocks = {}
     for source in ids:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         folder = root / "models" / source
@@ -296,6 +477,8 @@ def main(root, target=None):
                 name = o.name
             if target in (None, source, name):
                 rocks[name] = piece(source, o, name, folder)
+        if target and manifest.exists():
+            rocks = json.loads(manifest.read_text()) | rocks
         manifest.write_text(json.dumps(rocks, indent=2, sort_keys=True) + "\n")
     if target and target not in SOURCES and target not in rocks:
         raise ValueError(target)
