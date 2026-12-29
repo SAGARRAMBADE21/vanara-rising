@@ -88,6 +88,7 @@ def glb(piece, info, alpha):
     require(len(doc['nodes']) == len(doc['meshes']) == 3, piece)
     require(doc['scenes'][doc['scene']]['nodes'] == [0, 1, 2], piece)
     litter = piece.startswith(('bark_debris_', 'dry_branches_'))
+    require(info['triangles'] == sorted(info['triangles'], reverse=True), piece + ' increasing level cost')
     for i, limit in enumerate((4000, 1000, 200)):
         name = f'{piece}_{i}'
         mesh = doc['meshes'][i]
@@ -128,8 +129,7 @@ def glb(piece, info, alpha):
         require(rgba[:, 2].min() >= 88, name + ' blocked light')
 
 
-def patches(pieces):
-    recipes = json.loads((OUT / 'patches.json').read_text())
+def patches(pieces, recipes):
     require(len(recipes) == 12, 'expected twelve plant communities')
     for name, recipe in recipes.items():
         require(recipe['radius'] > 0 and recipe['pieces'], name)
@@ -139,7 +139,7 @@ def patches(pieces):
             require(where in ('edge', 'middle', 'anywhere'), name)
 
 
-def main():
+def main(recipes=None):
     pieces = json.loads((OUT / 'undergrowth.json').read_text())
     expected = {f'{name}_{c}' for name, count in COUNTS.items() for c in ascii_lowercase[:count]}
     require(set(pieces) == expected, f'manifest mismatch {set(pieces) ^ expected}')
@@ -149,7 +149,9 @@ def main():
     alpha = textures()
     for piece, info in pieces.items():
         glb(piece, info, alpha)
-    patches(pieces)
+    if recipes is None:
+        recipes = json.loads((OUT / 'patches.json').read_text())
+    patches(pieces, recipes)
     print(f'OK undergrowth {len(pieces)} pieces, {3*len(pieces)} meshes, 12 communities, {size/1e6:.2f} MB')
 
 

@@ -245,14 +245,14 @@ def is_stem(name, mat, uv, faces):
             or name == 'didelta_spinosa' and faces == 54)
 
 
-def stalk(p, uv, limit):
+def stalk(p, uv, limit, width=.009):
     # Fit a tapered three-sided section along the scanned branch. Thin closed
     # tubes otherwise keep dozens of triangles when collapse stops early.
     axis = np.linalg.eigh(np.cov(p.T))[1][:, -1]
     d = p @ axis
     side = unit(np.cross(axis, np.eye(3)[np.abs(axis).argmin()]))
     up = np.cross(axis, side)
-    radius = np.linalg.norm(np.ptp(p, axis=0)) * .014
+    radius = np.linalg.norm(np.ptp(p, axis=0)) * width
     steps = max(1, limit // 6)
     rings = []
     coords = []
@@ -263,12 +263,45 @@ def stalk(p, uv, limit):
         centre += (cut-centre@axis) * axis
         for j in range(3):
             angle = 2*np.pi*j/3
-            rings.append(centre + radius*(side*np.cos(angle) + up*np.sin(angle)))
+            taper = 1.3 - .8 * np.clip(centre[1] / max(.001, p[:, 1].max()), 0, 1)
+            rings.append(centre + radius*taper*(side*np.cos(angle) + up*np.sin(angle)))
             coords.append(uv[near].mean(0))
             if i:
                 a, b = 3*i+j, 3*i+(j+1)%3
                 faces.extend([[a-3, b-3, b], [a-3, b, a]])
     return np.array(rings), np.array(coords), np.array(faces)
+
+
+def forks(p, uv, level):
+    # Traced leaders of pachira C & D. A collapse across the fork joins two
+    # trunks with an opaque triangle. Follow the branching centreline instead.
+    if p[:, 1].max() < 1.1:
+        paths = [
+            [(0, -.01, 0), (-.03, .16, -.03), (.02, .5, -.19), (.18, .94, -.32)],
+            [(-.03, .16, -.03), (-.07, .52, 0), (-.2, .78, -.02)],
+            [(.01, .44, -.16), (-.06, .68, -.25), (-.02, .99, -.34)],
+            [(-.03, .18, -.03), (.02, .37, .04), (.03, .57, .11)]]
+    else:
+        paths = [
+            [(0, -.01, 0), (-.04, .2, -.02), (.02, .63, -.08), (-.02, 1.6, -.03)],
+            [(-.03, .2, -.03), (.09, .4, -.16), (.26, .86, -.22)],
+            [(.07, .4, -.15), (.21, .62, -.06), (.35, .85, .01)],
+            [(-.04, .18, -.02), (-.11, .44, .04), (-.19, .78, .06)]]
+    xyz, coords, faces = [], [], []
+    for k, path in enumerate(paths):
+        for i, centre in enumerate(np.array(path)):
+            offset = len(xyz)
+            radius = (.037 if k == 0 else .017) * (1-.78*i/(len(path)-1))
+            sides = 3 if level == 2 else 6
+            ring = np.argsort(np.linalg.norm(p-centre, axis=1))[:sides]
+            for j in range(sides):
+                angle = 2*np.pi*j/sides
+                xyz.append(centre + radius*np.array([np.sin(angle), 0, np.cos(angle)]))
+                coords.append(uv[ring[j]])
+                if i:
+                    a, b = offset + j, offset + (j+1)%sides
+                    faces.extend([[a-sides, b-sides, b], [a-sides, b, a]])
+    return np.array(xyz), np.array(coords), np.array(faces)
 
 
 def levels(name, group):
@@ -306,11 +339,14 @@ def levels(name, group):
         leaves.append((wood, mat, p, uv, f, tint, foot, span))
 
     total = sum(len(a[4]) for a in leaves)
+    forked = name == 'pachira_aquatica_01' and group[0][1][0][:, 1].max() > .95
     small = name in ('shrub_sorrel_01', 'nettle_plant', 'weed_plant_02', 'periwinkle_plant')
     budgets = [1800, 570, 145] if small else [3940, 990, 200]
     for level, budget in enumerate(budgets):
         if total > 30:
             budget = min(budget, round(total * [1, .54, .26][level]))
+        if name in ('periwinkle_plant', 'shrub_sorrel_01') and level == 2:
+            budget = min(195, round(total * .43))
         # Keep the framework. Rank foliage by spread, giving outer leaves and
         # previously uncovered crown sectors priority when thinning the plant.
         ranked = sorted(leaves, key=lambda a: a[-1], reverse=True)
@@ -328,7 +364,9 @@ def levels(name, group):
                 # The longest islands are slender twigs. Keep broad foliage
                 # in the outer crown alongside the supporting branches.
                 score *= min(1., 3*area / span**2)
-            if wood and name == 'pachira_aquatica_01' and mat == name:
+            if wood and name == 'shrub_04' and level == 2 and span < base[:, 1].max()*.27:
+                score *= .25
+            elif wood and name == 'pachira_aquatica_01' and mat == name:
                 score *= .25
             elif wood:
                 score = span * 10
@@ -336,19 +374,26 @@ def levels(name, group):
         capacity = budget // (10 if name == 'fern_02' else 6)
         if name == 'didelta_spinosa':
             capacity = budget // 4
+        sparse = level == 2 and name in ('shrub_02', 'shrub_04', 'periwinkle_plant')
+        if sparse:
+            capacity = budget // 4
         if total <= 30:
             capacity = len(leaves)
         chosen = [ranked[i] for i in np.argsort(-np.array(scores))[:max(1, capacity)]]
         weights = np.array([min(len(f), 300) ** .5 * span ** .55 * (1.4 if wood else 1)
                             for wood, mat, p, uv, f, _, _, span in chosen])
-        minimum = 3 if name == 'didelta_spinosa' else 4
+        minimum = 3 if name == 'didelta_spinosa' or sparse else 4
         limits = (minimum + weights / weights.sum() * max(0, budget - len(weights)*minimum)).astype(int)
         if budget >= total:
             limits = [len(a[4]) for a in chosen]
         chunks = []
         for (wood, mat, p, uv, f, tint, foot, span), limit in zip(chosen, limits):
-            if wood and name in ('shrub_02', 'shrub_04') and limit < 60:
-                v, tex, tri = stalk(p, uv, limit)
+            if wood and name in ('shrub_02', 'shrub_04', 'periwinkle_plant') and limit < 60:
+                v, tex, tri = stalk(p, uv, limit, .005 if name == 'shrub_02' else .009)
+            elif forked and mat.endswith('_bark') and level:
+                if len(f) < 1500:
+                    continue
+                v, tex, tri = forks(p, uv, level)
             else:
                 v, tex, tri = simplify((p, uv, f), limit)
             if not len(tri):
@@ -360,6 +405,10 @@ def levels(name, group):
                     centre = p.mean(0)
                     v = centre + (v-centre) * gain
                 else:
+                    if sparse:
+                        gain = min(1.8, (len(leaves)/len(chosen)) ** .5)
+                    if name == 'pachira_aquatica_01' and level == 2:
+                        gain *= 1.12
                     v = foot + (v - foot) * gain
             x, y, w = tile(mat)
             if name == 'periwinkle_plant' and wood:
@@ -373,7 +422,29 @@ def levels(name, group):
         # lower-priority components, never a partial fan of triangles.
         while sum(len(c[-1]) for c in chunks) > [4000, 1000, 200][level]:
             chunks.pop()
+        if sparse:
+            attach(chunks)
         yield finish(chunks, name)
+
+
+def attach(chunks):
+    # Coarse stalks straighten between bends. Move each petiole to the
+    # nearest surviving stem, letting the tip keep its silhouette.
+    stems = [c for c in chunks if c[3][0]]
+    if not stems:
+        return
+    offsets = np.cumsum([0] + [len(c[0]) for c in stems])
+    surface = BVHTree.FromPolygons(np.vstack([c[0] for c in stems]).tolist(),
+                                  np.vstack([c[-1]+i for c, i in zip(stems, offsets)]).tolist(),
+                                  all_triangles=True)
+    for v, _, col, wood, _ in chunks:
+        if not wood[0]:
+            joint = col[:, 1].argmin()
+            target, _, _, distance = surface.find_nearest(v[joint])
+            if target is not None:
+                v += (np.array(target)-v[joint]) * (1-.7*col[:, 1:2])
+                col[:, 0] = np.linalg.norm(v, axis=1)
+                col[joint, 1] = 0
 
 
 def finish(chunks, name):
