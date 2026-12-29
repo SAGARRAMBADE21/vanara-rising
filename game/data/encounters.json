@@ -1,0 +1,68 @@
+[
+  { "id": "scouts", "position": [-232,104,-352], "radius": 15, "flag": "encounter/scouts",
+    "waves": [
+      [{"kind":"raider","offset":[3,0,-2]}],
+      [{"kind":"raider","offset":[-5,0,-6]},
+       {"kind":"raider","offset":[7,0,3]}]
+    ] },
+  { "id": "raiders_forest", "position": [-360,62.812,-39], "radius": 14, "flag": "encounter/raiders_forest",
+    "waves": [
+      [{"kind":"raider","offset":[-6,-0.062,-1]},
+       {"kind":"raider","offset":[3,0.094,7]},
+       {"kind":"spear","offset":[-7,-0.124,6]}]
+    ] },
+  { "id": "vali_duel", "position": [186,81.906,-172], "radius": 14, "flag": "encounter/vali_duel",
+    "waves": [
+      [{"kind":"vali","offset":[4,0,0]}]
+    ] },
+  { "id": "wolves_snow", "position": [190,226,-720], "radius": 23, "flag": "encounter/wolves_snow",
+    "waves": [
+      [{"kind":"shade_wolf","offset":[-9,0,2]},
+       {"kind":"shade_wolf","offset":[6,0.031,6]},
+       {"kind":"shade_wolf","offset":[3,0,-8]}]
+    ] },
+  { "id": "brute_grove", "position": [-560,56,230], "radius": 23, "flag": "encounter/brute_grove",
+    "waves": [
+      [{"kind":"brute","offset":[-4,0,3]},
+       {"kind":"raider","offset":[5,0,5]},
+       {"kind":"raider","offset":[-8,0,-6]}]
+    ] },
+  { "id": "watcher", "position": [-30,-308,-130], "radius": 20, "flag": "encounter/watcher",
+    "waves": [
+      [{"kind":"watcher","offset":[0,0,-5]}]
+    ] },
+  { "id": "shore_host", "position": [233,5.5,726], "radius": 18, "flag": "encounter/shore_host",
+    "waves": [
+      [{"kind":"raider","offset":[-2,0,-4]},
+       {"kind":"raider","offset":[0,0,5]},
+       {"kind":"spear","offset":[6,0,2]}],
+      [{"kind":"spear","offset":[3,0,-8]},
+       {"kind":"raider","offset":[-5,0,-1]},
+       {"kind":"brute","offset":[6,0,1]},
+       {"kind":"raider","offset":[-3,0,7]}],
+      [{"kind":"raider","offset":[1,0,-10]},
+       {"kind":"spear","offset":[7,0,-5]},
+       {"kind":"brute","offset":[-4,0,0]},
+       {"kind":"raider","offset":[0,0,8]},
+       {"kind":"spear","offset":[8,0,5]}]
+    ] },
+  { "id": "vikataksha", "position": [282,5.344,719], "radius": 18, "flag": "encounter/vikataksha",
+    "waves": [
+      [{"kind":"vikataksha","offset":[5,0,0]}]
+    ] },
+  { "id": "snow_patrol", "position": [116,150,-526], "radius": 16, "flag": "encounter/snow_patrol",
+    "waves": [
+      [{"kind":"shade_wolf","offset":[-4,0.031,-3]},
+       {"kind":"shade_wolf","offset":[5,0,1]}]
+    ] },
+  { "id": "west_patrol", "position": [-250,65.188,236], "radius": 15, "flag": "encounter/west_patrol",
+    "waves": [
+      [{"kind":"raider","offset":[-3,0.25,1]},
+       {"kind":"spear","offset":[4,-0.313,-2]}]
+    ] },
+  { "id": "ridge_patrol", "position": [40,78,470], "radius": 16, "flag": "encounter/ridge_patrol",
+    "waves": [
+      [{"kind":"raider","offset":[4,0.031,-4]},
+       {"kind":"raider","offset":[-5,0.031,3]}]
+    ] }
+]
