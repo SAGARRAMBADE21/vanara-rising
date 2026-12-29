@@ -1,0 +1,36 @@
+{
+  "origin": [486, 0, 9000],
+  "ground": false,
+  "yaw": 0,
+  "actors": [
+    {"id": "hanuman", "model": "hanuman", "at": [0, 26, -150], "yaw": 180},
+    {"id": "ring_rama", "model": "ring_rama", "at": [0, -40, 0], "yaw": 0, "prop": true}
+  ],
+  "shots": [
+    {"seconds": 10, "from": {"at": [9, 29, -168], "look": [0, 25, -120], "fov": 46}, "to": {"at": [7, 28.5, -74], "look": [0, 23, 0], "fov": 44}, "ease": "in_out", "sway": 0.15},
+    {"seconds": 8, "from": {"at": [-1.5, 25.2, -33.6], "look": [0, 25.2, -40], "fov": 38}, "to": {"at": [-1.1, 23.7, 55], "look": [0, 23.5, 48.9], "fov": 35}, "ease": "linear", "sway": 0.12},
+    {"seconds": 9, "from": {"at": [-0.05, 29.975, -199.76], "look": [-0.045, 30.025, -200], "fov": 34}, "to": {"at": [-0.04, 29.98, -199.79], "look": [-0.035, 30.02, -200], "fov": 32}, "ease": "in_out", "sway": 0.02},
+    {"seconds": 18, "from": {"at": [3, 21.5, 196], "look": [0, 21.5, 260], "fov": 40}, "to": {"at": [14, 46, 150], "look": [0, 34, 700], "fov": 46}, "ease": "in_out", "sway": 0.05}
+  ],
+  "cues": [
+    {"time": 0, "actor": "hanuman", "do": "hold", "anim": "fall"},
+    {"time": 0, "actor": "hanuman", "do": "move", "to": [0, 24, -40], "seconds": 10},
+    {"time": 10, "actor": "hanuman", "do": "move", "to": [0, 22, 60], "seconds": 9},
+    {"time": 18, "actor": "ring_rama", "do": "move", "to": [0, 30, -200], "seconds": 0},
+    {"time": 18, "actor": "ring_rama", "do": "turn", "yaw": -50, "seconds": 0},
+    {"time": 18.05, "actor": "ring_rama", "do": "turn", "yaw": 70, "seconds": 11},
+    {"time": 19, "actor": "hanuman", "do": "move", "to": [0, 18, 560], "seconds": 26},
+    {"time": 27, "actor": "ring_rama", "do": "move", "to": [0, -40, 0], "seconds": 0}
+  ],
+  "events": [
+    {"time": 0, "mood": "clouds", "seconds": 0},
+    {"time": 0, "fade": 1, "seconds": 0, "color": "#fff1cf"},
+    {"time": 0, "effect": "far_shore", "at": [0, 0, 1500], "seconds": 45},
+    {"time": 0.1, "fade": 0, "seconds": 2, "color": "#fff1cf"},
+    {"time": 13.4, "effect": "gold_glint", "at": [0, 23.9, -1.5], "seconds": 3},
+    {"time": 18.2, "effect": "gold_glint", "at": [0, 30.02, -200], "seconds": 8.6},
+    {"time": 18.4, "sfx": "bell", "at": [0, 30, -200]},
+    {"time": 27.4, "sfx": "conch", "at": [0, 30, 700]},
+    {"time": 43, "fade": 1, "seconds": 1.9}
+  ]
+}

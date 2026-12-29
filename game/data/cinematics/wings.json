@@ -1,0 +1,49 @@
+{
+  "place": "sampati_ledge",
+  "ground": false,
+  "yaw": 0,
+  "actors": [
+    {"id": "sampati", "model": "sampati", "at": [0, 0, 8], "yaw": 180},
+    {"id": "hanuman", "model": "hanuman", "at": [-4.4, 0, 5.2], "yaw": -122.5},
+    {"id": "angada", "model": "angada", "at": [-6.2, 0, 3.4], "yaw": -126.6}
+  ],
+  "shots": [
+    {"seconds": 5, "from": {"at": [-3.0, 1.5, 17.6], "look": [-0.9, 2.3, 7], "fov": 46}, "to": {"at": [-2.2, 1.4, 16.6], "look": [-0.6, 2.5, 7], "fov": 43}, "ease": "in_out", "sway": 0.1},
+    {"seconds": 5, "from": {"at": [4.0, 1.8, 14.2], "look": [0.2, 2.7, 7.8], "fov": 42}, "to": {"at": [3.5, 2.0, 13.6], "look": [0, 3.0, 7.8], "fov": 41}, "ease": "in_out", "sway": 0.15},
+    {"seconds": 5.6, "from": {"at": [1.2, 0.7, 20], "look": [0, 3.3, 8], "fov": 54}, "to": {"at": [0.4, 0.6, 21.4], "look": [0, 4.2, 8], "fov": 58}, "ease": "out", "sway": 0.2},
+    {"seconds": 3.2, "from": {"at": [-8.6, 1.0, 13.5], "look": [0, 3.6, 11], "fov": 54}, "to": {"at": [-8.6, 1.2, 13], "look": [2, 12, 40], "fov": 58}, "ease": "in", "sway": 0.45},
+    {"seconds": 6.2, "from": {"at": [-9.2, 2.4, 1.4], "look": [2, 10, 60], "fov": 50}, "to": {"at": [-9.6, 3.6, 0], "look": [6, 13, 100], "fov": 46}, "ease": "in_out", "sway": 0.1}
+  ],
+  "cues": [
+    {"time": 0, "actor": "sampati", "do": "hold", "anim": "sit"},
+    {"time": 9.6, "actor": "sampati", "do": "release", "anim": "sit"},
+    {"time": 10.6, "actor": "hanuman", "do": "move", "to": [-6.0, 0, 4.4], "seconds": 1.2},
+    {"time": 11.4, "actor": "sampati", "do": "act", "anim": "roar", "seconds": 2.6},
+    {"time": 15.6, "actor": "sampati", "do": "act", "anim": "jump", "seconds": 0.6},
+    {"time": 16, "actor": "sampati", "do": "move", "to": [0.6, 9, 24], "seconds": 1.8},
+    {"time": 16.2, "actor": "sampati", "do": "hold", "anim": "fall"},
+    {"time": 16.4, "actor": "hanuman", "do": "look", "target": "sampati"},
+    {"time": 16.4, "actor": "angada", "do": "look", "target": "sampati"},
+    {"time": 17.8, "actor": "sampati", "do": "move", "to": [6, 34, 120], "seconds": 3.2},
+    {"time": 18.6, "actor": "hanuman", "do": "turn", "yaw": 180, "seconds": 0.8},
+    {"time": 18.6, "actor": "angada", "do": "turn", "yaw": 180, "seconds": 0.8},
+    {"time": 18.6, "actor": "hanuman", "do": "move", "to": [-4.4, 0, 12], "seconds": 2.4},
+    {"time": 21, "actor": "sampati", "do": "move", "to": [30, 62, 420], "seconds": 4}
+  ],
+  "events": [
+    {"time": 0, "mood": "golden", "seconds": 0},
+    {"time": 0, "fade": 1, "seconds": 0, "color": "#000000"},
+    {"time": 0.1, "fade": 0, "seconds": 0.9},
+    {"time": 3.4, "effect": "gold_glint", "at": [0, 2.5, 8], "seconds": 3},
+    {"time": 5, "effect": "golden_wings", "at": [0, 2.3, 8], "to": [0, 2.3, 9], "seconds": 11},
+    {"time": 5.2, "sfx": "heal", "at": [0, 2.3, 8]},
+    {"time": 9.8, "sfx": "heal", "at": [0, 2.3, 8]},
+    {"time": 15.4, "sfx": "leap_charge", "at": [0, 0, 8]},
+    {"time": 16, "sfx": "leap", "at": [0, 0, 8], "shake": 0.35},
+    {"time": 16, "effect": "gust", "at": [0, 0.1, 8], "seconds": 2.6},
+    {"time": 16, "effect": "golden_wings", "at": [0, 2.3, 8], "to": [0.6, 11.3, 24], "seconds": 1.8},
+    {"time": 17.8, "effect": "golden_wings", "at": [0.6, 11.3, 24], "to": [6, 36.3, 120], "seconds": 3.2},
+    {"time": 21, "effect": "golden_wings", "at": [6, 36.3, 120], "to": [30, 64.3, 420], "seconds": 4},
+    {"time": 23.6, "fade": 1, "seconds": 1.3, "color": "#fff1cf"}
+  ]
+}
