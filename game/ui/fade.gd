@@ -5,6 +5,8 @@ extends CanvasLayer
 const UI := preload("res://ui/theme.gd")
 const NUMBERS := ["One", "Two", "Three", "Four", "Five", "Six", "Seven"]
 
+signal attached
+
 static var _layer: Fade
 var _ground := ColorRect.new()
 var _card := VBoxContainer.new()
@@ -49,12 +51,24 @@ static func chapter_card(number: int, title: String, hold: float = 2.0, seconds:
 static func _begin() -> Fade:
 	if not is_instance_valid(_layer):
 		_layer = new()
-		var tree := Engine.get_main_loop() as SceneTree
-		tree.root.add_child(_layer)
+	if not _layer.is_inside_tree():
+		# The root is busy during the initial scene's _ready().
+		_layer._attach.call_deferred()
 	_layer._generation += 1
 	_layer._card.hide()
 	_layer.show()
 	return _layer
+
+
+func _attach() -> void:
+	if not is_inside_tree():
+		var tree := Engine.get_main_loop() as SceneTree
+		tree.root.add_child(self)
+		attached.emit()
+
+
+func _init() -> void:
+	_ground.color = Color(0, 0, 0, 0)
 
 
 func _ready() -> void:
@@ -63,7 +77,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_ground)
 	_ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_ground.color = Color(0, 0, 0, 0)
 	var center := CenterContainer.new()
 	_ground.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -91,15 +104,20 @@ func _clear(color: Color, seconds: float) -> void:
 
 func _fade(target: Color, seconds: float) -> void:
 	var generation := _generation
+	if not is_inside_tree():
+		await attached
+		if generation != _generation:
+			return
 	var start := _ground.color
 	if start.a == 0:
 		start = Color(target, 0)
 	var elapsed := 0.0
+	var started := Time.get_ticks_usec()
 	while elapsed < seconds:
 		await get_tree().process_frame
-		if _generation != generation:
+		if _generation != generation or not is_inside_tree():
 			return
-		elapsed += get_process_delta_time()
+		elapsed = (Time.get_ticks_usec() - started) / 1000000.0
 		var color := start.lerp(target, minf(elapsed / seconds, 1.0))
 		_ground.color = Color(Color.BLACK, color.a) if Settings.get_value("reduced_flash") else color
 	_ground.color = Color(Color.BLACK, target.a) if Settings.get_value("reduced_flash") else target
