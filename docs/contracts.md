@@ -207,6 +207,10 @@ Collision layers: 1 world, 2 player, 3 enemy, 4 ally, 5 interact, 6 trigger, 7 c
 
 `Save` writes `user://saves/slot_<n>.json`: version, checkpoint id, chapter and step, progression and facts. It checks a full candidate before it replaces live state, writes to a temporary file first and keeps a backup. `Save.flags` is the framework's `world_flags` template. A test uses its own folder, never the player's.
 
+The game rebuilds the world on every load and new game. `Save` does not reset live nodes to their starting state.
+
+Each placed pickup needs a stable, unique flag key. On collection the world calls `Save.flags.record(key)` before emitting `item_collected` or freeing the pickup. When the pickup appears, the world checks `Save.flags.contains(key)` and skips it if already collected.
+
 ## Tests
 
 `game/tests/test_<area>_<topic>.gd` extends `SceneTree`, prints `OK <name> <checks>` and quits with 0, or prints `FAIL` lines and quits with 1. Run one with:

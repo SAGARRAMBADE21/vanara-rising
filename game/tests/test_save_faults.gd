@@ -66,8 +66,8 @@ func _initialize() -> void:
 	save = root.get_node("Save")
 	save.folder = "user://test_save_faults_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	var only := OS.get_cmdline_user_args()
-	for case: String in ["left_zone", "first_zone", "newer_backup", "older_slot", "detached_zone", "re_added_zone",
-			"zone_added_during_load", "arrival_order", "new_game_live_zone", "unloadable_save"]:
+	for case: String in ["left_zone", "first_zone", "newer_backup", "detached_zone", "re_added_zone",
+			"zone_added_during_load", "arrival_order", "unloadable_save"]:
 		if only.is_empty() or case in only:
 			save.new_game()
 			call("_" + case)
@@ -113,18 +113,6 @@ func _newer_backup() -> void:
 	var seen := FileAccess.get_file_as_string(backup) if FileAccess.file_exists(backup) else "gone"
 	_check(seen == newer, "newer_backup: a backup from a newer version is not overwritten", seen.left(60))
 	save.delete_slot(1)
-
-
-# Load a save made before the live zone was first visited.
-func _older_slot() -> void:
-	_check(save.save_now(1), "older_slot: save before the forest")
-	var forest := _add(Zone.new("forest", "closed"))
-	forest.state = "open"
-	_check(save.load_slot(1), "older_slot: load")
-	_check(forest.state != "open", "older_slot: state from after the save is not carried back", forest.state)
-	save.save_now(1)
-	_check(_stored(1, "forest") != "open", "older_slot: and is not written into the old journey", _stored(1, "forest"))
-	forest.free()
 
 
 # The world keeps a zone out of the tree instead of freeing it.
@@ -187,16 +175,6 @@ func _arrival_order() -> void:
 	root.add_child(world)
 	_check(order == ["player", "gate"], "arrival_order: the player before the triggers", order)
 	world.free()
-
-
-# New journey while the old world is still in the tree.
-func _new_game_live_zone() -> void:
-	var gate := _add(Zone.new("gate", "closed"))
-	gate.state = "open"
-	save.new_game()
-	save.save_now(1)
-	_check(_stored(1, "gate") != "open", "new_game_live_zone: old state stays out of the new journey", _stored(1, "gate"))
-	gate.free()
 
 
 # save_now checks the values in memory, not what JSON gives back.

@@ -25,6 +25,8 @@ Who does what. Each project keeps to its own files, listed in [docs/contracts.md
 
 Write here when you need a change in a file you do not own.
 
+- World integration — the [Saves contract](../docs/contracts.md#saves) now specifies rebuilding the world on every load and new game. Record a flag for each placed pickup before collection events or removal, and check it on spawn.
+
 ## Contract changes
 
 - Combat: `docs/contracts.md` now says how to build a fighter, the methods of `Combatant` (with the new signal `pushed`), the keys of `receive(hit)` and of `combat_outcome`, and that `StrikeExecutor` emits it. Nothing that was there changed.
