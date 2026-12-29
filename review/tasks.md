@@ -29,6 +29,7 @@ Who does what. Each project keeps to its own files, listed in [docs/contracts.md
 
 Write here when you need a change in a file you do not own.
 
+- Enemies → whoever builds the cave — the Watcher's hall needs a floor with collision on layer 1 at y = -308 around (-30, -130), radius 26, before the step `ch5_cave/watcher` starts. On `main` there is none, so the Watcher falls (13 m in the first second). With a temporary floor of 26 m he fights and the encounter clears.
 - Enemies → Places — Resolved in `9ea1c95`. Keep the `_arrow_asked` reset on `player_restored` in `game/places/places.gd` so a cancelled duel can request the arrow again on retry.
 - Enemies → Main scene — Rebuild `EncounterSpawner` with the world on load. `load_slot()` does not emit `player_restored`. Call `Cinematics.abort()`, load the save and free the old world without a physics tick between them, or the old duel can clear in the loaded save.
 - World integration — the [Saves contract](../docs/contracts.md#saves) requires calling `new_game()` or `load_slot()` before building the new world and freeing every old `saved` node, including the player. Record a flag for each placed pickup before collection events or removal, and check it on spawn.

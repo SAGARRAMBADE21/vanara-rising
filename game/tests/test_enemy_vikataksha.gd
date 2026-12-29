@@ -120,6 +120,26 @@ func _boulder() -> void:
 	strike(winner, last, 50000.0)
 	await ticks(90)
 	check(winner.combatant.health == winner.combatant.max_health, "it is gone with him")
+	# An ally steps between, on a layer it can't hit: before the windup and in the middle of it.
+	for when: int in [APPROACH, TELEGRAPH]:
+		fresh()
+		var thrower := enemy(&"vikataksha", Vector3.ZERO)
+		thrower.brain._called = true
+		only(thrower, ["vikataksha_throw"])
+		thrower.data.ring = 9.0
+		var aimed := fighter(Vector3(0.0, 0.0, -10.0))
+		await until(func() -> bool: return thrower.brain.state == when and thrower.brain._attack.has("throws"), 15.0)
+		await ticks(5 if when == TELEGRAPH else 0)
+		var friend := fighter(thrower.position + thrower.global_basis.x * 2.5)
+		friend.remove_from_group(&"player")
+		friend.collision_layer = 8
+		await reaches(thrower, STRIKE, 5.0)
+		check(thrower.senses.target == aimed, "state %d: he keeps to the player" % when)
+		await ticks(1)
+		check(world.has_node(^"Boulder") and world.get_node(^"Boulder")._target == aimed, "state %d: the boulder flies at the player" % when)
+		await ticks(60)
+		check(aimed.combatant.health < aimed.combatant.max_health, "state %d: and hits" % when)
+		check(await until(func() -> bool: return thrower.senses.target == friend, 3.0), "state %d: afterwards he is free to turn to the nearer one" % when)
 	# An ally in front of him gets no boulder: it would fly through.
 	fresh()
 	var foe := enemy(&"vikataksha", Vector3.ZERO)

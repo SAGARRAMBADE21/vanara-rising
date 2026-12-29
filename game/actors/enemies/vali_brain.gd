@@ -14,9 +14,9 @@ func _init(enemy: Enemy) -> void:
 
 
 func tick(delta: float) -> void:
-	if not _enemy.combatant.spent():
+	if not _enemy.combatant.spent:
 		super(delta)
-	elif not _enemy.is_queued_for_deletion():  # The player may have knelt in this same tick.
+	else:
 		go(State.YIELDED)
 		_enemy.kneel()
 		Events.story_event.emit(&"vali_arrow")

@@ -40,7 +40,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(source) or not source.is_inside_tree() or source.brain.state in EnemyBrain.OVER or _reach >= wave.radius:
+	if not _alive() or _reach >= wave.radius:
 		queue_free()
 		return
 	_tick += 1
@@ -51,6 +51,14 @@ func _physics_process(delta: float) -> void:
 			continue
 		_passed[body.get_instance_id()] = true
 		_hit(body)
+		if not _alive():  # That blow made the player kneel.
+			return
+
+
+func _alive() -> bool:
+	if is_queued_for_deletion() or not is_instance_valid(source) or not source.is_inside_tree():
+		return false
+	return not source.is_queued_for_deletion() and source.brain.state not in EnemyBrain.OVER
 
 
 func _touches(body: Node3D) -> bool:
@@ -59,7 +67,8 @@ func _touches(body: Node3D) -> bool:
 	if distance > _reach or distance < maxf(_reach - BAND, START) or absf(way.y) > STEP:
 		return false
 	var feet := body.global_position
-	if source.ray(feet + Vector3.UP * 0.2, feet + Vector3.DOWN * JUMP, EnemySenses.WALLS).is_empty():
+	var ground := source.ray(feet + Vector3.UP * 0.2, feet + Vector3.DOWN * JUMP, EnemySenses.WALLS)
+	if ground.is_empty() or feet.y - ground.position.y > JUMP - 0.005:
 		return false
 	return source.ray(global_position + Vector3.UP, Enemy.chest(body), EnemySenses.WALLS).is_empty()
 

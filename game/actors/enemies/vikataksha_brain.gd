@@ -14,6 +14,7 @@ func tick(delta: float) -> void:
 	if not _called and phase == 1 and _free() and not _phase_due() and _enemy.senses.visible:
 		_roar(_send_raiders)
 	super(delta)
+	_enemy.senses.hold = _attack.get("throws", false)
 
 
 func go(next: State) -> void:
@@ -59,13 +60,17 @@ func _change_phase() -> void:
 
 ## A boulder flies at the player only.
 func _opens(attack: Dictionary) -> bool:
-	return super(attack) and (not attack.get("throws", false) or (_enemy.senses.target and _enemy.senses.target.is_in_group(&"player")))
+	return super(attack) and (not attack.get("throws", false) or _can_hit(_enemy.senses.target))
+
+
+func _can_hit(target: Node3D) -> bool:
+	return target != null and target.is_in_group(&"player")
 
 
 func _strike() -> void:
 	super()
 	var target := _enemy.senses.target as CharacterBody3D
-	if not _attack.get("throws", false) or not target:
+	if not _attack.get("throws", false) or not _can_hit(target):
 		return
 	var hand := _enemy.model.bone_position(&"hand_r")
 	_boulder = BOULDER.instantiate()

@@ -17,6 +17,7 @@ class Trace:
 
 var target: Node3D
 var visible := false
+var hold := false  # Stay with this target, however near another one comes.
 var clear := false  # In sight at this very moment, without GRACE. Only then does an attack start.
 
 var _enemy: Enemy
@@ -89,6 +90,7 @@ func _in_sight(trace: Trace) -> bool:
 
 
 func _choose() -> void:
+	var held := target.get_instance_id() if hold and is_instance_valid(target) else NOISE
 	target = null
 	var nearest := INF
 	for id: int in _traces.keys():
@@ -101,6 +103,8 @@ func _choose() -> void:
 		var distance := _enemy.global_position.distance_to(_traces[id].position)
 		if body.is_in_group(&"player"):
 			distance *= 0.7
+		if id == held:
+			distance = -1.0
 		if distance < nearest:
 			nearest = distance
 			target = body

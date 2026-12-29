@@ -229,6 +229,8 @@ func fall() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_queued_for_deletion():  # Taken away earlier in this tick. It must not land one more blow.
+		return
 	if not _at_home:  # The spawner may place it after adding it.
 		_at_home = true
 		home = global_position

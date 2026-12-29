@@ -4,5 +4,7 @@ extends StrikeExecutor
 
 
 func _contact(target: Node3D, point: Vector3) -> void:
+	if _body.is_queued_for_deletion():  # Its first contact made the player kneel.
+		return
 	if _def.damage > 0.0 and (_body as Enemy).clear_to(target):  # A throw only shows the movement.
 		super(target, point)
