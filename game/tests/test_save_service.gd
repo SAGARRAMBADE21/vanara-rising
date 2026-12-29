@@ -77,6 +77,7 @@ func _initialize() -> void:
 	_test_autosaves()
 	_test_rejections()
 	_test_interruption()
+	_test_zone_changes()
 
 	quests.free()
 	original.name = "Quests"
@@ -191,9 +192,60 @@ func _test_interruption() -> void:
 	bad.version = 3
 	bad.progress.gate.count = 5
 	_write(path, JSON.stringify(bad))
-	_check(save.load_slot() and trigger.state.count == 4, "unsupported primary falls back")
-	_check(save.save_now(), "replace unsupported primary after recovery")
+	var newer := FileAccess.get_file_as_bytes(path)
+	_check(not save.has_save() and not save.load_slot(), "never roll a future slot back to an older version")
+	_check(not save.save_now() and FileAccess.get_file_as_bytes(path) == newer, "protect newer version")
+	_check(FileAccess.get_file_as_bytes(backup) == last_good, "future version leaves backup untouched")
+	_write(path, FileAccess.get_file_as_string(backup))
 	_check(DirAccess.make_dir_absolute(temp) == OK, "block temporary file")
 	_check(not save.save_now() and save.load_slot(), "failed write keeps previous save")
 	_check(DirAccess.remove_absolute(temp) == OK, "unblock temporary file")
 	_write(temp, "{")
+
+
+func _test_zone_changes() -> void:
+	var primary: String = save.folder.path_join("slot_3.json")
+	save.new_game()
+	trigger.state.count = 27
+	quests.state.count = 10
+	_check(save.save_now(3), "older progress without forest")
+	var forest := Participant.new("forest", log)
+	forest.add_to_group("saved")
+	root.add_child(forest)
+	forest.state.count = 6
+	quests.state.count = 20
+	_check(save.save_now(3) and save.save_now(4), "newer progress with forest")
+	var latest := FileAccess.get_file_as_bytes(primary)
+	forest.free()
+	save.new_game()
+	_check(save.load_slot(4) and quests.state.count == 20, "load when a saved zone is absent")
+	quests.state.count = 0
+	_check(save.load_slot(3) and quests.state.count == 20, "zone change must not select older backup")
+	_check(save.save_now(3), "save while forest absent")
+	_check(FileAccess.get_file_as_bytes(primary + ".bak") == latest, "rotate latest valid primary")
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(primary))
+	_check(data.progress.get("forest", {}).get("count") == 6, "retain absent zone across another save")
+	forest = Participant.new("forest", log)
+	forest.add_to_group("saved")
+	root.add_child(forest)
+	_check(forest.state.count == 6, "restore saved zone on return")
+	forest.free()
+	data.progress.forest.count = -1
+	_write(primary, JSON.stringify(data))
+	_check(save.load_slot(3), "load current zone while another is absent")
+	forest = Participant.new("forest", log)
+	forest.add_to_group("saved")
+	root.add_child(forest)
+	_check(forest.state.count == 0, "rejected late restore keeps the zone's initial state")
+	forest.free()
+	save.new_game()
+	_check(save.save_now(3), "save fresh journey")
+	data = JSON.parse_string(FileAccess.get_file_as_string(primary))
+	_check(not data.progress.has("forest"), "fresh journey clears absent zone state")
+	var new_zone := Participant.new("new_zone", log)
+	new_zone.add_to_group("saved")
+	root.add_child(new_zone)
+	new_zone.state.count = 31
+	_check(save.load_slot(3) and new_zone.state.count == 31, "ignore new node with no stored state")
+	new_zone.free()
+	_check(save.delete_slot(3) and save.delete_slot(4), "delete zone slots")

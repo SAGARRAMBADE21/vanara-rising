@@ -22,6 +22,10 @@ class Trigger extends Node:
 		active = value
 		return true
 
+	func refresh_pickup() -> void:
+		if get_node("/root/Save").flags.contains("flower/picked"):
+			queue_free()
+
 
 func _initialize() -> void:
 	await process_frame
@@ -48,17 +52,20 @@ func _initialize() -> void:
 		save.flags.record("gate/open")
 		save.flags.record("flower/picked")
 		gate_open.active = true
-		flower_present.active = false
+		flower_present.free()
 		save.checkpoint(&"forest", Vector3(1, 2, 3), 1.5)
 		ok = save.has_save()
 	elif args[0] == "read":
 		ok = (
 			not save.flags.contains("flower/picked") and not gate_open.active and flower_present.active
 			and save.load_slot() and save.flags.contains("gate/open") and gate_open.active
-			and save.flags.contains("flower/picked") and not flower_present.active
+			and save.flags.contains("flower/picked")
 			and save.checkpoint_id == &"forest" and save.checkpoint_position == Vector3(1, 2, 3)
 			and save.checkpoint_yaw == 1.5
 		)
+		flower_present.refresh_pickup()
+		await process_frame
+		ok = ok and not is_instance_valid(flower_present)
 	if ok:
 		print("completed ", args[0])
 	quit(0 if ok else 1)

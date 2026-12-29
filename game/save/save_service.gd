@@ -18,11 +18,49 @@ var checkpoint_position := Vector3.ZERO
 var checkpoint_yaw := 0.0
 var _loading := false
 var _recovered := {}
+# Last committed state of this journey, including zones outside the tree.
+var _progress := {}
 
 
 func _ready() -> void:
 	Events.checkpoint_reached.connect(_on_checkpoint)
 	Events.chapter_completed.connect(func(_id: StringName) -> void: save_now())
+	get_tree().node_added.connect(_on_node_added)
+
+
+func _on_node_added(node: Node) -> void:
+	if not _progress.is_empty() and _has_save_methods(node):
+		# Zones may register with the saved group in _ready().
+		node.ready.connect(_restore_arrival.bind(node), CONNECT_ONE_SHOT)
+
+
+func _has_save_methods(node: Node) -> bool:
+	return node.has_method("save_key") and node.has_method("snapshot") and node.has_method("restore")
+
+
+func _key(node: Node) -> String:
+	var id: Variant = node.save_key()
+	return String(id) if typeof(id) in [TYPE_STRING, TYPE_STRING_NAME] else ""
+
+
+func _copy(value: Variant) -> Variant:
+	return value.duplicate(true) if value is Dictionary or value is Array else value
+
+
+func _restore_arrival(node: Node) -> void:
+	if not node.is_in_group("saved") or node.is_queued_for_deletion():
+		return
+	var key := _key(node)
+	if key.strip_edges().is_empty() or not _progress.has(key):
+		return
+	var value: Variant = _copy(_progress[key])
+	if node.has_method("can_restore") and not node.can_restore(value):
+		push_warning("Invalid stored state for %s" % key)
+		return
+	var before: Variant = _copy(node.snapshot())
+	if not node.restore(value):
+		node.restore(before)
+		push_warning("Failed to restore %s" % key)
 
 
 func _on_checkpoint(id: StringName, position: Vector3) -> void:
@@ -42,6 +80,7 @@ func checkpoint(id: StringName, position: Vector3, yaw: float) -> void:
 func new_game() -> void:
 	if _loading:
 		return
+	_progress.clear()
 	flags.restore(Flags.new().snapshot())
 	checkpoint_id = &""
 	checkpoint_position = Vector3.ZERO
@@ -60,7 +99,10 @@ func has_save(slot := 0) -> bool:
 		return false
 	# The title screen can ask before the saved nodes exist.
 	var path := _path(slot)
-	return not _read(path).is_empty() or not _read(path + ".bak").is_empty()
+	var data := _read(path)
+	if data.is_empty():
+		data = _read(path + ".bak")
+	return data.get("version", 0) == VERSION
 
 
 func delete_slot(slot: int) -> bool:
@@ -85,12 +127,11 @@ func _collect_participants(nodes: Dictionary[String, Node]) -> bool:
 	for node in get_tree().get_nodes_in_group("saved"):
 		if node == quests or node.is_queued_for_deletion():
 			continue
-		if not (node.has_method("save_key") and node.has_method("snapshot") and node.has_method("restore")):
+		if not _has_save_methods(node):
 			continue
-		var id: Variant = node.save_key()
-		if typeof(id) not in [TYPE_STRING, TYPE_STRING_NAME] or String(id).strip_edges().is_empty():
+		var key := _key(node)
+		if key.strip_edges().is_empty():
 			return false
-		var key := String(id)
 		if nodes.has(key) or triggers.has(key):
 			push_warning("Duplicate save key: %s" % key)
 			return false
@@ -103,7 +144,7 @@ func _collect_participants(nodes: Dictionary[String, Node]) -> bool:
 
 
 func _snapshot(nodes: Dictionary) -> Dictionary:
-	var progress := {}
+	var progress := _progress.duplicate()
 	for key: String in nodes:
 		progress[key] = nodes[key].snapshot()
 	var p := checkpoint_position
@@ -127,6 +168,9 @@ func save_now(slot := 0) -> bool:
 	if DirAccess.make_dir_recursive_absolute(folder) != OK:
 		return false
 	var path := _path(slot)
+	var primary := _read(path)
+	if not primary.is_empty() and primary.version != VERSION:
+		return false
 	var temp := path + ".tmp"
 	var bytes := JSON.stringify(data, "", true, true).to_utf8_buffer()
 	var file := FileAccess.open(temp, FileAccess.WRITE)
@@ -139,12 +183,13 @@ func save_now(slot := 0) -> bool:
 	if not written or error != OK or FileAccess.get_file_as_bytes(temp) != bytes:
 		return false
 	# Never rotate a rejected primary over the backup we recovered from.
-	if not _recovered.has(path) and not _read(path).is_empty():
+	if not primary.is_empty() and primary != _recovered.get(path, {}):
 		if DirAccess.rename_absolute(path, path + ".bak") != OK:
 			return false
 	if DirAccess.rename_absolute(temp, path) != OK:
 		return false
 	_recovered.erase(path)
+	_progress = data.progress.duplicate(true)
 	return true
 
 
@@ -178,9 +223,12 @@ func _read(path: String) -> Dictionary:
 		return {}
 	var data: Dictionary = json.data
 	var version: Variant = data.get("version")
-	if typeof(version) not in [TYPE_INT, TYPE_FLOAT] or version != VERSION:
-		push_warning("Unsupported save version %s in %s (expected %d)" % [version, path, VERSION])
+	if typeof(version) not in [TYPE_INT, TYPE_FLOAT]:
 		return {}
+	if version != VERSION:
+		push_warning("Unsupported save version %s in %s (expected %d)" % [version, path, VERSION])
+		# An incompatible save is neither a damaged file nor an empty slot.
+		return {"version": version}
 	if not Flags.new().restore(data.get("flags")) or not data.get("progress") is Dictionary:
 		return {}
 	var cp: Variant = data.get("checkpoint")
@@ -205,12 +253,17 @@ func load_slot(slot := 0) -> bool:
 	if not _collect_participants(nodes):
 		return false
 	var path := _path(slot)
+	var primary := _read(path)
+	if not primary.is_empty() and primary.version != VERSION:
+		return false
 	_loading = true
-	var loaded := _try_load(_read(path), nodes)
-	if not loaded:
+	var loaded := _try_load(primary, nodes)
+	if loaded:
+		_recovered.erase(path)
+	else:
 		loaded = _try_load(_read(path + ".bak"), nodes)
 		if loaded:
-			_recovered[path] = true
+			_recovered[path] = primary
 	_loading = false
 	return loaded
 
@@ -224,11 +277,14 @@ func _restore_world(data: Dictionary) -> void:
 
 
 func _can_restore(data: Dictionary, nodes: Dictionary) -> bool:
-	if data.is_empty() or data.progress.size() != nodes.size():
+	if data.get("version", 0) != VERSION:
+		return false
+	# Quests is persistent. Player and zone nodes can come and go.
+	if nodes.has("quests") and not data.progress.has("quests"):
 		return false
 	for key: String in nodes:
 		if not data.progress.has(key):
-			return false
+			continue
 		if nodes[key].has_method("can_restore") and not nodes[key].can_restore(data.progress[key]):
 			return false
 	return true
@@ -244,10 +300,13 @@ func _try_load(data: Dictionary, nodes: Dictionary) -> bool:
 	_restore_world(data)
 	var attempted: Array[String] = []
 	for key: String in nodes:
+		if not data.progress.has(key):
+			continue
 		attempted.append(key)
 		if not nodes[key].restore(data.progress[key]):
 			_restore_world(before)
 			for previous in attempted:
 				nodes[previous].restore(before.progress[previous])
 			return false
+	_progress = data.progress.duplicate(true)
 	return true
