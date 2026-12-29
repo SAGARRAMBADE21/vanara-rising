@@ -1,4 +1,4 @@
-"""Sound building blocks for Vanara Rising. Needs numpy, nothing else.
+"""Sound building blocks for Vanara Rising. Needs numpy 1.20 or newer, nothing else.
 
 Audio is a float array, nominal range -1..1: mono (n,), stereo (n, 2).
 `n` is a length in samples, `sr` the sample rate, `rng` a numpy Generator.
@@ -62,7 +62,8 @@ def write_wav(path, x, sr):
         out.setnchannels(1 if x.ndim == 1 else x.shape[1])
         out.setsampwidth(2)
         out.setframerate(int(sr))
-        out.writeframes(np.rint(np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+        # Native byte order: wave turns it into the file's little-endian itself.
+        out.writeframes(np.rint(np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
 # --- Oscillators ------------------------------------------------------------
