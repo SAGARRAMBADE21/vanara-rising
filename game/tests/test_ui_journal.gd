@@ -92,18 +92,41 @@ func _initialize() -> void:
 	check(texts(journal).contains("No chapter"), "no chapter before the start or after the end")
 	journal.free()
 
+	# Answers in a shape nobody expects show nothing, and never the whole story.
+	for strange: Dictionary in [{"chapter": "b"}, {"chapter_id": "zz", "step_id": "b2"}, {"chapter_id": null}]:
+		quests.now = strange
+		journal = await show_journal("user://missing.json")
+		check(texts(journal).contains("No chapter"), "%s shows no chapter" % strange)
+		journal.free()
+	quests.now = {"chapter_id": "b", "step_id": "zz"}
+	journal = await show_journal("user://missing.json")
+	check(journal.get_node("%EntryTitle").text == "Second", "an unknown step still shows its chapter")
+	check(journal.get_node("%EntryText").text.is_empty(), "but gives no steps away")
+	journal.free()
+	for source: String in ["func current(): return null\nfunc chapters(): return []",
+			"func current(): return {'chapter_id': 'a'}\nfunc chapters(): return null",
+			"func current(): return {'chapter_id': 'a'}\nfunc chapters(): return [7, {}, {'id': 'x'}]"]:
+		fake("Quests", "extends Node\n" + source)
+		journal = await show_journal("user://missing.json")
+		check(texts(journal).contains("No chapter"), "no trouble with: " + source)
+		journal.free()
+	quests = fake("Quests", QUESTS)
+
 	quests.now = {"chapter_id": "b", "step_id": "b2"}
 	write("user://codex.json", JSON.stringify([
 		{"id": "x", "title": "The Sun", "text": "word ".repeat(80), "unlock": "a/prayed"},
-		{"id": "y", "title": "Unmet", "text": "Not yet", "unlock": "c/met"}]))
+		{"id": "y", "title": "Unmet", "text": "Not yet", "unlock": "c/met"},
+		{"id": "z", "title": "Odd", "text": "A chapter id", "unlock": "a"},
+		{"id": "n", "title": "Bare"}, {"title": "Number", "unlock": 3}, 7]))
 	journal = await show_journal("user://codex.json")
 	var all := texts(journal)
 	check(all.contains("First") and all.contains("Second"), "chapters so far are listed")
 	check(not all.contains("Third"), "a later chapter is not given away")
 	check(journal.get_node("%EntryTitle").text == "Second", "it opens at the current chapter")
 	check(journal.get_node("%EntryText").text == "Done:  Enter\nNow:  Gather", "done and current steps, not the next")
-	check(all.contains("The Sun") and not all.contains("Unmet"), "only what was found is in the codex")
-	check(all.contains("1 of 2 found"), "and how much there is")
+	check(all.contains("The Sun") and not all.contains("Unmet") and not all.contains("Odd")
+			and not all.contains("Bare") and not all.contains("Number"), "only what was found is in the codex")
+	check(all.contains("1 of 6 found"), "and how much there is")
 	check_fits(journal)
 	await tap(JOY_BUTTON_DPAD_UP, true)
 	check(journal.get_node("%EntryText").text == "Done:  Pray\nDone:  Leap", "moving up shows the first chapter")

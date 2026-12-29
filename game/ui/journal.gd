@@ -4,6 +4,7 @@ extends Control
 signal closed
 
 const MenuPad := preload("res://ui/menu_pad.gd")
+const QuestLog := preload("res://ui/quest_log.gd")
 const UI := preload("res://ui/theme.gd")
 
 var codex_path := "res://data/codex.json"
@@ -34,23 +35,12 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Lists the chapters up to the current one and returns its button. Later ones stay unnamed.
 func _add_chapters() -> Button:
 	_add_heading("Journey")
-	var quests := get_node_or_null("/root/Quests")
 	var newest: Button = null
-	if quests and quests.has_method("chapters") and quests.has_method("current"):
-		var now: Dictionary = quests.call("current")
-		for chapter: Dictionary in quests.call("chapters"):
-			if now.is_empty():
-				break
-			var here: bool = chapter["id"] == str(now.get("chapter_id"))
-			var lines: PackedStringArray = []
-			for step: Dictionary in chapter["steps"]:
-				var current: bool = here and step["id"] == str(now.get("step_id"))
-				lines.append(("Now:  " if current else "Done:  ") + step["text"])
-				if current:
-					break
-			newest = _add_entry(chapter["title"], "\n".join(lines))
-			if here:
-				break
+	for chapter in QuestLog.so_far(get_node_or_null("/root/Quests")):
+		var lines: PackedStringArray = []
+		for step: Dictionary in chapter["steps"]:
+			lines.append(("Done:  " if step["done"] else "Now:  ") + step["text"])
+		newest = _add_entry(chapter["title"], "\n".join(lines))
 	if not newest:
 		_add_note("No chapter is under way.")
 	return newest
@@ -60,9 +50,9 @@ func _add_codex() -> void:
 	_add_heading("Codex")
 	var entries := _read_codex()
 	var found := 0
-	for entry: Dictionary in entries:
-		if _knows(entry.get("unlock", "")):
-			_add_entry(entry["title"], entry["text"])
+	for entry: Variant in entries:
+		if entry is Dictionary and _knows(entry.get("unlock")):
+			_add_entry(str(entry.get("title", "")), str(entry.get("text", "")))
 			found += 1
 	_add_note("%d of %d found" % [found, entries.size()] if entries else "Nothing is written here yet.")
 
@@ -76,10 +66,11 @@ func _read_codex() -> Array:
 	return json.data
 
 
-func _knows(fact: String) -> bool:
+## An unlock that is not a recorded flag keeps its entry locked.
+func _knows(unlock: Variant) -> bool:
 	var save := get_node_or_null("/root/Save")
 	var flags: Variant = save.get("flags") if save else null
-	return fact.is_empty() or (flags is Object and flags.call("contains", fact))
+	return unlock is String and flags is Object and flags.has_method("contains") and flags.call("contains", unlock)
 
 
 func _add_heading(text: String) -> void:
