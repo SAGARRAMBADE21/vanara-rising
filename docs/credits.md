@@ -16,7 +16,7 @@ We have tried to treat everyone in the story with respect. Any mistakes are ours
 - Blender, for the models. Free software under the GNU GPL: blender.org
 - Python, with NumPy, SciPy and Pillow, for the scripts that help make the models, textures and sounds: python.org
 
-The models, textures and sounds were made for this game.
+The story, the code, the sounds and most models were made for this game. Ground, rock and plants also use scans from Poly Haven (polyhaven.com) and ambientCG (ambientcg.com). Their makers give them away for any use under CC0. The full list is in `review/assets.md`.
 
 ## Thanks
 

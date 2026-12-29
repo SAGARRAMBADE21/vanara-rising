@@ -5,6 +5,7 @@ extends Node3D
 const DIR := "res://world/terrain/"
 const CHUNK := 64
 const TILE := 128
+const NEAR := 32  # metres of fine ground to each side of the eye
 const LODS := [[64, 0.0, 170.0], [32, 170.0, 360.0], [16, 360.0, 760.0], [8, 760.0, 0.0]]  # quads, from, to
 
 var info: Dictionary
@@ -12,6 +13,8 @@ var size := 2048
 var samples := 2049
 var heights: PackedFloat32Array
 var material: ShaderMaterial
+
+var _near: MeshInstance3D
 
 
 func build() -> void:
@@ -27,8 +30,10 @@ func build() -> void:
 	material.set_shader_parameter("normal_map", load(DIR + "normal.png"))
 	material.set_shader_parameter("ground_map", load(DIR + "ground.png"))
 	material.set_shader_parameter("colours", load("res://textures/ground_colour.webp"))
-	material.set_shader_parameter("details", load("res://textures/ground_detail.webp"))
+	material.set_shader_parameter("details", load("res://textures/ground_detail.jpg"))
 	material.set_shader_parameter("noise_map", load("res://textures/noise.webp"))
+	if Settings.get_value("quality") != "low":
+		_near_ground()
 	_chunks()
 	_collision()
 
@@ -51,6 +56,47 @@ func normal_at(x: float, z: float) -> Vector3:
 func place(id: String) -> Vector3:
 	var p: Array = info.places[id]
 	return Vector3(p[0], height_at(p[0], p[2]), p[2])
+
+
+## The ground around the eye, fine enough for pebbles and roots to stand out of it.
+func _near_ground() -> void:
+	material.set_shader_parameter("near_reach", float(NEAR))
+	_near = MeshInstance3D.new()
+	_near.mesh = _rings([[0.0, 8.0, 0.0625], [8.0, 16.0, 0.125], [16.0, float(NEAR), 0.25]])
+	var look: ShaderMaterial = material.duplicate()
+	look.set_shader_parameter("fine", true)
+	_near.material_override = look
+	_near.custom_aabb = AABB(Vector3(-NEAR, -600.0, -NEAR), Vector3(NEAR * 2.0, 1300.0, NEAR * 2.0))
+	add_child(_near)
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if _near and camera:
+		_near.global_position = Vector3(roundf(camera.global_position.x), 0.0, roundf(camera.global_position.z))
+
+
+## Square rings from, to, step. The outer edge of each has a skirt, marked in red.
+func _rings(rings: Array) -> ArrayMesh:
+	var points := PackedVector3Array()
+	var colours := PackedColorArray()
+	var index := PackedInt32Array()
+	for ring: Array in rings:
+		var step: float = ring[2]
+		var quads := int(ring[1] * 2.0 / step)
+		var side := quads + 3
+		var first := points.size()
+		for j in side:
+			for i in side:
+				points.append(Vector3(clampi(i - 1, 0, quads) * step - ring[1], 0.0, clampi(j - 1, 0, quads) * step - ring[1]))
+				colours.append(Color(1.0 if i == 0 or j == 0 or i == side - 1 or j == side - 1 else 0.0, 0.0, 0.0))
+		for j in side - 1:
+			for i in side - 1:
+				var a := first + j * side + i
+				var middle := (points[a] + points[a + side + 1]) * 0.5
+				if maxf(absf(middle.x), absf(middle.z)) > ring[0]:
+					index.append_array([a, a + 1, a + side, a + 1, a + side + 1, a + side])
+	return _mesh(points, colours, index)
 
 
 func _chunks() -> void:
@@ -98,6 +144,10 @@ func _grid(quads: int) -> ArrayMesh:
 		for i in side - 1:
 			var a := j * side + i
 			index.append_array([a, a + 1, a + side, a + 1, a + side + 1, a + side])
+	return _mesh(points, colours, index)
+
+
+func _mesh(points: PackedVector3Array, colours: PackedColorArray, index: PackedInt32Array) -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points

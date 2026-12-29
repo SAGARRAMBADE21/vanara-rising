@@ -16,15 +16,15 @@ const BASE := {
 
 const ALL := {
 	"dawn": {
-		"sun": Vector2(15.0, 62.0), "sun_colour": Color(1.0, 0.80, 0.60), "sun_energy": 2.4,
+		"sun": Vector2(15.0, 62.0), "sun_colour": Color(1.0, 0.86, 0.72), "sun_energy": 2.8,
 		"top": Color(0.055, 0.13, 0.25), "horizon": Color(0.52, 0.55, 0.60), "cloud_light": Color(1.0, 0.74, 0.55), "cloud_dark": Color(0.22, 0.29, 0.40),
-		"cover": 0.52, "glow": 1.0, "ambient": 1.6, "fog": Color(0.42, 0.52, 0.60), "fog_density": 0.0017, "fog_height": 78.0, "fog_low": 0.02,
+		"cover": 0.52, "glow": 1.0, "ambient": 2.4, "fog": Color(0.38, 0.50, 0.62), "fog_density": 0.0017, "fog_height": 78.0, "fog_low": 0.02,
 		"mist": 0.022, "mist_colour": Color(0.58, 0.72, 0.84), "shafts": 0.7, "exposure": 1.02, "contrast": 1.1, "saturation": 0.96,
 	},
 	"forest": {
 		"sun": Vector2(46.0, 28.0), "sun_colour": Color(1.0, 0.91, 0.72), "sun_energy": 2.9, "top": Color(0.14, 0.30, 0.50), "horizon": Color(0.70, 0.78, 0.74),
-		"cover": 0.35, "ambient": 1.7, "fog": Color(0.46, 0.54, 0.50), "fog_density": 0.0018, "fog_height": 70.0, "fog_low": 0.016,
-		"mist": 0.017, "mist_colour": Color(0.90, 0.94, 0.84), "shafts": 0.82, "contrast": 1.1, "saturation": 1.08, "fireflies": 0.3,
+		"cover": 0.35, "ambient": 1.9, "fog": Color(0.42, 0.53, 0.58), "fog_density": 0.0015, "fog_height": 70.0, "fog_low": 0.014,
+		"mist": 0.012, "mist_colour": Color(0.80, 0.88, 0.92), "shafts": 0.82, "contrast": 1.1, "saturation": 1.08, "fireflies": 0.3,
 	},
 	"night_city": {
 		"sun": Vector2(38.0, -128.0), "sun_colour": Color(0.50, 0.64, 1.0), "sun_energy": 0.55, "top": Color(0.010, 0.022, 0.060), "horizon": Color(0.06, 0.10, 0.19), "low": Color(0.01, 0.015, 0.03),
