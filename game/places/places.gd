@@ -14,7 +14,7 @@ const QUESTS := "res://data/quests.json"
 const CHECKPOINT_RADIUS := 6.0
 const FADE := 0.6
 const FILM_DELAY := 15    # ticks without dialogue before a cinematic
-const FILM_TIMEOUT := 30  # ticks until a cinematic that nobody plays is passed over
+const FILM_TIMEOUT := 30  # ticks until a cinematic that has not begun is asked for again, or passed over
 const MARKER_TICKS := 10
 const CAVE_ROOF := -150.0
 
@@ -41,6 +41,8 @@ var _cover: ColorRect
 var _films: Array[StringName] = []
 var _film: StringName = &""
 var _film_started := false
+var _film_shown := false       # it has a file and was on the screen
+var _over := {}                # the cinematic that ended since the last tick
 var _wait := 0
 var _arrow_asked := false
 
@@ -74,6 +76,7 @@ func _ready() -> void:
 	Events.cinematic_finished.connect(_film_over)
 	Events.story_event.connect(_on_story_event)
 	Events.player_kneeling.connect(_cancel)
+	Events.player_restored.connect(_on_restored)
 
 
 func build(world: Node3D) -> void:
@@ -119,6 +122,7 @@ func _reset() -> void:
 	_films.clear()
 	_film = &""
 	_film_started = false
+	_over = {}
 	_arrow_asked = false
 	_marker = Vector3.INF
 	_step = {}
@@ -235,8 +239,7 @@ func _read_step() -> void:
 	for entry: Dictionary in places:
 		if _target(entry) == _step.get("target", ""):
 			_inside.erase(entry.id)
-			if entry.type == "cinematic" and _starts_itself(entry):
-				_queue(entry.cinematic)
+	_await_film()
 
 
 func _exists(entry: Dictionary) -> bool:
@@ -502,39 +505,71 @@ func _queue(id: String) -> void:
 		_films.append(StringName(id))
 
 
+## The step waits for its cinematic, the first time and again after one that was broken off.
+func _await_film() -> void:
+	for entry: Dictionary in places:
+		if entry.type == "cinematic" and _target(entry) == _step.get("target", ""):
+			_inside.erase(entry.id)
+			if _starts_itself(entry):
+				_queue(entry.cinematic)
+
+
 func _play_films() -> void:
+	if not _over.is_empty():
+		_settle()
 	if _film != &"":
 		_wait += 1
 		if not _film_started and _wait > FILM_TIMEOUT:
-			_pass_over()
+			_wait = 0
+			var cinema := _cinematics()
+			if not cinema:
+				push_warning("Nobody plays the cinematic '%s'" % _film)
+				_film_over(_film)
+			elif cinema.playing() == &"":
+				Events.cinematic_requested.emit(_film)  # an abort dropped it while it waited
 	elif not _films.is_empty():
 		_wait = 0 if _dialogue.active() else _wait + 1
 		if _wait >= FILM_DELAY:
 			_request(_films.pop_front())
 
 
-## A cinematic that is missing never blocks the story.
-func _pass_over() -> void:
-	var id := _film
-	push_warning("Nobody plays the cinematic '%s'" % id)
-	_film_over(id)
-	if _step.get("type", "") != "event":
+## A tick after the end, because a cinematic also ends when the game is about to be loaded.
+func _settle() -> void:
+	var film := _over
+	_over = {}
+	if _busy.get("type", "") == "interact" and _busy.get("cinematic", "") == film.id:
+		if film.shown and not _cinematics():
+			_busy = {}
+		else:
+			_count(_busy)
+	if film.told or _step.get("type", "") != "event":
 		return
 	for entry: Dictionary in places:
-		if entry.type == "cinematic" and entry.cinematic == id and _target(entry) == _step.target:
-			Events.story_event.emit(StringName(_step.target))
+		if entry.type == "cinematic" and entry.cinematic == film.id and _target(entry) == _step.target:
+			if film.shown:
+				_await_film()  # broken off: its file would have told the event
+			else:
+				Events.story_event.emit(StringName(_step.target))  # nothing to show must not block the story
 			return
+
+
+func _cinematics() -> Node:
+	var found := get_tree().root.find_children("*", "Cinematics", true, false)
+	return null if found.is_empty() else found[0]
 
 
 func _request(id: StringName) -> void:
 	_wait = 0
 	_film_started = false
+	_film_shown = false
 	_film = id
 	Events.cinematic_requested.emit(id)
 
 
 ## Vali's last moment in the duel. At once, so that it comes before his last words.
 func _on_story_event(id: StringName) -> void:
+	if not _over.is_empty() and id == _step.get("target", ""):
+		_over.told = true
 	if id == &"vali_arrow" and _step.get("target", "") == "vali_duel" and not _arrow_asked:
 		_arrow_asked = true
 		_request(id)
@@ -543,15 +578,26 @@ func _on_story_event(id: StringName) -> void:
 func _on_cinematic_started(id: StringName) -> void:
 	if id == _film:
 		_film_started = true
+		var cinema := _cinematics()
+		_film_shown = cinema != null and cinema.playing() == id
 
 
 func _film_over(id: StringName) -> void:
 	if id != _film or id == &"":
 		return
+	_over = {"id": String(id), "shown": _film_shown, "told": false}
 	_film = &""
+	_film_shown = false
 	_wait = 0
-	if _busy.get("type", "") == "interact" and _busy.get("cinematic", "") == String(id):
-		_count(_busy)
+
+
+## Cinematics has dropped everything it was asked for. What it showed did not happen.
+func _on_restored(_checkpoint: StringName) -> void:
+	_cancel()
+	_film = &""
+	_over = {}
+	_arrow_asked = false
+	_await_film()
 
 
 # --- facts -------------------------------------------------------------------------------------
