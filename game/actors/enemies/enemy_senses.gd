@@ -17,6 +17,7 @@ class Trace:
 
 var target: Node3D
 var visible := false
+var hold := false  # Stay with this target, however near another one comes.
 var clear := false  # In sight at this very moment, without GRACE. Only then does an attack start.
 
 var _enemy: Enemy
@@ -24,8 +25,9 @@ var _traces: Dictionary[int, Trace] = {}
 var _until_look := 0
 
 
-static func standing(body: Node3D) -> bool:
-	return is_instance_valid(body) and body.is_inside_tree() and not body.get_combatant().is_defeated()
+## Without a type, because a typed parameter refuses somebody who has been freed.
+static func standing(body: Variant) -> bool:
+	return is_instance_valid(body) and body.is_inside_tree() and not body.is_queued_for_deletion() and not body.get_combatant().is_defeated()
 
 
 func _init(enemy: Enemy) -> void:
@@ -89,6 +91,7 @@ func _in_sight(trace: Trace) -> bool:
 
 
 func _choose() -> void:
+	var held := target.get_instance_id() if hold and is_instance_valid(target) else NOISE
 	target = null
 	var nearest := INF
 	for id: int in _traces.keys():
@@ -101,6 +104,8 @@ func _choose() -> void:
 		var distance := _enemy.global_position.distance_to(_traces[id].position)
 		if body.is_in_group(&"player"):
 			distance *= 0.7
+		if id == held:
+			distance = -1.0
 		if distance < nearest:
 			nearest = distance
 			target = body

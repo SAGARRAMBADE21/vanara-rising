@@ -110,6 +110,10 @@ func _initialize() -> void:
     await physics_frame
     await _wait_for_impact(_throw())
     _check(outcomes.is_empty(), "thin world obstacle blocks throw")
+    wall.collision_layer = 64
+    await physics_frame
+    await _wait_for_impact(_throw())
+    _check(outcomes.is_empty(), "a climbable wall blocks the throw too")
     wall.queue_free()
     await process_frame
     var missed := _throw()
@@ -122,6 +126,12 @@ func _initialize() -> void:
     events.player_kneeling.emit()
     await _wait_for_impact(cancelled)
     _check(outcomes.is_empty(), "kneeling clears projectiles")
+    var stopped := _throw()
+    await physics_frame
+    boss.combatant.receive({"attacker": player.combatant, "strike": AttackDef.new(),
+        "damage": 500.0, "position": boss.position})
+    await _wait_for_impact(stopped)
+    _check(outcomes.is_empty() and player.combatant.health == 100, "no hit during the throwing boss's fade")
     var orphan := _throw()
     boss.free()
     await physics_frame

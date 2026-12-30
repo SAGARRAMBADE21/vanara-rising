@@ -1,8 +1,8 @@
 class_name EnemyStrike
 extends StrikeExecutor
-## Keeps blows from landing through walls. To be dropped when StrikeExecutor looks for cover itself, see review/tasks.md.
+## A throw uses the swing animation. Only its projectile may land a blow.
 
 
 func _contact(target: Node3D, point: Vector3) -> void:
-	if (_body as Enemy).clear_to(target):
+	if _def.damage > 0.0:
 		super(target, point)

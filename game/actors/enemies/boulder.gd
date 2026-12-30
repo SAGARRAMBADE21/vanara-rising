@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-const WORLD := 1
+const WORLD := 1 | 64  # Solid ground and climbable faces.
 const PLAYER := 2
 const ENEMY := 4
 const SPEED := 19.0
@@ -66,7 +66,8 @@ func _physics_process(delta: float) -> void:
     queue_free()
 
 func _present(actor: Variant) -> bool:
-    return is_instance_valid(actor) and actor.is_inside_tree() and not actor.is_queued_for_deletion()
+    return (is_instance_valid(actor) and actor.is_inside_tree() and
+        not actor.is_queued_for_deletion() and not actor.get_combatant().is_defeated())
 
 func _impact(contact: Vector3) -> StringName:
     var strike := AttackDef.new()

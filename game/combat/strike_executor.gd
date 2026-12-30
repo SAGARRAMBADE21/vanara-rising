@@ -8,6 +8,7 @@ signal landed(outcome: Dictionary)
 
 ## Player, enemy and ally layers. Bodies and hurtbox areas on them can be struck.
 const TARGET_LAYERS := 0b1110
+const COVER := 1 | 64  # World and climbable faces.
 const ARC := deg_to_rad(70.0)
 const ARC_HEIGHT := 1.2
 const ARC_SHOULDER := 0.4
@@ -92,8 +93,18 @@ func tick() -> void:
 
 
 func _contact(target: Node3D, point: Vector3) -> void:
+	if _body.is_queued_for_deletion() or target.is_queued_for_deletion():
+		return
 	var other: Combatant = target.call(&"get_combatant")
-	if other == _combatant or other.team == _combatant.team or not _window.claim(target.get_instance_id()):
+	if other == _combatant or other.team == _combatant.team:
+		return
+	# Test cover before claiming. A fighter may come out during the same active window.
+	var from := _body.global_position + Vector3.UP * ARC_HEIGHT
+	var to := target.global_position + Vector3.UP * ARC_HEIGHT
+	var ray := PhysicsRayQueryParameters3D.create(from, to, COVER)
+	if not _body.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		return
+	if not _window.claim(target.get_instance_id()):
 		return
 	var hit := {"attacker": _combatant, "strike": _def, "damage": _def.damage * power, "position": point}
 	var outcome := {

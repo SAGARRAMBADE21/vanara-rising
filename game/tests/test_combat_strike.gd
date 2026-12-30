@@ -89,6 +89,7 @@ func _initialize() -> void:
 	root.get_node("Events").connect(&"combat_outcome", func(outcome: Dictionary) -> void: outcomes.append(outcome))
 	await timing()
 	await claims()
+	await cover()
 	await boundaries()
 	await cancels()
 	await sweeps()
@@ -97,6 +98,34 @@ func _initialize() -> void:
 	if failed == 0:
 		print("OK combat_strike ", checks)
 	quit(1 if failed else 0)
+
+
+func cover() -> void:
+	for layer in [1, 64]:
+		var me := fighter(&"vanara", 2, Vector3.ZERO)
+		var foe := fighter(&"rakshasa", 4, Vector3(0, 0, -1.5), PI)
+		var wall := StaticBody3D.new()
+		wall.collision_layer = layer
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(5, 4, 0.05)
+		wall.add_child(shape)
+		wall.position = Vector3(0, 1, -0.75)
+		root.add_child(wall)
+		await ticks(2)
+		var blow := strike()
+		blow.from_body = true
+		me.executor.start(blow)
+		await ticks(34)
+		check(outcomes.is_empty() and foe.combatant.health == 100.0, "layer %d blocks a strike" % layer)
+		outcomes.clear()
+		me.executor.start(blow)
+		await ticks(14)
+		check(outcomes.is_empty(), "cover still blocks the first active ticks")
+		wall.free()
+		await ticks(20)
+		check(outcomes.size() == 1 and outcomes[0].tick >= 14, "removing cover permits one late hit")
+		await remove([me, foe])
 
 
 func timing() -> void:

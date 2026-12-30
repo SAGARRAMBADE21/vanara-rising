@@ -168,7 +168,14 @@ executor.setup(self, combatant, model)    # body: CharacterBody3D, Combatant, Ch
 | `vali` | the duel, two phases, never killed by the player |
 | `vikataksha` | tusked rakshasa general, an original character, last boss, two phases |
 
-States: patrol, investigate, approach, circle, telegraph, strike, recover, staggered, defeated. `AttackDirector` (group coordinator) lets at most two enemies attack at once. Permission is given back on interruption, despawn, defeat and timeout.
+States: patrol, investigate, approach, circle, telegraph, strike, recover, staggered, defeated, and for bosses roar and yielded. `AttackDirector` (group coordinator) lets at most two enemies attack at once. Permission is given back on interruption, despawn, defeat and timeout.
+
+Bosses (`watcher`, `vali`, `vikataksha`):
+
+- `boss_shown(kind, title)` and `boss_health` when the boss enters the fight, `boss_hidden(kind)` when it falls, yields, gives up the chase or is taken out of the world. `boss_phase(kind, 2)` comes once, at the start of a 1.5 s roar in which the boss is `immune`.
+- A ground shock is the strike `ground_shock`: a ring along the ground, not parryable, that misses whoever is 0.35 m or more in the air. Vikataksha's boulder is the strike `boulder` and can be countered back.
+- Vali's health stops at 12 %. With the blow that would take him lower he leaves the group `combatant`, emits `story_event(&"vali_arrow")` and then `out_of_fight`, with no `actor_defeated` and no shard. He kneels there, in the group `hidden_in_cinematics`, until the duel is cleared and no dialogue is open.
+- Vikataksha sends two raiders of his own encounter, which give no shard. They fall or leave with him.
 
 `EncounterSpawner` (`res://actors/enemies/encounter_spawner.gd`) reads `game/data/encounters.json` (owned by `vr-places`). Within `radius`, a fight targeted by a `clear` step in `quests.json` starts only when `Quests.current()` is a `clear` step with that target. Patrols without a quest step start freely. The spawner emits `encounter_started` and `encounter_cleared` and never repeats a recorded `encounter/<id>`.
 
