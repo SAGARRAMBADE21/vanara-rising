@@ -11,3 +11,6 @@ for i in $(seq 1 30); do                       # busy at first: asks again until
   sleep 4
   python unreal/call.py unreal/load.py 2>&1 | grep returnValue && break
 done
+for flag in Splines BillboardSprites SelectionOutline Grid; do      # the editor's own lines and icons, back at every start
+  python unreal/call.py EditorToolset.EditorAppToolset/SetShowFlag "{\"flagName\": \"$flag\", \"bEnabled\": false}" >/dev/null
+done
