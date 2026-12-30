@@ -25,7 +25,7 @@ Viewpoints for comparing pictures: `lake:dawn:-470,+3,-262:-590,85,-430`, `trail
 
 | No. | Task | Branch to start from | State |
 | --- | --- | --- | --- |
-| 1 | Bring the finished parts into `main` | see below | open |
+| 1 | Bring the finished parts into `main` | see below | in progress, Codex on this computer (`codex-integration`) |
 | 2 | Hills carved by rivers | `wip-terrain` | open |
 | 3 | Trees, plants and grass from scans | `plants` | open |
 | 4 | Main scene: chapter 1 playable from start to end | `main` | open |
