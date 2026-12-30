@@ -131,6 +131,7 @@ save("cover_a", cover[0:4])
 save("cover_b", cover[4:8])
 save("cover_c", cover[8:11])
 save("trace", (crack, streak, damp, vary))
+np.savez("ground/work/zones.npz", shore=shore[::2, ::2], broad=broad[::2, ::2], near_cliff=near_cliff[::2, ::2])  # for the plants
 print("share of the land:", {n: round(float(cover[i].mean()), 3) for i, n in enumerate("cliff layered mossy heights forest meadow leaves shade pebbles stony earth".split())})
 print("sum of the parts: %.3f to %.3f" % (cover.sum(0).min(), cover.sum(0).max()))
 colour = np.array([(190, 165, 140), (190, 120, 70), (110, 120, 90), (140, 150, 70), (50, 95, 40), (110, 170, 60), (170, 160, 80), (70, 75, 35), (200, 200, 205), (90, 100, 70), (150, 75, 45)], np.float32)

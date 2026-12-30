@@ -35,6 +35,14 @@
 			"Enabled": true
 		},
 		{
+			"Name": "ProceduralVegetationEditor",
+			"Enabled": true
+		},
+		{
+			"Name": "DynamicWind",
+			"Enabled": true
+		},
+		{
 			"Name": "AllMetaHumanToolsets",
 			"Enabled": false
 		},
