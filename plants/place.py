@@ -1,4 +1,4 @@
-"""Step 4: works out where the trees, bamboo and bananas stand. Grass, ferns and low plants grow by themselves from the land's material.
+"""Step 4: works out where the trees, bamboo, bananas and ferns stand. Grass and low plants grow by themselves from the land's material.
 Reads the maps of ground/cover.py, writes plants/places.json: for every kind a list of [x, y, z (metres), turn, size, model number 0..1]."""
 import json
 
@@ -70,13 +70,16 @@ wood = np.maximum(s.forest, s.shade)
 out["oak"] = np.r_[
     s.grow((wood * 0.75 + s.stony * 0.45 + s.mossy * 0.22 * step(0.0, 0.7, s.c30)) * (1 - 0.8 * step(110, 45, s.shore)) * step(44, 34, s.slope) * step(-1.6, 0, s.c30), 0.55, 1.1, 0.5),
     s.grow(s.heights * 0.16 * step(0.5, 1.2, s.c90 + 0.4 * s.c30) * step(32, 24, s.slope), 0.45, 0.85, 0.5)]
-lone = Spots(75.0)
-out["oak"] = np.r_[out["oak"], lone.grow((lone.meadow + lone.leaves) * 0.35 * (lone.shore > 25), 1.0, 1.35, 0.5)]
+lone = Spots(75.0)                                     # single broad trees in the meadow
+out["alder"] = np.r_[out["alder"], lone.grow((lone.meadow + lone.leaves) * 0.35 * (lone.shore > 25), 1.05, 1.5, 0.4)]
 s = Spots(3.2)
 out["bamboo"] = s.grow(step(0.75, 1.15, s.c90 * 0.8 + s.c30 * 0.5) * step(95, 40, s.shore) * step(5, 11, s.shore) * (s.cliff < 0.2) * step(30, 20, s.slope) * 0.8, 0.6, 1.1, 0.15)
 s = Spots(4.0)
 wet = np.maximum(step(70, 25, s.shore) * step(0.55, 0.95, -s.c90 * 0.6 + s.c30 * 0.7), s.stony * step(160, 60, s.shore) * 0.5)
 out["banana"] = s.grow(wet * np.maximum(np.maximum(s.forest, s.shade), 0.35 * s.meadow + s.stony) * step(34, 24, s.slope) * 0.7, 0.75, 1.25, 0.1)
+s = Spots(4.5)
+wood = np.maximum(s.forest, s.shade)
+out["fern"] = s.grow((wood * (0.55 + 0.35 * step(-0.5, 0.8, s.c30)) + 0.35 * s.stony + 0.12 * s.mossy) * step(42, 32, s.slope), 0.7, 1.7, 0.05)
 
 json.dump({k: np.round(v, 3).tolist() for k, v in out.items()}, open("plants/places.json", "w"))
 print({k: len(v) for k, v in out.items()})
