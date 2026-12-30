@@ -1,5 +1,7 @@
 # Instructions for coding agents
 
+**This Godot version is paused since 30 December 2026.** The owner starts the game new in Unreal Engine, in the branch `unreal`. Do not start new work here.
+
 Vanara Rising is a 3D open-world game in Godot 4.8 about Hanuman and the rise of the Vanara army. You are most likely here to continue the work.
 
 1. Read [review/codex.md](review/codex.md): the open tasks in order, the commands, and what not to do.

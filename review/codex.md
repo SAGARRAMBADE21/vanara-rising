@@ -1,3 +1,9 @@
+# Stop: this Godot version is paused
+
+The owner decided on 30 December 2026 to start the game new in Unreal Engine 5.9. Codex: finish the merge you are in, run the tests, push, and stop. Do not begin another task from this list. The new game lives in the branch `unreal` of this repo and shares nothing with this one. Nothing here is deleted.
+
+---
+
 # Work list for Codex
 
 Written on 30 December 2026 for Codex on the owner's computer (Windows 11, RTX 5050 Laptop with 8 GB of video memory, 16 GB of RAM). Claude Code has stopped because its usage limit is close. The XO Cowork Spaces are out of use for now, so all work happens on this computer and in this repo.
