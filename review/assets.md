@@ -6,6 +6,7 @@ A piece is "accepted" only after it was seen in the running game from near, midd
 | Asset | Made with | Script | State |
 | --- | --- | --- | --- |
 | Land, rivers, trails | numpy: noise, water erosion | `art-source/world/make_terrain.py` | accepted |
+| Distant mountains, 14 km around | numpy: rivers cutting into rising land | `art-source/world/rivers.py`, `make_vista.py` | in use, to be judged by the owner |
 | Ground and rock surfaces | fifteen scans from Poly Haven, graded and packed | `art-source/scans/fetch.py`, `pack_ground.py` | accepted |
 | Bark | miniature scenes modelled and photographed in Blender | `art-source/blender/surfaces.py`, `pack_surfaces.py` | to be replaced by scans |
 | Rock faces | a volume broken along beds and joints, meshed with OpenVDB in Blender | `art-source/blender/cliffs.py` | accepted (second version; the first looked like clay) |

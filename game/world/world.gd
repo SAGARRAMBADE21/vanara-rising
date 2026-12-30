@@ -14,6 +14,7 @@ func _ready() -> void:
 	terrain = WorldTerrain.new()
 	add_child(terrain)
 	terrain.build()
+	add_child(Vista.new())
 	water = WorldWater.new()
 	add_child(water)
 	water.build(terrain)

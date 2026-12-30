@@ -48,20 +48,20 @@ const ALL := {
 		"contrast": 1.12, "saturation": 0.92, "wet": 0.35, "fireflies": 1.0, "exposure": 1.1,
 	},
 	"cliffs": {
-		"sun": Vector2(30.0, -66.0), "sun_colour": Color(1.0, 0.80, 0.56), "sun_energy": 2.2, "top": Color(0.10, 0.25, 0.50), "horizon": Color(0.78, 0.74, 0.68), "cover": 0.38,
-		"fog": Color(0.62, 0.62, 0.62), "fog_density": 0.0014, "saturation": 1.08, "wind": 0.7,
+		"sun": Vector2(30.0, -66.0), "sun_colour": Color(1.0, 0.88, 0.72), "sun_energy": 2.8, "top": Color(0.08, 0.21, 0.42), "horizon": Color(0.60, 0.67, 0.74), "cover": 0.45,
+		"fog": Color(0.42, 0.52, 0.62), "fog_density": 0.0016, "contrast": 1.1, "saturation": 1.0, "wind": 0.7,
 	},
 	"muster": {
-		"sun": Vector2(16.0, -84.0), "sun_colour": Color(1.0, 0.75, 0.50), "sun_energy": 2.8, "top": Color(0.10, 0.17, 0.33), "horizon": Color(0.88, 0.62, 0.42), "cloud_light": Color(1.0, 0.74, 0.48), "cloud_dark": Color(0.34, 0.30, 0.38),
-		"cover": 0.6, "glow": 1.2, "ambient": 1.7, "fog": Color(0.62, 0.54, 0.48), "fog_density": 0.0016, "mist": 0.02, "mist_colour": Color(1.0, 0.82, 0.62), "shafts": 0.7, "bloom": 0.5, "wind": 0.6,
+		"sun": Vector2(16.0, -84.0), "sun_colour": Color(1.0, 0.80, 0.58), "sun_energy": 2.8, "top": Color(0.08, 0.16, 0.32), "horizon": Color(0.62, 0.55, 0.52), "cloud_light": Color(1.0, 0.78, 0.58), "cloud_dark": Color(0.27, 0.29, 0.38),
+		"cover": 0.6, "glow": 0.9, "ambient": 1.9, "fog": Color(0.38, 0.45, 0.54), "fog_density": 0.0015, "mist": 0.018, "mist_colour": Color(0.86, 0.84, 0.82), "shafts": 0.6, "bloom": 0.4, "contrast": 1.1, "wind": 0.6,
 	},
 	"cave": {
 		"sun": Vector2(80.0, 0.0), "sun_energy": 0.0, "top": Color(0.004, 0.006, 0.009), "horizon": Color(0.006, 0.010, 0.014), "low": Color(0.002, 0.003, 0.004), "cover": 0.0, "density": 0.0, "glow": 0.0, "ambient": 0.6,
 		"fog": Color(0.008, 0.016, 0.022), "fog_density": 0.012, "fog_height": -900.0, "fog_low": 0.0, "mist": 0.05, "mist_colour": Color(0.50, 0.66, 0.72), "mist_glow": Color(0.002, 0.005, 0.007), "exposure": 1.5, "contrast": 1.14, "bloom": 0.9, "wind": 0.0, "wet": 0.5, "aerial": 0.0,
 	},
 	"golden": {
-		"sun": Vector2(11.0, 152.0), "sun_colour": Color(1.0, 0.76, 0.50), "sun_energy": 3.0, "ambient": 1.7, "top": Color(0.15, 0.22, 0.38), "horizon": Color(1.0, 0.70, 0.42), "cloud_light": Color(1.0, 0.78, 0.48), "cloud_dark": Color(0.46, 0.34, 0.36),
-		"cover": 0.62, "glow": 1.3, "fog": Color(0.74, 0.62, 0.52), "fog_density": 0.0010, "mist": 0.009, "mist_colour": Color(1.0, 0.84, 0.62), "shafts": 0.78, "bloom": 0.6, "saturation": 1.08, "wind": 0.6,
+		"sun": Vector2(15.0, 138.0), "sun_colour": Color(1.0, 0.83, 0.62), "sun_energy": 3.0, "ambient": 1.9, "top": Color(0.10, 0.20, 0.38), "horizon": Color(0.80, 0.68, 0.56), "cloud_light": Color(1.0, 0.82, 0.62), "cloud_dark": Color(0.34, 0.34, 0.42),
+		"cover": 0.58, "glow": 0.9, "fog": Color(0.46, 0.53, 0.61), "fog_density": 0.0012, "scatter": 0.16, "mist": 0.012, "mist_colour": Color(0.90, 0.86, 0.80), "shafts": 0.7, "bloom": 0.4, "contrast": 1.1, "saturation": 1.0, "wind": 0.6,
 	},
 	"ashoka": {
 		"sun": Vector2(52.0, 40.0), "sun_colour": Color(0.48, 0.78, 0.92), "sun_energy": 0.8, "top": Color(0.010, 0.05, 0.075), "horizon": Color(0.05, 0.17, 0.21), "low": Color(0.01, 0.03, 0.04), "cloud_light": Color(0.14, 0.30, 0.36), "cloud_dark": Color(0.02, 0.07, 0.09), "cover": 0.5, "stars": 0.35,
@@ -122,6 +122,13 @@ func _ready() -> void:
 	environment.ssao_enabled = true
 	environment.ssao_radius = 1.6
 	environment.ssao_intensity = 2.2
+	environment.ssil_intensity = 0.8
+	environment.sdfgi_use_occlusion = false             # the cliffs are closed volumes: with it on, everything near them turns black
+	environment.sdfgi_cascades = 4
+	environment.sdfgi_min_cell_size = 0.4
+	environment.sdfgi_energy = 1.5
+	environment.sdfgi_bounce_feedback = 0.55
+	RenderingServer.gi_set_use_half_resolution(true)
 	environment.glow_enabled = true
 	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	environment.glow_hdr_threshold = 1.1
@@ -130,7 +137,7 @@ func _ready() -> void:
 	environment.volumetric_fog_enabled = true
 	environment.volumetric_fog_length = 150.0
 	environment.volumetric_fog_detail_spread = 2.0
-	environment.volumetric_fog_ambient_inject = 0.35
+	environment.volumetric_fog_ambient_inject = 0.04
 	environment.volumetric_fog_sky_affect = 0.25
 	environment.fog_sky_affect = 0.12
 	environment.adjustment_enabled = true
@@ -146,10 +153,15 @@ func _ready() -> void:
 
 func apply_quality() -> void:
 	var quality: String = Settings.get_value("quality")
+	var fine := quality == "high" or quality == "ultra"
 	environment.volumetric_fog_enabled = quality != "low"
 	environment.ssao_enabled = quality != "low"
-	environment.ssil_enabled = quality == "ultra"
-	sun.directional_shadow_max_distance = {"low": 110.0, "medium": 180.0}.get(quality, 200.0)
+	environment.ssil_enabled = fine
+	environment.sdfgi_enabled = fine                    # light that bounces between ground, cliffs and trunks
+	var view := get_viewport()
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2          # also smooths the edges, so it stays on at full size
+	view.scaling_3d_scale = {"low": 0.55, "medium": 0.67, "high": 0.77}.get(quality, 1.0)
+	sun.directional_shadow_max_distance = {"low": 110.0, "medium": 180.0}.get(quality, 260.0)
 	RenderingServer.directional_shadow_atlas_set_size(2048 if quality == "low" else 4096, true)
 
 
@@ -184,25 +196,25 @@ func _apply() -> void:
 	var v := values
 	sun.rotation_degrees = Vector3(-v.sun.x, v.sun.y, 0.0)
 	sun.light_color = v.sun_colour
-	sun.light_energy = v.sun_energy
+	sun.light_energy = v.sun_energy * 1.3
 	sun.visible = v.sun_energy > 0.01
 	sun.light_volumetric_fog_energy = 0.8 + v.shafts * 1.2
 	for pair: Array in [["top_colour", "top"], ["horizon_colour", "horizon"], ["ground_colour", "low"], ["cloud_light", "cloud_light"], ["cloud_dark", "cloud_dark"],
 			["sun_colour", "sun_colour"], ["cover", "cover"], ["density", "density"], ["stars", "stars"], ["glow", "glow"], ["energy", "sky"]]:
 		sky_material.set_shader_parameter(pair[0], v[pair[1]])
-	environment.ambient_light_energy = v.ambient
+	environment.ambient_light_energy = v.ambient * 0.72
 	environment.fog_light_color = v.fog
 	environment.fog_density = v.fog_density * 0.62
 	environment.fog_height = v.fog_height
 	environment.fog_height_density = v.fog_low * 0.08
 	environment.fog_aerial_perspective = v.aerial
 	environment.fog_sun_scatter = v.scatter
-	environment.volumetric_fog_density = v.mist * 0.16
+	environment.volumetric_fog_density = v.mist * 0.075
 	environment.volumetric_fog_albedo = v.mist_colour
 	environment.volumetric_fog_emission = v.mist_glow
 	environment.volumetric_fog_anisotropy = v.shafts * 0.75
 	environment.tonemap_exposure = v.exposure
-	environment.adjustment_contrast = v.contrast
+	environment.adjustment_contrast = v.contrast * 1.05
 	environment.adjustment_saturation = v.saturation
 	environment.glow_intensity = 0.5 + v.bloom
 	environment.glow_bloom = v.bloom * 0.12
