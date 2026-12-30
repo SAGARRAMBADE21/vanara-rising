@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
-SIZE = 4033                        # 32 x 32 components of 2 x 2 sections with 63 quads
+SIZE = 4065                        # 16 x 16 components of 2 x 2 sections with 127 quads: the most Unreal's script takes in a streaming world
 MIDDLE = (11428, 9714)             # column and row in metres, from the north-west corner of the 20 km map
 WEST, NORTH = 260000, 4190000
 here = Path(__file__).parent
@@ -31,10 +31,10 @@ floor = float(np.percentile(out, 1))
 low, high = float(out.min()), float(out.max())
 span = high - low
 values = np.round((out - low) / span * 65535).astype(np.uint16)
-Image.fromarray(values).save(here / "valley_4033.png")
+Image.fromarray(values).save(here / "valley.png")
 scale = span / 512 * 100
 info = {"size": SIZE, "metres_per_point": 1, "scale_x": 100, "scale_y": 100, "scale_z": round(scale, 4),
-        "location_z_cm": round((low - floor + 32768 / 128 * scale / 100) * 100, 1), "sections": "63 x 63 quads, 2 x 2 sections, 32 x 32 components",
+        "location_z_cm": round((low - floor + 32768 / 128 * scale / 100) * 100, 1), "components": 16, "sections": 2, "quads": 127,
         "lowest_m": round(low - floor, 1), "highest_m": round(high - floor, 1), "source": "USGS 3DEP, CA_YosemiteNP_2019_D19, public domain"}
 (here / "valley.json").write_text(json.dumps(info, indent=1))
 print(info)

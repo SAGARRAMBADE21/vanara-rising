@@ -1,0 +1,15 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "Hanuman and the rise of the Vanara army",
+	"Plugins": [
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true },
+		{ "Name": "ModelContextProtocol", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "AllToolsets", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "PCG", "Enabled": true },
+		{ "Name": "Water", "Enabled": true },
+		{ "Name": "AllMetaHumanToolsets", "Enabled": false }
+	]
+}

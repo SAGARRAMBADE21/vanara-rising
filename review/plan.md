@@ -20,13 +20,13 @@ Light: low warm sun from the side, mist over the water.
 
 ![Shape only, no materials or plants yet](valley_shape.jpg)
 
-Loading it into Unreal: Landscape mode, *Import from File*, `land/valley_4033.png`, section size 63 x 63 quads, 2 x 2 sections, 32 x 32 components, location Z 63398.7, scale 100 / 100 / 248.5272. The numbers are in `land/valley.json`. The valley floor then lies at height 0 and the highest rim at 1,270 m.
+The scripts in `unreal/` build the level inside the editor; nobody has to click anything. The numbers are in `land/valley.json`. The valley floor lies at height 0 and the highest rim at about 1,270 m.
 
 ## Order
 
 | Step | What | Done when | State |
 | --- | --- | --- | --- |
-| 1 | Shape | the land stands in Unreal and its outline looks right from the valley floor and from above | height map ready (`land/valley_4033.png`), waiting for the engine and the owner's yes to the shape |
+| 1 | Shape | the land stands in Unreal and its outline looks right from the valley floor and from above | height map ready (`land/valley.png`), being loaded into the engine |
 | 2 | Water | river, lake and one large waterfall | open |
 | 3 | Ground | rock, earth, grass and sand follow slope and height, with hard natural borders | open |
 | 4 | Plants | the seven zones can be told apart, no bare places | open |
