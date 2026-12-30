@@ -270,7 +270,17 @@ func _tire() -> void:
 
 
 func _place(target: Node3D) -> Vector3:
-	return _enemy.senses.lead() + _enemy.director().side(_enemy, target) * _enemy.data.ring
+	var center := _enemy.senses.lead()
+	var side := _enemy.director().side(_enemy, target)
+	var offset := _enemy.global_position - center
+	offset.y = 0.0
+	# A straight line to a far-side slot runs into the player and the front rank.
+	# Approach the slot along the circle, one short chord at a time.
+	if offset.length_squared() > 0.01:
+		var angle := offset.signed_angle_to(side, Vector3.UP)
+		if absf(angle) > PI / 3.0:
+			side = offset.normalized().rotated(Vector3.UP, signf(angle) * PI / 3.0)
+	return center + side * _enemy.data.ring
 
 
 ## One of the attacks that reach from here, or any attack when none does.
