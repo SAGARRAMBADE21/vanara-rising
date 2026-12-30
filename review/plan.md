@@ -28,6 +28,10 @@ Light: low warm sun from the side, mist over the water.
 
 ![Step 5: denser jungle, low sun, colour grading and mountains behind](5_light.jpg)
 
+Corrected on 30 December: towards the sun the picture was one yellow haze and too bright. Less haze, less brightness, darker water, and a dark helper line over the far shore is gone.
+
+![Corrected light: lake towards the sun, lake shore, bamboo](5_light_fixed.jpg)
+
 The river follows the bed that water has cut into the real land. Roads and ditches of the park are smoothed away.
 
 The scripts in `unreal/` build the level inside the editor; nobody has to click anything. The numbers are in `land/valley.json`. The valley floor lies at height 0 and the highest rim at about 1,270 m.

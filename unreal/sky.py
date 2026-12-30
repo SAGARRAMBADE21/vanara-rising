@@ -29,7 +29,7 @@ c.set_mobility(unreal.ComponentMobility.MOVABLE)
 c.set_editor_property("intensity", 90000.0)  # lux, clear daylight
 c.set_editor_property("atmosphere_sun_light", True)
 c.set_editor_property("light_source_angle", 0.8)        # soft shadow edges from high trees
-c.set_editor_property("volumetric_scattering_intensity", 1.6)
+c.set_editor_property("volumetric_scattering_intensity", 0.38)  # more than this turns the view towards the sun into yellow haze
 c.set_editor_property("enable_light_shaft_bloom", True)
 c.set_editor_property("bloom_scale", 0.04)
 one(unreal.SkyAtmosphere, "Air")
@@ -38,13 +38,13 @@ sky.set_mobility(unreal.ComponentMobility.MOVABLE)
 sky.set_editor_property("real_time_capture", True)
 one(unreal.VolumetricCloud, "Clouds")
 fog = one(unreal.ExponentialHeightFog, "Mist", (0, 0, 2000)).get_component_by_class(unreal.ExponentialHeightFogComponent)
-fog.set_editor_property("fog_density", 0.009)
+fog.set_editor_property("fog_density", 0.0028)
 fog.set_editor_property("fog_height_falloff", 0.05)
 low = fog.get_editor_property("second_fog_data")        # a thin layer that lies on the valley floor
-low.set_editor_properties(dict(fog_density=0.02, fog_height_falloff=0.9, fog_height_offset=-1500.0))
+low.set_editor_properties(dict(fog_density=0.016, fog_height_falloff=0.9, fog_height_offset=-1500.0))
 fog.set_editor_property("second_fog_data", low)
 fog.set_editor_property("enable_volumetric_fog", True)
-fog.set_editor_property("volumetric_fog_scattering_distribution", 0.45)
+fog.set_editor_property("volumetric_fog_scattering_distribution", 0.12)
 fog.set_editor_property("volumetric_fog_distance", 9000.0)
 
 
@@ -80,12 +80,13 @@ look.set_editor_property("unbound", True)
 grade = look.get_editor_property("settings")
 part = lambda r, g, b, w: unreal.Vector4(r, g, b, w)
 for name, value in {
-        "auto_exposure_min_brightness": 11.8, "auto_exposure_max_brightness": 14.5, "auto_exposure_bias": 0.35,
+        "auto_exposure_min_brightness": 11.0, "auto_exposure_max_brightness": 14.5, "auto_exposure_bias": -0.55,
+        "local_exposure_highlight_contrast_scale": 0.75, "local_exposure_shadow_contrast_scale": 0.8,  # sky and shade both keep their detail
         # colour grading: golden light against cool green-blue shade, a little more contrast and fuller colours
-        "white_temp": 6800.0, "color_contrast": part(1.0, 1.0, 1.0, 1.12), "color_saturation": part(1.0, 1.0, 1.0, 1.10),
+        "white_temp": 6350.0, "color_contrast": part(1.0, 1.0, 1.0, 1.12), "color_saturation": part(1.0, 1.0, 1.0, 1.10),
         "color_gain_shadows": part(0.90, 1.0, 1.10, 1.0), "color_saturation_shadows": part(1.0, 1.0, 1.0, 0.94),
         "color_gain_highlights": part(1.08, 1.0, 0.88, 1.0),
-        "bloom_intensity": 0.5, "vignette_intensity": 0.35, "film_grain_intensity": 0.08}.items():
+        "bloom_intensity": 0.3, "vignette_intensity": 0.35, "film_grain_intensity": 0.08}.items():
     grade.set_editor_property("override_" + name, True)
     grade.set_editor_property(name, value)
 look.set_editor_property("settings", grade)

@@ -11,7 +11,7 @@ levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 WATER = "/Water/Materials/WaterSurface/"
 # Absorption: how far red, green and blue light get (cm) and a factor; Scattering: how milky the water is
-COLOURS = {"Absorption": (26, 88, 68, 4.2), "Scattering": (1, 1, 1, 0.16), "Water Albedo": (0.30, 0.46, 0.38, 0.5)}
+COLOURS = {"Absorption": (22, 50, 50, 2.2), "Scattering": (1, 1, 1, 0.03), "Water Albedo": (0.30, 0.46, 0.38, 0.18)}
 CALM = {"Default Near Normal Strength": 0.12, "Default Distant Normal Strength": 0.16, "Default Distant Normal StrengthB": 0.12}
 
 
@@ -44,6 +44,7 @@ zone.set_actor_label("Water zone")
 zone.set_editor_property("zone_extent", unreal.Vector2D(406400, 406400))
 zone.set_editor_property("render_target_resolution", unreal.IntPoint(2048, 2048))
 zone.set_editor_property("half_precision_texture", False)  # the stream starts 350 m above the lake
+zone.get_component_by_class(unreal.BoxComponent).set_visibility(False)  # its outline showed as a dark line over the far shore
 
 
 def body(kind, label, points, closed):
