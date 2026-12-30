@@ -37,17 +37,17 @@ Viewpoints for comparing pictures: `lake:dawn:-470,+3,-262:-590,85,-430`, `trail
 
 These branches were saved when work stopped. Nobody has reviewed the ones marked with a star. Read each one, mend it, test it, and merge it alone.
 
-| Branch | Holds |
-| --- | --- |
-| `wip-vr-enemies` | the bosses, with the reviewers' probes and notes |
-| `wip-vr-allies-14f774`* | allies who follow and fight |
-| `wip-vr-allies-cdd80e`* | crowds, animals, flocks |
-| `wip-vr-flight-9f77e2`* | flight controller, camera, course |
-| `wip-vr-flight-f010e7`* | storm clouds, Surasa, Simhika, Mainaka. Shares files with the branch above, so merge that one first |
-| `wip-vr-cinematics-c592af`* | films for wings, leap, remembering and ending |
-| `wip-vr-buildings-5bf95a`* | modelling kit, mace and ruined pillar. Judge the two models by `docs/quality.md` before merging them |
-| `wip-vr-undergrowth` | undergrowth pieces and plant communities from scans. Open: checks in the game and the last look at the pictures |
-| `vr-rocks-stones`, `vr-rocks-cliffs` | stones and cliff walls from scans. Open: collision within 8 cm on the large walls, the last renders, asset checks |
+| Branch | Holds | Review |
+| --- | --- | --- |
+| `wip-vr-enemies` | the bosses, with the reviewers' probes and notes | merged, 56/56. The saved review notes and exploratory probes remain on the source branch. The Watcher still needs the cave floor in task 5 |
+| `wip-vr-allies-14f774`* | allies who follow and fight | pending |
+| `wip-vr-allies-cdd80e`* | crowds, animals, flocks | pending |
+| `wip-vr-flight-9f77e2`* | flight controller, camera, course | pending |
+| `wip-vr-flight-f010e7`* | storm clouds, Surasa, Simhika, Mainaka. Shares files with the branch above, so merge that one first | pending |
+| `wip-vr-cinematics-c592af`* | films for wings, leap, remembering and ending | pending |
+| `wip-vr-buildings-5bf95a`* | modelling kit, mace and ruined pillar. Judge the two models by `docs/quality.md` before merging them | pending |
+| `wip-vr-undergrowth` | undergrowth pieces and plant communities from scans. Open: checks in the game and the last look at the pictures | pending |
+| `vr-rocks-stones`, `vr-rocks-cliffs` | stones and cliff walls from scans. Open: collision within 8 cm on the large walls, the last renders, asset checks | pending |
 
 The air effects (`wip-vr-air`) and climbing routes (`wip-vr-climb`) are finished as far as they go but exist only in the Space `aircliff`: its GitHub sign-in expired. Do not write them again; leave them until they are pushed.
 
