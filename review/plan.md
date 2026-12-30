@@ -52,7 +52,11 @@ Snow on 30 December, as the owner asked: on the peaks, on the mountains around t
 
 ![Snowy peaks over the lake, snow on the trees at the rim, the snow line from the valley, the fuller forest floor](7_snow.jpg)
 
-Swimming and physics on 30 December, as the owner asked, with Unreal's own physics. The figure wades slower the deeper it gets, swims a front crawl from 1.25 m depth on, treads water when the player lets go, is carried by the river at about 1 m a second, and can jump out of the water over a steep bank. 394 loose stones, blocks and branches have real weights, from 1 to 628 kg, and give way when the figure walks into them. Twelve logs float half sunk on the lake, and a swimmer can push them. Not built yet: breaking stones, and diving.
+Swimming and physics on 30 December, as the owner asked, with Unreal's own physics. The figure wades slower the deeper it gets, swims a front crawl from 1.25 m depth on, treads water when the player lets go, is carried by the river at about 1 m a second, and can pull itself out over a steep bank. 394 loose stones, blocks and branches have real weights, from 1 to 628 kg, and give way when the figure walks into them. Twelve logs float half sunk on the lake, and a swimmer can push them. Not built yet: breaking stones, and diving.
+
+Corrected on 31 December: the jump key made the figure leap out of open water. It now does nothing there. At a bank or a rock the figure measures the highest edge ahead and pulls itself up; tested with the real key in open water, at a floating log, at five banks and at the shallow shore. Pushing against a steep bank no longer lifts it out of the water, and it stands up as soon as its feet touch ground.
+
+The same day the graphics memory ran over while playing inside the editor. Play in the editor holds most buffers twice. Fog, light and shadow buffers now have the size of Unreal's level "High": 6.75 GB at most instead of more than 7.4.
 
 The owner saw the figure walk through trees. After a restart of the editor Unreal had moved the unseen solid trunks, and the walls at the edge of the valley, to the middle of the map. They are rebuilt so that they stay, and they now follow the measured stems of each tree model; some alders have three.
 

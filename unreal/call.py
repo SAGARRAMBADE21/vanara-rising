@@ -53,6 +53,12 @@ def script(source):
     return use(PYTHON, script={"content": source, "language": "Python"})[0]
 
 
+def not_playing():
+    """Stops a script that changes the figure while someone plays: the figure would start anew in the running game and leave the picture black."""
+    if '"[true' in script("import unreal\n[unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).is_in_play_in_editor()]").lower():
+        raise SystemExit("the game is running: nothing was changed. Try again when it has ended")
+
+
 if __name__ == "__main__":
     if sys.argv[1].endswith(".py"):
         print(script(open(sys.argv[1], encoding="utf8").read()))

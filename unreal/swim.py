@@ -3,7 +3,7 @@ Runs from outside, it writes into the figure's blueprints: python unreal/swim.py
 Needs figure.py, swim_moves.py and ripple.py first. All lengths in cm."""
 import json
 
-from call import script, use
+from call import not_playing, script, use
 
 FIGURE = "/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter"
 MOVES = "/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed"
@@ -13,8 +13,8 @@ ANIMATION = "AnimBlueprintToolset.AnimBlueprintDslToolset/"
 VARIABLES = '''
 import unreal
 edit = unreal.BlueprintEditorLibrary
-kinds = dict(Swimming="bool", WaterLevel="real", RippleWait="real", WaterFlow=unreal.Vector.static_struct())
-for path, names in (("%s", ("Swimming", "WaterLevel", "RippleWait", "WaterFlow")), ("%s", ("Swimming",))):
+kinds = dict(Swimming="bool", WaterLevel="real", RippleWait="real", ClimbLeft="real", WaterFlow=unreal.Vector.static_struct())
+for path, names in (("%s", ("Swimming", "WaterLevel", "RippleWait", "ClimbLeft", "WaterFlow")), ("%s", ("Swimming",))):
     blueprint = unreal.load_asset(path)
     there = [str(n) for n in edit.list_member_variable_names(blueprint)]
     for name in names:
@@ -33,14 +33,39 @@ for path in ("%s", "%s", "/Game/Swim/Ripple"):
 ''' % (FIGURE, MOVES, FIGURE, MOVES)
 
 # The middle of the figure floats 41 below the surface, so the water stands at the chin.
-# It starts to swim where its feet are 125 deep and stands up again where the ground is 105 deep.
+# It stands up as soon as its feet touch ground it can walk on in water up to 146 deep, and swims from 153 on.
+# A jump key does nothing in open water. With a bank or a rock right ahead the figure pulls itself up, just as high as the edge is. Floating logs do not count: they are too thin to stand on.
 LOGIC = '''
 (event `Swim`
   (params (On :type Boolean))
   (set `self.Swimming` On)
+  (set `self.ClimbLeft` 0.0)
+  (`MovementComponent.SetPlaneConstraintEnabled` :`self` (`self.CharacterMovement`) :`bEnabled` false)
   (`CharacterMovementComponent.SetMovementMode` :`self` (`self.CharacterMovement`) :`NewMovementMode` (select `bool` On :`false` "MOVE_Falling" :`true` "MOVE_Flying" :!type "EMovementMode Enum"))
   (set `CharacterMovementComponent.MaxAcceleration` (`self.CharacterMovement`) (select `bool` On :`false` 1800.0 :`true` 500.0))
   (set `CharacterMovementComponent.RotationRate` (`self.CharacterMovement`) (`KismetMathLibrary.MakeRotator` 0.0 0.0 (select `bool` On :`false` 500.0 :`true` 170.0))))
+
+(event `ClimbOut`
+  (bind place (`self.K2_GetActorLocation`))
+  (bind ahead (+ place (* (`self.GetActorForwardVector`) 110.0)))
+  ; A ball 50 wide comes down from 170 above the surface to 40 below it and touches the highest ground ahead, not just a point on the slope
+  (bind (edge solid) (`KismetSystemLibrary.SphereTraceSingle` (`KismetMathLibrary.MakeVector` (.x ahead) (.y ahead) (+ (`self.WaterLevel`) 220.0)) (`KismetMathLibrary.MakeVector` (.x ahead) (.y ahead) (+ (`self.WaterLevel`) 10.0)) 50.0 "TraceTypeQuery1" false _ "None" true))
+  (bind parts (`GameplayStatics.BreakHitResult` edge))
+  (if (and solid (> (`.Distance` parts) 1.0))
+    (if (not (`SceneComponent.IsSimulatingPhysics` :`self` (`.HitComponent` parts)))
+      (bind height (+ (- (.z (`.ImpactPoint` parts)) (.z place)) 125.0))
+      (`self.Swim` false)
+      (`self.LaunchCharacter` (+ (* (`self.GetActorForwardVector`) 260.0) (`KismetMathLibrary.MakeVector` 0.0 0.0 (`KismetMathLibrary.Sqrt` (* (`KismetMathLibrary.FMax` height 0.0) 1960.0)))) true true)
+      (set `self.ClimbLeft` 1.0))))
+
+(event `EnhancedInput|/Game/Input/Actions/IA_Jump`
+  (:`Started`
+    (if (or (`self.Swimming`) (> (- (`self.WaterLevel`) (.z (`self.K2_GetActorLocation`))) -20.0))
+      (`self.ClimbOut`)
+      (else
+        (`self.Jump` :!label _label))))
+  (:`Completed`
+    (`self.StopJumping` :!label _label_2)))
 
 (event `self.ReceiveTick`
   (params (DeltaSeconds))
@@ -61,18 +86,30 @@ LOGIC = '''
     (`|SpawnActorFromClass` "/Game/Swim/Ripple.Ripple_C" (`KismetMathLibrary.MakeTransform` (`KismetMathLibrary.MakeVector` (.x front) (.y front) (+ (`self.WaterLevel`) 3.0)) (`KismetMathLibrary.MakeRotator` 0.0 0.0 0.0) (0.7 0.7 1)) "AlwaysSpawn"))
   (if (`self.Swimming`)
     (bind (hit ground) (`KismetSystemLibrary.LineTraceSingle` here (- here (0 0 500)) "TraceTypeQuery1" false _ "None" true))
-    (bind (blocking inside time distance) (`GameplayStatics.BreakHitResult` hit))
+    (bind under (`GameplayStatics.BreakHitResult` hit))
     (bind rise (- (- (`self.WaterLevel`) 41.0) (.z here)))
-    (if (or (> rise 100000.0) (< rise -60.0) (and ground (< (+ rise 41.0 distance) 105.0)))
+    ; The round foot of the figure (42 wide, 96 below the middle) touches a slope a little earlier than flat ground
+    (bind steep (.z (`.ImpactNormal` under)))
+    (bind stands (and ground (> steep 0.7) (< (+ rise 41.0 (`.Distance` under)) 146.0) (< (`.Distance` under) (+ 60.0 (/ 42.0 (`KismetMathLibrary.FMax` steep 0.7))))))
+    (if (or (> rise 100000.0) (< rise -60.0) stands)
       (`self.Swim` false)
       (else
-        (set `MovementComponent.Velocity` (`self.CharacterMovement`) (`KismetMathLibrary.MakeVector` (.x speed) (.y speed) (`KismetMathLibrary.FInterpTo` (.z speed) (`KismetMathLibrary.FClamp` (* rise 3.0) -120.0 160.0) DeltaSeconds 4.0)))
+        ; Pushing against a steep bank must not lift the figure out of the water
+        (`MovementComponent.SetPlaneConstraintNormal` :`self` (`self.CharacterMovement`) :`PlaneNormal` (0 0 1))
+        (`MovementComponent.SetPlaneConstraintEnabled` :`self` (`self.CharacterMovement`) :`bEnabled` (and (< rise 10.0) (> (.z speed) -20.0)))
+        ; A dive slows down first, then the figure is lifted by a share of what is missing, so it floats at the same height at any picture rate
+        (set `MovementComponent.Velocity` (`self.CharacterMovement`) (`KismetMathLibrary.MakeVector` (.x speed) (.y speed) (`KismetMathLibrary.FInterpTo` (.z speed) 0.0 DeltaSeconds 4.0)))
+        (`self.K2_AddActorWorldOffset` (`KismetMathLibrary.MakeVector` 0.0 0.0 (`KismetMathLibrary.FClamp` (`KismetMathLibrary.FInterpTo` 0.0 rise DeltaSeconds 3.0) (* DeltaSeconds -120.0) (* DeltaSeconds 160.0))) true false)
         (`self.K2_AddActorWorldOffset` (* (`KismetMathLibrary.ClampVectorSize` (`self.WaterFlow`) 0.0 150.0) DeltaSeconds) true false)))
-    (elif (and (> (- (`self.WaterLevel`) (.z here)) 35.0) (< (.z speed) 50.0))
+    (elif (and (> (- (`self.WaterLevel`) (.z here)) 57.0) (< (.z speed) 50.0))
       (`self.Swim` true)
       (else
+        ; The slope of a bank takes the forward speed away, so the climb keeps pulling forward until the figure stands
+        (set `self.ClimbLeft` (select `bool` (`NavMovementComponent.IsFalling` (`self.CharacterMovement`)) :`false` 0.0 :`true` (- (`self.ClimbLeft`) DeltaSeconds)))
+        (if (> (`self.ClimbLeft`) 0.0)
+          (set `MovementComponent.Velocity` (`self.CharacterMovement`) (+ (* (`self.GetActorForwardVector`) 260.0) (`KismetMathLibrary.MakeVector` 0.0 0.0 (.z speed)))))
         ; Water up to the chest slows the walk
-        (set `CharacterMovementComponent.MaxWalkSpeed` (`self.CharacterMovement`) (`KismetMathLibrary.MapRangeClamped` (- (`self.WaterLevel`) (.z here)) -70.0 30.0 550.0 230.0))))))
+        (set `CharacterMovementComponent.MaxWalkSpeed` (`self.CharacterMovement`) (`KismetMathLibrary.MapRangeClamped` (- (`self.WaterLevel`) (.z here)) -70.0 50.0 550.0 200.0))))))
 '''
 
 
@@ -90,12 +127,6 @@ RING = '''
   (`PrimitiveComponent.SetCustomPrimitiveDataFloat` :`self` (`self.StaticMeshComponent`) :`DataIndex` 1 :`Value` (* (+ (.x (`self.K2_GetActorLocation`)) (* (.y (`self.K2_GetActorLocation`)) 1.7)) 0.0137)))
 '''
 
-# Out of the water a jump lifts the figure over the edge of a steep bank
-JUMP = ("(`self.Jump` :!label _label)", """(if (`self.Swimming`)
-      (`self.Swim` false)
-      (`self.LaunchCharacter` (0 0 560) false true)
-      (else
-        (`self.Jump` :!label _label)))""")
 STATE = ("(set `self.IsFalling` (`NavMovementComponent.IsFalling` (`self.MovementComponent`)))",
          "(set `self.IsFalling` (`NavMovementComponent.IsFalling` (`self.MovementComponent`)))\n"
          "          (set `self.Swimming` (`NavMovementComponent.IsFlying` (`self.MovementComponent`)))")
@@ -119,10 +150,10 @@ def change(kind, path, old, new, sign):
     return done.get("warnings") or "written"
 
 
+not_playing()
 print(script(VARIABLES))
 print(tool(BLUEPRINT + "Write", assetPath="/Game/Swim/Ripple", dsl=RING)["revision"])
 print(tool(BLUEPRINT + "Write", assetPath=FIGURE, dsl=LOGIC)["revision"])
-print("jump:", change(BLUEPRINT, FIGURE, *JUMP, "self.LaunchCharacter"))
 print("state:", change(BLUEPRINT, MOVES, *STATE, "self.Swimming"))
 print("strokes:", change(ANIMATION, MOVES, *STROKES, "Swim/Crawl"))
 print(script(SAVE))
