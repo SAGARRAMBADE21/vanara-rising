@@ -39,7 +39,7 @@ def one(kind, label, at=(0, 0, 0), turn=(0, 0, 0)):
 sun = one(unreal.DirectionalLight, "Sun", (0, 0, 150000), (-24, -52, 0))
 c = sun.get_component_by_class(unreal.DirectionalLightComponent)
 c.set_mobility(unreal.ComponentMobility.MOVABLE)
-c.set_editor_property("intensity", 9.0)
+c.set_editor_property("intensity", 90000.0)  # lux, clear daylight
 c.set_editor_property("atmosphere_sun_light", True)
 one(unreal.SkyAtmosphere, "Air")
 sky = one(unreal.SkyLight, "Skylight", (0, 0, 60000)).get_component_by_class(unreal.SkyLightComponent)
@@ -50,6 +50,13 @@ fog = one(unreal.ExponentialHeightFog, "Mist", (0, 0, 2000)).get_component_by_cl
 fog.set_editor_property("fog_density", 0.006)
 fog.set_editor_property("fog_height_falloff", 0.08)
 fog.set_editor_property("volumetric_fog", True)
+look = one(unreal.PostProcessVolume, "Look")
+look.set_editor_property("unbound", True)
+grade = look.get_editor_property("settings")
+for name, value in {"auto_exposure_min_brightness": 11.0, "auto_exposure_max_brightness": 15.0, "auto_exposure_bias": 0.5}.items():
+    grade.set_editor_property("override_" + name, True)
+    grade.set_editor_property(name, value)
+look.set_editor_property("settings", grade)
 levels.save_current_level()
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 print("LAND", lands.get_landscape_resolution(land), land.get_actor_location(), land.get_actor_scale3d())
