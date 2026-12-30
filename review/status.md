@@ -2,6 +2,8 @@
 
 30 December 2026, evening. Claude Code and the XO Cowork Spaces have stopped; Codex on the owner's computer continues with [codex.md](codex.md).
 
+Codex has claimed task 1 and will review the saved branches individually.
+
 The game can **not** be played from start to end yet. The parts below exist and have tests, but no scene joins them.
 
 | Part | State |
