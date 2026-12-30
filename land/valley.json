@@ -1,0 +1,12 @@
+{
+ "size": 4033,
+ "metres_per_point": 1,
+ "scale_x": 100,
+ "scale_y": 100,
+ "scale_z": 248.5272,
+ "location_z_cm": 63398.7,
+ "sections": "63 x 63 quads, 2 x 2 sections, 32 x 32 components",
+ "lowest_m": -2.2,
+ "highest_m": 1270.2,
+ "source": "USGS 3DEP, CA_YosemiteNP_2019_D19, public domain"
+}
