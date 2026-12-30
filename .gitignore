@@ -17,8 +17,10 @@ Content/Collections/
 # the level is built by the scripts in unreal/
 Content/Maps/
 Content/Water/
+Content/Ground/
 Content/__ExternalActors__/
 Content/__ExternalObjects__/
 land/ground.png
+ground/work/
 land/fall.json
 land/fall.png

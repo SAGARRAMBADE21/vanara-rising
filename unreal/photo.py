@@ -25,7 +25,7 @@ land = json.load(open("land/ground.json"))
 heights = Image.open("land/ground.png")
 folder = sys.argv[1]
 os.makedirs(folder, exist_ok=True)
-for flag in ("Splines", "BillboardSprites"):  # the editor's own lines and icons
+for flag in ("Splines", "BillboardSprites", "SelectionOutline"):  # the editor's own lines and icons
     use("EditorToolset.EditorAppToolset/SetShowFlag", flagName=flag, bEnabled=False)
 for name in sys.argv[2:] or PLACES:
     (x, y, up), (tx, ty, tz) = PLACES[name]

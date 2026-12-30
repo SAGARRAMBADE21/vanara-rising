@@ -6,13 +6,14 @@ First goal: **one real-looking valley that you can walk through.** Nothing else 
 
 - [review/plan.md](review/plan.md): what is built, in which order, and what is done
 - `land/`: the scripts that turn measured heights into the land
+- `ground/`: the scripts that fetch the scanned surfaces and work out where each one lies
 
 ## Open it
 
 1. Install Unreal Engine 5.9, and Python with `numpy`, `scipy` and `pillow`.
-2. Run `python land/water.py`, then `python land/fall.py`. They cut the river and lake beds into the measured land and compute the waterfall.
+2. Run `python land/water.py`, then `python land/fall.py`. They cut the river and lake beds into the measured land and compute the waterfall. Then `python ground/fetch.py` (491 MB from Poly Haven, saved beside this folder in `sources/polyhaven`), `python ground/pack.py` and `python ground/cover.py`.
 3. Run `sh unreal/start.sh` (Git Bash). It opens the editor. The first time it says that the map is missing.
-4. Run `python unreal/call.py` with each of these in turn: `unreal/shape.py` (land), `unreal/sky.py` (sun, air, clouds), `unreal/water.py` (river, lake, stream), `unreal/fall.py` (waterfall and rapids).
+4. Run `python unreal/call.py` with each of these in turn: `unreal/shape.py` (land), `unreal/sky.py` (sun, air, clouds), `unreal/water.py` (river, lake, stream), `unreal/fall.py` (waterfall and rapids), `unreal/surfaces.py` (scans) and `unreal/ground.py` (the land's material).
 5. `python unreal/photo.py pictures` takes the pictures from the fixed places.
 
 The scripts reach the editor over `localhost:8000`, which other computers cannot open.
