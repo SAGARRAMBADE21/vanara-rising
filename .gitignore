@@ -14,7 +14,9 @@ land/work/
 __pycache__/
 Content/Developers/
 Content/Collections/
-# the level is built by unreal/shape.py and unreal/sky.py
+# the level is built by the scripts in unreal/
 Content/Maps/
+Content/Water/
 Content/__ExternalActors__/
 Content/__ExternalObjects__/
+land/ground.png

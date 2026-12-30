@@ -9,16 +9,17 @@ First goal: **one real-looking valley that you can walk through.** Nothing else 
 
 ## Open it
 
-1. Install Unreal Engine 5.9 and Python with `pillow`.
-2. Open `VanaraRising.uproject`. The first time it says that the map is missing.
-3. With the editor open, run `python unreal/call.py unreal/shape.py`, then `python unreal/call.py unreal/sky.py`. This builds the level in under a minute. After every later start, `python unreal/call.py unreal/load.py` shows the whole valley.
-4. `python unreal/photo.py pictures` takes the pictures from the fixed places.
+1. Install Unreal Engine 5.9, and Python with `numpy`, `scipy` and `pillow`.
+2. Run `python land/water.py`. It cuts the river and lake beds into the measured land and writes `land/ground.png`.
+3. Run `sh unreal/start.sh` (Git Bash). It opens the editor. The first time it says that the map is missing.
+4. Run `python unreal/call.py` with each of these in turn: `unreal/shape.py` (land), `unreal/sky.py` (sun, air, clouds), `unreal/water.py` (river, lake, stream).
+5. `python unreal/photo.py pictures` takes the pictures from the fixed places.
 
 The scripts reach the editor over `localhost:8000`, which other computers cannot open.
 
 ## What is not in this repo
 
-The level files, because the two scripts above build them.
+The level files, because the scripts above build them.
 
 
 Epic's plants, rocks and materials may be used in the game but not handed on as files, so they are not on GitHub. `review/assets.md` will list each one with its page, so that anyone can add it to their own copy.

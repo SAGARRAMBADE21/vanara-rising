@@ -15,12 +15,17 @@ PLACES = {
     "air": ((3750, 3350, 420), (1500, 1500, 150)),
     "floor": ((2750, 2650, 1.7), (2150, 700, 420)),
     "river": ((900, 1750, 1.7), (2650, 1500, 330)),
+    "lake": ((2840, 2668, 1.7), (2330, 900, 330)),
+    "lake_air": ((3080, 2960, 190), (2560, 2120, 0)),
+    "stream": ((2150, 1500, 1.7), (2215, 300, 600)),
     "rim": ((3150, 880, 3), (1200, 2600, 250)),
 }
-land = json.load(open("land/valley.json"))
-heights = Image.open("land/valley.png")
+land = json.load(open("land/ground.json"))
+heights = Image.open("land/ground.png")
 folder = sys.argv[1]
 os.makedirs(folder, exist_ok=True)
+for flag in ("Splines", "BillboardSprites"):  # the editor's own lines and icons
+    use("EditorToolset.EditorAppToolset/SetShowFlag", flagName=flag, bEnabled=False)
 for name in sys.argv[2:] or PLACES:
     (x, y, up), (tx, ty, tz) = PLACES[name]
     wx, wy = (x - 2032) * 100, (y - 2032) * 100
