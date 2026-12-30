@@ -38,5 +38,6 @@ for tail, name, srgb in () if fresh else (("c", "Colours", True), ("n", "Bumps",
     wrap = unreal.TextureAddress.TA_WRAP
     stack.set_editor_properties(dict(srgb=srgb, compression_settings=BC7, address_x=wrap, address_y=wrap, lod_group=unreal.TextureGroup.TEXTUREGROUP_WORLD))
     assets.save_loaded_asset(stack)
-bring(["cover_a", "cover_b", "cover_c", "trace"], HOME, srgb=False, compression_settings=BC7, address_x=unreal.TextureAddress.TA_CLAMP, address_y=unreal.TextureAddress.TA_CLAMP)
+# always loaded in full: Unreal reads them while it spreads the grass, and blurred ones would put plants into the water
+bring(["cover_a", "cover_b", "cover_c", "trace"], HOME, srgb=False, never_stream=True, compression_settings=BC7, address_x=unreal.TextureAddress.TA_CLAMP, address_y=unreal.TextureAddress.TA_CLAMP)
 str(assets.list_assets(HOME, False))

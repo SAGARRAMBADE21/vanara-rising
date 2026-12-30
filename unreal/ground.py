@@ -35,7 +35,7 @@ def named(kind, key, name, **values):
 
 
 PICTURES = {"Col": "Colours", "Nra": "Bumps", "CoverA": "cover_a", "CoverB": "cover_b", "CoverC": "cover_c", "Trace": "trace"}
-sums = node(unreal.MaterialExpressionCustom, -400, 0, code=read("ground.hlsl"), preamble=read("ground_parts.hlsl"), description="Surface of the land",
+sums = node(unreal.MaterialExpressionCustom, -400, 0, code=read("ground.hlsl"), preamble=read("snow.hlsl") + read("ground_parts.hlsl"), description="Surface of the land",
             output_type=Kind.CMOT_FLOAT3, inputs=[named(unreal.CustomInput, "input_name", n) for n in ("P", "N", *PICTURES)],
             additional_outputs=[named(unreal.CustomOutput, "output_name", "Bump", output_type=Kind.CMOT_FLOAT3), named(unreal.CustomOutput, "output_name", "Rest", output_type=Kind.CMOT_FLOAT2)])
 near = node(unreal.MaterialExpressionTruncateLWC, -900, -300)
@@ -60,7 +60,7 @@ for x, (flags, slot) in enumerate((((True, False), unreal.MaterialProperty.MP_RO
 edit.connect_material_property(node(unreal.MaterialExpressionConstant, -100, 450, r=0.35), "", unreal.MaterialProperty.MP_SPECULAR)
 # where the grass and low plants of grass.py grow
 PLACES = {"Meadow": "b.g + 0.6 * b.b", "Woodland": "b.r + b.a + 0.35 * c.g",
-          "Thicket": "(b.r + b.a + 0.4 * c.g) * (1 - c.a) * smoothstep(0.62, 0.70, PATCH)", "Cassia": "(b.r + b.a + 0.5 * c.g + 0.3 * b.g) * (1 - c.a) * smoothstep(0.40, 0.32, PATCH)", "Rough": "a.w * 0.8 + a.z * 0.5 + c.g * 0.6 + b.b * 0.3", "Flowers": "c.a", "Beach": "c.r"}
+          "Thicket": "(b.r + b.a + 0.4 * c.g) * (1 - c.a) * smoothstep(0.62, 0.70, PATCH)", "Cassia": "(b.r + b.a + 0.5 * c.g + 0.3 * b.g) * (1 - c.a) * smoothstep(0.40, 0.32, PATCH)", "Rough": "(a.w * 0.8 + a.z * 0.5 + c.g * 0.6 + b.b * 0.3) * smoothstep(800, 660, P.z)", "Flowers": "c.a", "Beach": "c.r"}
 PATCH = "(Trace.SampleLevel(TraceSampler, at, 0).w + 0.35 * (Trace.SampleLevel(TraceSampler, at * 7.3, 0).w - 0.5))"   # each tall plant has its own patches
 kinds = {k: unreal.load_asset("/Game/Plants/" + k) for k in PLACES if assets.does_asset_exist("/Game/Plants/" + k)}
 if kinds:

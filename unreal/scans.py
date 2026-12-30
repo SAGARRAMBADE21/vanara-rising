@@ -5,10 +5,9 @@ import unreal
 
 SOURCE = os.path.join(os.path.dirname(os.path.dirname(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))), "sources", "models")
 HOME = "/Game/Scans"
-# without a cut-out for their leaves (needs the small alpha pictures of Poly Haven): anthurium_botany_01, calathea_orbifolia_01, fern_02, shrub_01 to 04, shrub_sorrel_01
 HARD = ["boulder_01", "namaqualand_boulder_03", "namaqualand_boulder_05", "rock_moss_set_01", "rock_moss_set_02", "dead_tree_trunk", "dead_tree_trunk_02", "tree_stump_01", "tree_stump_02",
         "root_cluster_01", "single_root", "bark_debris_01", "dry_branches_medium_01"]
-SOFT = ["nettle_plant", "pachira_aquatica_01", "periwinkle_plant", "weed_plant_02", "didelta_spinosa"]
+SOFT = ["nettle_plant", "pachira_aquatica_01", "periwinkle_plant", "weed_plant_02", "didelta_spinosa", "anthurium_botany_01", "calathea_orbifolia_01", "fern_02", "shrub_02", "shrub_03"]
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 builder = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)

@@ -53,12 +53,14 @@ class Spots:
             setattr(self, name, m[np.minimum(i // 2, m.shape[0] - 1), np.minimum(j // 2, m.shape[1] - 1)])
         self.c30, self.c90, self.c12 = (m[i // 4, j // 4] for m in (clump30, clump90, clump12))
         self.depth = depth[i, j]
+        self.warm = step(860, 680, z[i, j] + 50 * self.c90)     # low plants end at the snow line (unreal/snow.hlsl), trees get fewer above it
+        self.treeline = step(1120, 860, z[i, j] + 50 * self.c90)
         self.slope = np.degrees(np.arctan(np.hypot(gx[i, j], gy[i, j])))
         self.dry = (self.pebbles < 0.4) & (self.shore > 2.2)
 
-    def grow(self, chance, small, large, sink=0.0, anywhere=False, few_large=False):
+    def grow(self, chance, small, large, sink=0.0, anywhere=False, few_large=False, hardy=False, tree=False):
         """Keeps places by chance; plants stand upright and a little into the ground on slopes."""
-        keep = (rng.random(self.x.size) < chance) & (self.dry | anywhere)
+        keep = (rng.random(self.x.size) < chance * (1 if hardy else self.treeline if tree else self.warm)) & (self.dry | anywhere)
         x, y = self.x[keep], self.y[keep]
         size = small + (large - small) * (rng.beta(1, 4, x.size) if few_large else rng.beta(2, 2, x.size))
         high = nd.map_coordinates(z, (y, x), order=1) - sink * size * np.tan(np.radians(np.minimum(self.slope[keep], 50)))
@@ -89,12 +91,12 @@ def lie(rows, sink=0.0, loose=0.0):
 out = {}
 s = Spots(9.0)                                         # the roof of the jungle: broad crowns of 10 to 16 m that touch each other
 wood = np.maximum(s.forest, s.shade)
-out["alder"] = s.grow((1 - 0.95 * s.blossom) * (wood * 0.8 + 0.35 * s.stony) * step(40, 30, s.slope) * step(-2.2, -1.2, s.c30), 0.95, 1.6, 0.4)
+out["alder"] = s.grow((1 - 0.95 * s.blossom) * (wood * 0.8 + 0.35 * s.stony) * step(40, 30, s.slope) * step(-2.2, -1.2, s.c30), 0.95, 1.6, 0.4, tree=True)
 s = Spots(6.0)                                         # slim trees between them, alone on the slopes
 wood = np.maximum(s.forest, s.shade)
 out["oak"] = np.r_[
-    s.grow((1 - 0.95 * s.blossom) * (wood * 0.5 + s.stony * 0.75 + s.mossy * 0.6 * step(-1.3, 0.2, s.c30)) * step(47, 38, s.slope), 0.7, 1.35, 0.5),
-    s.grow(s.heights * 0.45 * step(-0.7, 0.6, s.c90 + 0.4 * s.c30) * step(36, 26, s.slope), 0.5, 1.0, 0.5)]
+    s.grow((1 - 0.95 * s.blossom) * (wood * 0.5 + s.stony * 0.75 + s.mossy * 0.6 * step(-1.3, 0.2, s.c30)) * step(47, 38, s.slope), 0.7, 1.35, 0.5, tree=True),
+    s.grow(s.heights * 0.45 * step(-0.7, 0.6, s.c90 + 0.4 * s.c30) * step(36, 26, s.slope), 0.5, 1.0, 0.5, tree=True)]
 lone = Spots(45.0)                                     # single broad trees in the clearings
 out["alder"] = np.r_[out["alder"], lone.grow((lone.meadow + lone.leaves) * 0.5 * (lone.shore > 25), 1.05, 1.6, 0.4)]
 s = Spots(3.2)
@@ -119,6 +121,8 @@ low = nd.zoom(clump30, 4, order=1)[:N, :N], nd.zoom(clump12, 4, order=1)[:N, :N]
 shallow = (depth > 0.04) & (depth < 0.65)
 reeds = Spots(2.6, shallow & (low[0] + 0.5 * low[1] > 0.05))
 out["reed"] = reeds.grow(np.full(reeds.x.size, 1.0), 1.0, 2.0, anywhere=True)
+rushes = Spots(0.04, (depth > -0.1) & (depth < 0.8) & (low[0] - 0.3 * low[1] > 0.6))       # tall bulrush in groups of its own
+out["bulrush"] = rushes.grow(np.full(rushes.x.size, 1.0), 0.7, 1.15, anywhere=True)
 weeds = Spots(1.6, (depth > 0.5) & (depth < 2.8) & (low[1] - 0.4 * low[0] > 0.35))
 out["weed"] = weeds.grow(np.full(weeds.x.size, 1.0), 1.4, 3.2, anywhere=True)
 out["weed"][:, 4] = np.minimum(out["weed"][:, 4], depth[out["weed"][:, 1].astype(int), out["weed"][:, 0].astype(int)] / 0.75)      # they stay below the surface
@@ -128,10 +132,10 @@ bank = step(-0.9, -0.2, -s.depth) * step(9, 5, s.shore) * step(-0.5, 0.7, s.c30 
 stones = s.grow(bank, 0.35, 1.7, 0.1, anywhere=True, few_large=True)
 s = Spots(17.0)
 wood = np.maximum(s.forest, s.shade)
-stones = np.r_[stones, s.grow((0.35 * wood * step(-0.6, 0.8, s.c30) + 0.4 * s.mossy) * step(42, 32, s.slope), 0.35, 1.6, 0.1, few_large=True)]
+stones = np.r_[stones, s.grow((0.35 * wood * step(-0.6, 0.8, s.c30) + 0.4 * s.mossy) * step(42, 32, s.slope), 0.35, 1.6, 0.1, few_large=True, hardy=True)]
 out["stone"] = lie(friends(stones, 3, 2.6), 0.08, 8)
 s = Spots(9.0)                                         # sandstone blocks that broke out of the walls
-rows = s.grow((s.stony * 0.5 * step(-0.8, 0.6, s.c30) + 0.10 * s.heights + 0.06 * s.earth) * step(43, 34, s.slope), 0.5, 3.6, 0.15, few_large=True)
+rows = s.grow((s.stony * 0.5 * step(-0.8, 0.6, s.c30) + 0.10 * s.heights + 0.06 * s.earth) * step(43, 34, s.slope), 0.5, 3.6, 0.15, few_large=True, hardy=True)
 out["boulder"] = lie(friends(rows, 3, 2.4), 0.12, 12)
 s = Spots(22.0)                                        # dead wood: fallen trunks, stumps, upturned roots; driftwood on the beaches
 wood = np.maximum(s.forest, s.shade)
@@ -144,6 +148,9 @@ wood = np.maximum(s.forest, s.shade)
 out["stump"] = lie(s.grow(0.4 * wood * step(30, 20, s.slope), 0.7, 1.4), 0.05, 3)
 s = Spots(30.0)
 out["root"] = lie(s.grow((0.25 * np.maximum(s.forest, s.shade) + 0.4 * step(12, 6, s.shore)) * step(30, 20, s.slope), 0.6, 1.2), 0.05, 4)
+s = Spots(5.5)                                         # leafy shrubs under the trees and where the forest ends
+wood = np.maximum(s.forest, s.shade)
+out["shrub"] = s.grow((0.22 * wood * step(-0.2, 0.9, s.c12) + 0.5 * step(0.15, 0.35, s.meadow + s.leaves) * step(0.9, 0.6, s.meadow + s.leaves) + 0.25 * s.stony) * (1 - s.blossom) * step(38, 28, s.slope), 0.8, 1.7, 0.08)
 
 json.dump({k: np.round(v, 3).tolist() for k, v in out.items()}, open("plants/places.json", "w"))
 print({k: len(v) for k, v in out.items()})

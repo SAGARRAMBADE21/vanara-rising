@@ -23,22 +23,26 @@ def bring(files, folder):
     return [p for t in tasks for p in t.get_editor_property("imported_object_paths")]
 
 
-for a in actors.get_all_level_actors():
-    if a.get_actor_label().startswith("Far "):
-        actors.destroy_actor(a)
-if assets.does_directory_exist(HOME):
-    assets.delete_directory(HOME)
-
-bring([os.path.join(SOURCE, n) for n in ("far_c.tga", "far_n.tga")], HOME)
+picture = unreal.load_asset(HOME + "/far_c") if assets.does_asset_exist(HOME + "/far_c") else None
+done = picture and os.path.getmtime(unreal.SystemLibrary.get_system_path(picture)) > os.path.getmtime(os.path.join(SOURCE, "far_c.tga"))  # then only the material is made again
+if not done:
+    for a in actors.get_all_level_actors():
+        if a.get_actor_label().startswith("Far "):
+            actors.destroy_actor(a)
+    if assets.does_directory_exist(HOME):
+        assets.delete_directory(HOME)
+    bring([os.path.join(SOURCE, n) for n in ("far_c.tga", "far_n.tga")], HOME)
 colour, bump = unreal.load_asset(HOME + "/far_c"), unreal.load_asset(HOME + "/far_n")
-bump.set_editor_property("srgb", False)
-for t in (colour, bump):
+if not done:
+    bump.set_editor_property("srgb", False)
+for t in () if done else (colour, bump):
     t.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_BC7)
     t.set_editor_property("address_x", unreal.TextureAddress.TA_CLAMP)
     t.set_editor_property("address_y", unreal.TextureAddress.TA_CLAMP)
     assets.save_loaded_asset(t)
 
-m = tools.create_asset("Mountains", HOME, unreal.Material, unreal.MaterialFactoryNew())
+m = unreal.load_asset(HOME + "/Mountains") if done else tools.create_asset("Mountains", HOME, unreal.Material, unreal.MaterialFactoryNew())
+edit.delete_all_material_expressions(m)
 m.set_editor_property("tangent_space_normal", False)
 m.set_editor_property("used_with_nanite", True)
 
@@ -65,16 +69,24 @@ edit.connect_material_expressions(at, "", c, "UVs")
 edit.connect_material_expressions(at, "", n, "UVs")
 turn = node(unreal.MaterialExpressionCustom, -80, 200, code="return normalize(N * 2 - 1);", inputs=[named("N")], output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3, description="Which way the ground faces")
 edit.connect_material_expressions(n, "RGB", turn, "N")
-edit.connect_material_property(c, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+snow = node(unreal.MaterialExpressionCustom, 150, -100, preamble=open(os.path.join(ROOT, "unreal", "snow.hlsl"), encoding="utf8").read(), description="Snow on the high parts",
+            code="float3 at = P / 100;\nreturn lerp(C, VrSnowColour, VrSnow(at, N, max(length(ddx(at)), length(ddy(at)))));", inputs=[named("C"), named("N"), named("P")], output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+near = node(unreal.MaterialExpressionTruncateLWC, -650, -300)
+edit.connect_material_expressions(place, "", near, "")
+for giver, pin, name in ((c, "RGB", "C"), (turn, "", "N"), (near, "", "P")):
+    if not edit.connect_material_expressions(giver, pin, snow, name):
+        raise RuntimeError("snow not connected: " + name)
+edit.connect_material_property(snow, "", unreal.MaterialProperty.MP_BASE_COLOR)
 edit.connect_material_property(turn, "", unreal.MaterialProperty.MP_NORMAL)
 edit.connect_material_property(node(unreal.MaterialExpressionConstant, -80, 350, r=0.92), "", unreal.MaterialProperty.MP_ROUGHNESS)
 edit.connect_material_property(node(unreal.MaterialExpressionConstant, -80, 430, r=0.2), "", unreal.MaterialProperty.MP_SPECULAR)
 edit.recompile_material(m)
 assets.save_loaded_asset(m)
 
-bring(sorted(glob.glob(SOURCE + "/tile_*.glb")), HOME)
+if not done:
+    bring(sorted(glob.glob(SOURCE + "/tile_*.glb")), HOME)
 report = []
-for path in sorted(assets.list_assets(HOME, True)):
+for path in () if done else sorted(assets.list_assets(HOME, True)):
     mesh = unreal.load_asset(path)
     if not isinstance(mesh, unreal.StaticMesh):
         continue
@@ -95,4 +107,4 @@ for path in sorted(assets.list_assets(HOME, True)):
     report.append([mesh.get_name(), [round(v / 100) for v in (box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z)]])
 unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
-report
+report or "material made again"

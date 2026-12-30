@@ -54,7 +54,10 @@ sum.colour *= lerp(0.72, 1.25, trace.x);
 sum.colour *= lerp(1, float3(0.30, 0.31, 0.34), trace.y * stone * saturate(1.4 - N.z * 1.6));   // dark streaks where rain runs down
 sum.colour *= lerp(float3(0.84, 0.92, 0.92), float3(1.16, 1.06, 0.94), trace.w);
 sum.colour *= lerp(1, 0.55, trace.z);
-Rest = float2(lerp(sum.rough, 0.32, trace.z * 0.9), sum.shade);
+float snow = VrSnow(P, N, foot);
+sum.colour = lerp(sum.colour, VrSnowColour, snow);
+Rest = lerp(float2(lerp(sum.rough, 0.32, trace.z * 0.9), sum.shade), float2(0.78, 1), snow);
+sum.bump = lerp(sum.bump, VrSnowBump(P.xy, foot) + 0.25 * sum.bump, snow);
 float3 g = sum.bump - N * dot(sum.bump, N);
 Bump = normalize(N + g * saturate(1.3 - foot * 2));
 return saturate(sum.colour);

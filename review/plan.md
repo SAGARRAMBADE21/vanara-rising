@@ -38,14 +38,19 @@ More variety on 30 December, as the owner asked: each kind of land now has its o
 
 | Kind of land | What grows and lies there |
 | --- | --- |
-| Shallow water | reeds, water plants on the bed, mossy stones, sunken branches and trunks |
+| Shallow water | reeds, tall bulrushes in groups, water plants on the bed, mossy stones, sunken branches and trunks |
 | Banks | narrow, uneven gravel with stones and twigs, low water trees, yellow-flowered bushes; grass and trees reach the water |
 | Cherry groves near the water | cherry trees in blossom over pink periwinkles |
 | Clearings | grass, periwinkles, bushes, single broad trees |
 | Banana jungle, bamboo groves | as before, near the water |
-| Deep forest | fallen trunks, stumps, upturned roots, bark, branches, nettles, ferns; castor and cassia in patches of their own |
+| Deep forest | fallen trunks, stumps, upturned roots, bark, branches, nettles, ferns, calathea, leafy shrubs; castor and cassia in patches of their own |
 | Foot of the cliffs | sandstone blocks in groups |
 | Heights | dry grass, bushes, scattered boulders, slim trees |
+| Above about 660 to 880 m | snow on the ground, on trees, bushes and stones; steep walls stay bare |
+
+Snow on 30 December, as the owner asked: on the peaks, on the mountains around the valley and on the trees up there. The forest floor got five more scanned plants, among them ferns, calathea and leafy shrubs. Plants no longer stand in the streams: after a restart Unreal had read blurred maps while it spread them.
+
+![Snowy peaks over the lake, snow on the trees at the rim, the snow line from the valley, the fuller forest floor](7_snow.jpg)
 
 The river follows the bed that water has cut into the real land. Roads and ditches of the park are smoothed away.
 
@@ -60,8 +65,8 @@ The scripts in `unreal/` build the level inside the editor; nobody has to click 
 | 3 | Ground | rock, earth and grass follow slope and height, with hard natural borders | done on 30 December: ten photo-scanned surfaces, rock projected from the side in three sizes so that no repeat shows, dark streaks where rain would run down the walls. No sand yet: the shores are river stones |
 | 4 | Plants | the seven zones can be told apart, no bare places | done on 30 December, after the owner found the land empty: jungle is now the normal ground and clearings the exception, trees are larger and closer. 373,000 trees, bamboos, bananas and ferns. Ground on the valley floor with no tree within 15 m: 8 of 100 parts instead of 29; what is left is water, shore, rock and clearings. Grass is made earlier and faster, because it came late when the camera moved |
 | 5 | Light | the owner likes the picture | standing since 30 December, to be judged by the owner: low sun from the side, colour grading, and real mountains out to 10 km where the world used to end. The square patch in the lake is gone. Open: the mist on the lake is thin, and the spray at the foot of the waterfall has not been seen in a picture yet |
-| 6 | Walk | a figure walks through the valley at 60 frames a second on the RTX 5050 | in work. Unreal's own figure walks from the lake, trunks and stones are solid, the edges are closed. The holes in the land that the owner saw while playing came from land and water being loaded only near the camera; they are always loaded now. A route walked by itself for 83 seconds without getting stuck. With the new plants a picture takes about 15 to 16 thousandths of a second in the editor at two places; 60 pictures a second need 16.7. Still to do: a fair measurement in full screen, and what happens in deep water |
-| 6b | Animals | deer and others in the forest, fish, frogs and turtles in the water, butterflies | free scans of real animals found; waits for the owner's OK to download |
+| 6 | Walk | a figure walks through the valley at 60 frames a second on the RTX 5050 | in work. Unreal's own figure walks from the lake, trunks and stones are solid, the edges are closed. The holes in the land that the owner saw while playing came from land and water being loaded only near the camera; they are always loaded now. A route walked by itself for 83 seconds without getting stuck. With the new plants a picture takes about 15 to 16 thousandths of a second in the editor at two places; 60 pictures a second need 16.7. With snow and the fuller forest floor it is 15.7 on the snowy rim, 18.3 at the lake and 19.6 to 19.9 in the forest, measured while the hot card (87 °C) had slowed itself down. Still to do: a fair measurement in full screen, and what happens in deep water |
+| 6b | Animals | none | deer, foxes, wolves and crows were tried on 30 December and taken out again, as the owner decided |
 | 7 | Hanuman, then the story | planned after step 6 | open |
 
 The owner sees a picture after every step, before the next one begins.

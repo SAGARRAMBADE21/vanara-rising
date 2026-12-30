@@ -1,7 +1,5 @@
 struct VrPart { float3 colour; float height; float3 bump; float rough; float shade; };
 
-float2 VrRandom(float2 p) { return frac(sin(float2(dot(p, float2(127.1, 311.7)), dot(p, float2(269.5, 183.3)))) * 43758.5453); }
-
 // one scan laid on a plane; u and v are the directions of `at` in the world
 void VrLay(inout VrPart sum, Texture2DArray Col, SamplerState ColS, Texture2DArray Nra, SamplerState NraS, float slice, float2 at, float2 dx, float2 dy, float3 u, float3 v, float size, float w)
 {
