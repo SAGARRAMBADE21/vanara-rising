@@ -1,5 +1,5 @@
 """Step 3: works out from the measured land which surface lies where, one point per metre.
-Writes ground/work/cover_a|b|c.tga (how much of each surface) and trace.tga (cracks, water streaks, wetness, broad variation)."""
+Writes ground/work/cover_a|b|c.tga (how much of each surface; the last part of c is where flowers grow) and trace.tga (cracks, water streaks, wetness, broad variation)."""
 import json
 
 import numpy as np
@@ -84,7 +84,8 @@ lay(STONY, step(0.42, 0.62, near_cliff + 0.10 * n14 + 0.05 * n45 + 0.3 * step(21
 lay(MOSSY, np.maximum(step(29, 35, s), step(1.7, 2.1, n14 * 0.9 + n4 * 0.5) * step(9, 15, broad)))
 lay(CLIFF, rock)
 # LAYERED stays free here: its bands repeat on high walls, it is meant for the caves
-lay(PEBBLES, step(1.6, 0.9, above + 0.25 * n14 + 0.1 * n4) * step(16, 8, shore + 3 * n14) * step(34, 26, slope))
+strip = 1.5 + 5.0 * step(0.5, 1.6, n45 + 0.3 * n14)                                     # gravel: a narrow strip along the water, only here and there a real beach
+lay(PEBBLES, step(strip + 1.5, strip - 1.0, shore + 0.9 * n14 + 0.6 * n4) * step(1.4, 0.7, above) * step(34, 26, slope))
 cover[PEBBLES][wet & (slope < 40)] = 1
 cover[:PEBBLES, wet & (slope < 40)] = 0
 cover[PEBBLES + 1:, wet & (slope < 40)] = 0
@@ -118,6 +119,12 @@ gy, gx = np.mgrid[0:N, 0:N].astype(np.float32)
 damp = np.maximum(damp, step(75, 20, np.hypot(gx - foot[0], gy - foot[1]) + 10 * n14) * 0.9)  # spray of the waterfall
 vary = np.clip(0.5 + 0.13 * n160 + 0.10 * n45 + 0.05 * n14, 0, 1)
 
+# --- groves in blossom near the water, and flowers under them and in the clearings
+n110, n9 = noise(110), noise(9)
+blossom = step(0.95, 1.3, n110 + 0.2 * n45) * step(2, 5, shore) * step(260, 170, shore) * step(15, 9, broad)
+flowers = np.maximum(clearing * step(-0.1, 0.9, n14 * 0.7 + n9 * 0.5), 0.75 * blossom * step(-0.6, 0.5, n9)) * (1 - cover[PEBBLES]) * (1 - rock) * ~wet
+depth = np.where(wet, levels - z, -np.maximum(above, 0.0)).astype(np.float32)                                   # of the water; below 0 on land
+
 
 def save(name, parts):
     a = np.zeros((4096, 4096, 4), np.uint8)
@@ -128,9 +135,9 @@ def save(name, parts):
 
 save("cover_a", cover[0:4])
 save("cover_b", cover[4:8])
-save("cover_c", cover[8:11])
+save("cover_c", [*cover[8:11], flowers])
 save("trace", (crack, streak, damp, vary))
-np.savez("ground/work/zones.npz", shore=shore[::2, ::2], broad=broad[::2, ::2], near_cliff=near_cliff[::2, ::2])  # for the plants
+np.savez("ground/work/zones.npz", shore=shore[::2, ::2], broad=broad[::2, ::2], near_cliff=near_cliff[::2, ::2], blossom=blossom[::2, ::2], depth=depth)  # for the plants
 print("share of the land:", {n: round(float(cover[i].mean()), 3) for i, n in enumerate("cliff layered mossy heights forest meadow leaves shade pebbles stony earth".split())})
 print("sum of the parts: %.3f to %.3f" % (cover.sum(0).min(), cover.sum(0).max()))
 colour = np.array([(190, 165, 140), (190, 120, 70), (110, 120, 90), (140, 150, 70), (50, 95, 40), (110, 170, 60), (170, 160, 80), (70, 75, 35), (200, 200, 205), (90, 100, 70), (150, 75, 45)], np.float32)

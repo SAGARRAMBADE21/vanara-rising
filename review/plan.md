@@ -32,6 +32,21 @@ Corrected on 30 December: towards the sun the picture was one yellow haze and to
 
 ![Corrected light: lake towards the sun, lake shore, bamboo](5_light_fixed.jpg)
 
+More variety on 30 December, as the owner asked: each kind of land now has its own plants, stones and wood.
+
+![Lake shore, shallow water, flower clearing with bamboo, cherry grove](6_kinds_of_land.jpg)
+
+| Kind of land | What grows and lies there |
+| --- | --- |
+| Shallow water | reeds, water plants on the bed, mossy stones, sunken branches and trunks |
+| Banks | narrow, uneven gravel with stones and twigs, low water trees, yellow-flowered bushes; grass and trees reach the water |
+| Cherry groves near the water | cherry trees in blossom over pink periwinkles |
+| Clearings | grass, periwinkles, bushes, single broad trees |
+| Banana jungle, bamboo groves | as before, near the water |
+| Deep forest | fallen trunks, stumps, upturned roots, bark, branches, nettles, ferns; castor and cassia in patches of their own |
+| Foot of the cliffs | sandstone blocks in groups |
+| Heights | dry grass, bushes, scattered boulders, slim trees |
+
 The river follows the bed that water has cut into the real land. Roads and ditches of the park are smoothed away.
 
 The scripts in `unreal/` build the level inside the editor; nobody has to click anything. The numbers are in `land/valley.json`. The valley floor lies at height 0 and the highest rim at about 1,270 m.
@@ -45,7 +60,8 @@ The scripts in `unreal/` build the level inside the editor; nobody has to click 
 | 3 | Ground | rock, earth and grass follow slope and height, with hard natural borders | done on 30 December: ten photo-scanned surfaces, rock projected from the side in three sizes so that no repeat shows, dark streaks where rain would run down the walls. No sand yet: the shores are river stones |
 | 4 | Plants | the seven zones can be told apart, no bare places | done on 30 December, after the owner found the land empty: jungle is now the normal ground and clearings the exception, trees are larger and closer. 373,000 trees, bamboos, bananas and ferns. Ground on the valley floor with no tree within 15 m: 8 of 100 parts instead of 29; what is left is water, shore, rock and clearings. Grass is made earlier and faster, because it came late when the camera moved |
 | 5 | Light | the owner likes the picture | standing since 30 December, to be judged by the owner: low sun from the side, colour grading, and real mountains out to 10 km where the world used to end. The square patch in the lake is gone. Open: the mist on the lake is thin, and the spray at the foot of the waterfall has not been seen in a picture yet |
-| 6 | Walk | a figure walks through the valley at 60 frames a second on the RTX 5050 | open. Measured in the editor on 30 December: 17 thousandths of a second for a picture in the bamboo grove, 19 from above; 60 pictures a second need 16.7 |
+| 6 | Walk | a figure walks through the valley at 60 frames a second on the RTX 5050 | in work. Unreal's own figure walks from the lake, trunks and stones are solid, the edges are closed. The holes in the land that the owner saw while playing came from land and water being loaded only near the camera; they are always loaded now. A route walked by itself for 83 seconds without getting stuck. With the new plants a picture takes about 15 to 16 thousandths of a second in the editor at two places; 60 pictures a second need 16.7. Still to do: a fair measurement in full screen, and what happens in deep water |
+| 6b | Animals | deer and others in the forest, fish, frogs and turtles in the water, butterflies | free scans of real animals found; waits for the owner's OK to download |
 | 7 | Hanuman, then the story | planned after step 6 | open |
 
 The owner sees a picture after every step, before the next one begins.

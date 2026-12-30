@@ -60,13 +60,14 @@ for x, (flags, slot) in enumerate((((True, False), unreal.MaterialProperty.MP_RO
 edit.connect_material_property(node(unreal.MaterialExpressionConstant, -100, 450, r=0.35), "", unreal.MaterialProperty.MP_SPECULAR)
 # where the grass and low plants of grass.py grow
 PLACES = {"Meadow": "b.g + 0.6 * b.b", "Woodland": "b.r + b.a + 0.35 * c.g",
-          "Thicket": "(b.r + b.a + 0.4 * c.g) * smoothstep(0.56, 0.68, Trace.SampleLevel(TraceSampler, at, 0).w + 0.35 * (Trace.SampleLevel(TraceSampler, at * 7.3, 0).w - 0.5))", "Rough": "a.w * 0.8 + a.z * 0.5 + c.g * 0.6 + b.b * 0.3"}
+          "Thicket": "(b.r + b.a + 0.4 * c.g) * (1 - c.a) * smoothstep(0.62, 0.70, PATCH)", "Cassia": "(b.r + b.a + 0.5 * c.g + 0.3 * b.g) * (1 - c.a) * smoothstep(0.40, 0.32, PATCH)", "Rough": "a.w * 0.8 + a.z * 0.5 + c.g * 0.6 + b.b * 0.3", "Flowers": "c.a", "Beach": "c.r"}
+PATCH = "(Trace.SampleLevel(TraceSampler, at, 0).w + 0.35 * (Trace.SampleLevel(TraceSampler, at * 7.3, 0).w - 0.5))"   # each tall plant has its own patches
 kinds = {k: unreal.load_asset("/Game/Plants/" + k) for k in PLACES if assets.does_asset_exist("/Game/Plants/" + k)}
 if kinds:
     out = node(unreal.MaterialExpressionLandscapeGrassOutput, 100, 700, grass_types=[named(unreal.GrassInput, "name", k, grass_type=g) for k, g in kinds.items()])
     for i, k in enumerate(kinds):
         amount = node(unreal.MaterialExpressionCustom, -400, 700 + i * 150, description=k, output_type=Kind.CMOT_FLOAT1, inputs=[named(unreal.CustomInput, "input_name", n) for n in ("P", "CoverA", "CoverB", "CoverC", "Trace")],
-                      code="float2 at = (P.xy + 2032.5) / 4096;\nfloat4 a = CoverA.SampleLevel(CoverASampler, at, 0), b = CoverB.SampleLevel(CoverBSampler, at, 0), c = CoverC.SampleLevel(CoverCSampler, at, 0);\nreturn saturate(" + PLACES[k] + ");")
+                      code="float2 at = (P.xy + 2032.5) / 4096;\nfloat4 a = CoverA.SampleLevel(CoverASampler, at, 0), b = CoverB.SampleLevel(CoverBSampler, at, 0), c = CoverC.SampleLevel(CoverCSampler, at, 0);\nreturn saturate(" + PLACES[k].replace("PATCH", PATCH) + ");")
         edit.connect_material_expressions(metres, "", amount, "P")
         for n in ("CoverA", "CoverB", "CoverC", "Trace"):
             edit.connect_material_expressions(objects[n], "", amount, n)

@@ -10,7 +10,7 @@ actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 parts = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
 names = unreal.SubobjectDataBlueprintFunctionLibrary
 START, LOOK_AT = (2772, 2628), (2330, 900)          # metres on the height map: the lake shore, facing the waterfall
-TRUNK = {"alder": 0.27, "oak": 0.19, "bamboo": 0.07, "banana": 0.14}   # radius in metres of a plant of size 1
+TRUNK = {"alder": 0.27, "oak": 0.19, "bamboo": 0.07, "banana": 0.14, "cherry": 0.16}   # radius in metres of a plant of size 1
 CELL = 256                                           # metres; solid trunks are loaded only around the player
 
 unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(["/Game/ThirdPerson", "/Game/Characters", "/Game/Input"], True)
@@ -49,7 +49,7 @@ cylinder, cube = unreal.load_asset("/Engine/BasicShapes/Cylinder"), unreal.load_
 cells = {}
 for kind, rows in json.load(open(os.path.join(ROOT, "plants", "places.json"))).items():
     if kind in TRUNK:
-        for x, y, z, turn, size, pick in rows:
+        for x, y, z, turn, size, pick, *tilt in rows:
             wide = TRUNK[kind] * size * 2                                 # the cylinder is 1 m wide and high
             at = unreal.Vector((x - 2032) * 100, (y - 2032) * 100, z * 100 + 150)
             cells.setdefault((int((y - 2032) // CELL), int((x - 2032) // CELL)), []).append(unreal.Transform(at, unreal.Rotator(0, 0, 0), unreal.Vector(wide, wide, 5)))
