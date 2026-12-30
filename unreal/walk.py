@@ -1,6 +1,7 @@
 """Step 6, run inside the Unreal editor: makes the valley a place to walk in. Land and water are always there, tree trunks are solid,
 walls nobody sees stop the figure at the edge, and the game starts at the lake with Unreal's own figure (a stand-in for Hanuman)."""
 import json
+import math
 import os
 
 import unreal
@@ -10,7 +11,6 @@ actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 parts = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
 names = unreal.SubobjectDataBlueprintFunctionLibrary
 START, LOOK_AT = (2772, 2628), (2330, 900)          # metres on the height map: the lake shore, facing the waterfall
-TRUNK = {"alder": 0.27, "oak": 0.19, "bamboo": 0.07, "banana": 0.14, "cherry": 0.16}   # radius in metres of a plant of size 1
 CELL = 256                                           # metres; solid trunks are loaded only around the player
 
 unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(["/Game/ThirdPerson", "/Game/Characters", "/Game/Input"], True)
@@ -28,7 +28,7 @@ for a in actors.get_all_level_actors():
 
 def solid(label, mesh, places, near):
     """Bodies that nobody sees but the figure bumps into. The camera passes through them."""
-    home = actors.spawn_actor_from_class(unreal.Actor, places[0].translation)
+    home = actors.spawn_actor_from_class(unreal.Actor, unreal.Vector(0, 0, 0))   # not at the trees: after a restart Unreal had moved the bodies of such an actor to the middle of the map
     home.set_actor_label(label)
     home.set_editor_property("is_spatially_loaded", near)
     root = parts.k2_gather_subobject_data_for_instance(home)[0]
@@ -47,12 +47,15 @@ def solid(label, mesh, places, near):
 
 cylinder, cube = unreal.load_asset("/Engine/BasicShapes/Cylinder"), unreal.load_asset("/Engine/BasicShapes/Cube")
 cells = {}
+stems = json.load(open(os.path.join(ROOT, "plants", "trunks.json")))             # measured by plants/trunks.py; some trees have three
 for kind, rows in json.load(open(os.path.join(ROOT, "plants", "places.json"))).items():
-    if kind in TRUNK:
-        for x, y, z, turn, size, pick, *tilt in rows:
-            wide = TRUNK[kind] * size * 2                                 # the cylinder is 1 m wide and high
-            at = unreal.Vector((x - 2032) * 100, (y - 2032) * 100, z * 100 + 150)
-            cells.setdefault((int((y - 2032) // CELL), int((x - 2032) // CELL)), []).append(unreal.Transform(at, unreal.Rotator(0, 0, 0), unreal.Vector(wide, wide, 5)))
+    for x, y, z, turn, size, pick, *tilt in rows if kind in stems else ():
+        cell = cells.setdefault((int((y - 2032) // CELL), int((x - 2032) // CELL)), [])
+        east, north = math.cos(math.radians(turn)) * size, math.sin(math.radians(turn)) * size
+        for dx, dy, thick in stems[kind][int(pick * 0.9999 * len(stems[kind]))]:
+            at = unreal.Vector((x - 2032) * 100 + dx * east - dy * north, (y - 2032) * 100 + dx * north + dy * east, z * 100 + 150)
+            wide = thick * size / 50                                              # the cylinder is 1 m wide and high
+            cell.append(unreal.Transform(at, unreal.Rotator(0, 0, 0), unreal.Vector(wide, wide, 5)))
 for (row, column), places in sorted(cells.items()):
     solid(f"Trunks {row} {column}", cylinder, places, True)
 
