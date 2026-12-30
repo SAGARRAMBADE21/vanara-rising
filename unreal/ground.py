@@ -45,10 +45,12 @@ edit.connect_material_expressions(near, "", metres, "A")
 edit.connect_material_expressions(metres, "", sums, "P")
 edit.connect_material_expressions(node(unreal.MaterialExpressionVertexNormalWS, -900, -150), "", sums, "N")
 types = unreal.MaterialSamplerType
+objects = {}
 for i, (name, asset) in enumerate(PICTURES.items()):
     n = node(unreal.MaterialExpressionTextureObject, -900, i * 150, texture=unreal.load_asset(f"{HOME}/{asset}"),
              sampler_type=types.SAMPLERTYPE_COLOR if name == "Col" else types.SAMPLERTYPE_LINEAR_COLOR)
     edit.connect_material_expressions(n, "", sums, name)
+    objects[name] = n
 edit.connect_material_property(sums, "return", unreal.MaterialProperty.MP_BASE_COLOR)
 edit.connect_material_property(sums, "Bump", unreal.MaterialProperty.MP_NORMAL)
 for x, (flags, slot) in enumerate((((True, False), unreal.MaterialProperty.MP_ROUGHNESS), ((False, True), unreal.MaterialProperty.MP_AMBIENT_OCCLUSION))):
@@ -56,6 +58,19 @@ for x, (flags, slot) in enumerate((((True, False), unreal.MaterialProperty.MP_RO
     edit.connect_material_expressions(sums, "Rest", k, "")
     edit.connect_material_property(k, "", slot)
 edit.connect_material_property(node(unreal.MaterialExpressionConstant, -100, 450, r=0.35), "", unreal.MaterialProperty.MP_SPECULAR)
+# where the grass and low plants of grass.py grow
+PLACES = {"Meadow": "b.g + 0.6 * b.b", "Woodland": "b.r + b.a + 0.35 * c.g", "Rough": "a.w * 0.8 + a.z * 0.5 + c.g * 0.6 + b.b * 0.3"}
+kinds = {k: unreal.load_asset("/Game/Plants/" + k) for k in PLACES if assets.does_asset_exist("/Game/Plants/" + k)}
+if kinds:
+    out = node(unreal.MaterialExpressionLandscapeGrassOutput, 100, 700, grass_types=[named(unreal.GrassInput, "name", k, grass_type=g) for k, g in kinds.items()])
+    for i, k in enumerate(kinds):
+        amount = node(unreal.MaterialExpressionCustom, -400, 700 + i * 150, description=k, output_type=Kind.CMOT_FLOAT1, inputs=[named(unreal.CustomInput, "input_name", n) for n in ("P", "CoverA", "CoverB", "CoverC")],
+                      code="float2 at = (P.xy + 2032.5) / 4096;\nfloat4 a = CoverA.SampleLevel(CoverASampler, at, 0), b = CoverB.SampleLevel(CoverBSampler, at, 0), c = CoverC.SampleLevel(CoverCSampler, at, 0);\nreturn saturate(" + PLACES[k] + ");")
+        edit.connect_material_expressions(metres, "", amount, "P")
+        for n in ("CoverA", "CoverB", "CoverC"):
+            edit.connect_material_expressions(objects[n], "", amount, n)
+        if not edit.connect_material_expressions(amount, "", out, k):
+            raise RuntimeError("grass output not connected: " + k)
 edit.recompile_material(m)
 assets.save_loaded_asset(m)
 for land in unreal.get_editor_subsystem(unreal.LandscapeEditorSubsystem).get_landscapes():

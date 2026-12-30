@@ -6,20 +6,10 @@ Saved/
 Build/
 .vs/
 *.sln
-# large or licensed content stays off GitHub: see README
-Content/Epic/
-Content/Fab/
-Content/Megascans/
+# licensed plants and everything the scripts build stay off GitHub: see README
+Content/
 land/work/
 __pycache__/
-Content/Developers/
-Content/Collections/
-# the level is built by the scripts in unreal/
-Content/Maps/
-Content/Water/
-Content/Ground/
-Content/__ExternalActors__/
-Content/__ExternalObjects__/
 land/ground.png
 ground/work/
 plants/places.json
