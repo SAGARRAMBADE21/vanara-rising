@@ -20,3 +20,5 @@ Content/Water/
 Content/__ExternalActors__/
 Content/__ExternalObjects__/
 land/ground.png
+land/fall.json
+land/fall.png

@@ -20,7 +20,7 @@ Light: low warm sun from the side, mist over the water.
 
 ![Step 1 inside Unreal: shape and daylight only. The squares are the placeholder ground](1_shape.jpg)
 
-![Step 2: the lake from its shore and from above](2_water.jpg)
+![Step 2: the waterfall seen across the lake, and from the foot of the cliffs](2_water.jpg)
 
 The river follows the bed that water has cut into the real land. Roads and ditches of the park are smoothed away.
 
@@ -31,7 +31,7 @@ The scripts in `unreal/` build the level inside the editor; nobody has to click 
 | Step | What | Done when | State |
 | --- | --- | --- | --- |
 | 1 | Shape | the land stands in Unreal and its outline looks right from the valley floor and from above | done on 30 December: heights in Unreal agree with the measured data to 1 cm at 7 test points |
-| 2 | Water | river, lake and one large waterfall | river (6 km), lake (500 by 330 m) and stream done on 30 December, waterfall in work |
+| 2 | Water | river, lake and one large waterfall | done on 30 December: river (6 km), lake (500 by 330 m), stream with rapids and a waterfall of about 415 m. The mist at its foot does not show yet; it comes with the light in step 5 |
 | 3 | Ground | rock, earth, grass and sand follow slope and height, with hard natural borders | open |
 | 4 | Plants | the seven zones can be told apart, no bare places | open |
 | 5 | Light | the owner likes the picture | open |

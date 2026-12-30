@@ -181,9 +181,11 @@ def course(line, water, halfwidth, depth, every, a=0, b=None):
                  width=round(float(halfwidth[i] * 2), 1), depth=depth) for i in keep]
 
 
+flat = int(np.flatnonzero(stream_level > 14)[-1])  # above this the stream is white rapids, made by fall.py
 json.dump(dict(river_in=course(river, level, half, 2.4, 7, 0, min(first + 6, len(river))),
                river_out=course(river, level, half, 2.4, 7, max(0, last - 6)),
-               stream=course(stream, stream_level, stream_half, 0.9, 4),
+               stream=course(stream, stream_level, stream_half, 0.9, 4, flat),
+               cascade=course(stream, stream_level, stream_half, 0.9, 1, 0, flat + 4),
                lake=dict(z=round(lake_level, 2), depth=6, shore=[[round(float(x), 1), round(float(y), 1)] for x, y in shore[::12]]),
                fall=dict(top=[*FALL_TOP, round(float(h[FALL_TOP[1], FALL_TOP[0]]), 1)], foot=[*FALL_FOOT, round(fall_foot, 1)])),
           open("land/water.json", "w"), indent=0)
