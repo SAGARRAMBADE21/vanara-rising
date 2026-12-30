@@ -26,7 +26,7 @@ Viewpoints for comparing pictures: `lake:dawn:-470,+3,-262:-590,85,-430`, `trail
 | No. | Task | Branch to start from | State |
 | --- | --- | --- | --- |
 | 1 | Bring the finished parts into `main` | see below | in progress, Codex on this computer (`codex-integration`) |
-| 2 | Hills carved by rivers | `wip-terrain` | open |
+| 2 | New land from real measured heights, shaped in Unreal | `land-unreal` | **taken by Claude Code. Codex: skip this one** |
 | 3 | Trees, plants and grass from scans | `plants` | open |
 | 4 | Main scene: chapter 1 playable from start to end | `main` | open |
 | 5 | Chapters 2 to 7 in the main scene | `main` | open |
@@ -53,15 +53,9 @@ The air effects (`wip-vr-air`) and climbing routes (`wip-vr-climb`) are finished
 
 Done when all of these are in `main` or listed here with the reason why not, and all tests pass.
 
-### 2. Hills carved by rivers
+### 2. New land from real measured heights
 
-The hills looked like melted cones. `art-source/world/rivers.py` lets rivers cut valleys into them, and the draft map looks right.
-
-1. `python art-source/world/make_terrain.py --draft map.jpg` draws the draft (about 50 s). Without arguments it writes the full land.
-2. Then run `scatter.py` and `make_vista.py`, in this order. Both read the result of the first.
-3. Check that every place and trail in `game/data/places.json` still stands on walkable ground. Trails were under water near (-470, 145), (48, 103), (199, 147), (120, 655) and (105, -190).
-
-Done when the pictures from the viewpoints above show real ridges and valleys, the land joins the distant mountains without a step, and all tests pass.
+The owner was not satisfied with the land in Godot and decided to shape it with Unreal Engine 5.8, starting from the measured heights of Yosemite Valley (USGS, public domain). Godot stays the game's engine. Claude Code does this in the branch `land-unreal`, so leave these alone: `art-source/world/`, `game/world/terrain*`, `game/world/vista*`. Places and trails keep their positions as far as the new land allows; their heights change.
 
 ### 3. Trees, plants and grass from scans
 
@@ -97,7 +91,7 @@ What he must look like, in our own design:
 
 Planned way: concept pictures from our own written description, then a sculpt from them, then the shape carried over to the rigged MakeHuman body, then fur, hair, tail, clothes and the Quaternius animations. Names of bones and animations are in `docs/contracts.md`.
 
-The owner approved these downloads into `../tools` (outside the repo): trellis.cpp 0.8.1 with the TRELLIS.2 q8 model, and stable-diffusion.cpp with Z-Image-Turbo, its text reader and its VAE. About a third is there (6.9 of 20.5 GB); nothing is downloading at the moment. `python ../tools/get_models.py tools`, then `picture`, then `sculpt` continues them and checks every file; about 13.6 GB are missing. Unpack the programs into their own new, empty folders.
+The owner approved these downloads into `../tools` (outside the repo): trellis.cpp 0.8.1 with the TRELLIS.2 q8 model, and stable-diffusion.cpp with Z-Image-Turbo, its text reader and its VAE. About a third is there (6.9 of 20.5 GB); the owner stopped this download on 30 December. Do not start it again without asking. `python ../tools/get_models.py tools`, then `picture`, then `sculpt` continues them and checks every file; about 13.6 GB are missing. Unpack the programs into their own new, empty folders.
 
 Show the owner Hanuman before building anyone else. After him: Sugriva, Vali, Angada, Jambavan, the Vanaras, Rama, Lakshmana, Tara, Sita, Swayamprabha, Sampati, the enemies and the animals.
 
