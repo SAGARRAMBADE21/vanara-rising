@@ -32,7 +32,7 @@ fog.set_editor_property("enable_volumetric_fog", True)
 look = one(unreal.PostProcessVolume, "Look")
 look.set_editor_property("unbound", True)
 grade = look.get_editor_property("settings")
-for name, value in {"auto_exposure_min_brightness": 11.0, "auto_exposure_max_brightness": 15.0, "auto_exposure_bias": 0.5}.items():
+for name, value in {"auto_exposure_min_brightness": 11.8, "auto_exposure_max_brightness": 14.5, "auto_exposure_bias": 0.3}.items():
     grade.set_editor_property("override_" + name, True)
     grade.set_editor_property(name, value)
 look.set_editor_property("settings", grade)

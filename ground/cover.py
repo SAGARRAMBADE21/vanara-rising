@@ -77,7 +77,7 @@ lay(MEADOW, np.ones((N, N), np.float32))
 lay(LEAVES, step(0.35, 0.75, n45 * 0.7 + n14 * 0.35 + n4 * 0.1))                       # drier patches in the meadow
 river_wood = step(150, 60, shore + 30 * n45) * step(3, 14, shore)
 lay(FOREST, np.maximum(step(6, 10, broad + 2 * n14), river_wood * step(-0.5, 0.1, n45 + 0.4 * n14)))
-lay(FOREST, step(0.9, 1.2, n160 + 0.35 * n45 + 0.15 * n14) * (1 - step(12, 20, broad)))       # groves in the meadow
+lay(FOREST, step(0.45, 0.75, n160 + 0.35 * n45 + 0.15 * n14) * (1 - step(12, 20, broad)))       # groves in the meadow
 lay(SHADE, step(0.3, 0.7, n45 * 0.6 - n160 * 0.4 + n14 * 0.4) * step(8, 13, broad))     # thin grass under trees
 lay(EARTH, step(1.5, 1.9, n14 * 0.5 + n45 * 0.6 + n160 * 0.8 + n4 * 0.25))             # bare red earth, gathered in places
 lay(HEIGHTS, high)

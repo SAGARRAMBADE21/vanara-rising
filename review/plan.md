@@ -24,6 +24,8 @@ Light: low warm sun from the side, mist over the water.
 
 ![Step 3: ground and rock from photo scans. There are no plants yet](3_ground.jpg)
 
+![Step 4: jungle at the river, the lake, castor plants below the cliffs, and the valley from above](4_plants.jpg)
+
 The river follows the bed that water has cut into the real land. Roads and ditches of the park are smoothed away.
 
 The scripts in `unreal/` build the level inside the editor; nobody has to click anything. The numbers are in `land/valley.json`. The valley floor lies at height 0 and the highest rim at about 1,270 m.
@@ -35,7 +37,7 @@ The scripts in `unreal/` build the level inside the editor; nobody has to click 
 | 1 | Shape | the land stands in Unreal and its outline looks right from the valley floor and from above | done on 30 December: heights in Unreal agree with the measured data to 1 cm at 7 test points |
 | 2 | Water | river, lake and one large waterfall | done on 30 December: river (6 km), lake (500 by 330 m), stream with rapids and a waterfall of about 415 m. The mist at its foot does not show yet; it comes with the light in step 5 |
 | 3 | Ground | rock, earth and grass follow slope and height, with hard natural borders | done on 30 December: ten photo-scanned surfaces, rock projected from the side in three sizes so that no repeat shows, dark streaks where rain would run down the walls. No sand yet: the shores are river stones |
-| 4 | Plants | the seven zones can be told apart, no bare places | open |
+| 4 | Plants | the seven zones can be told apart, no bare places | standing since 30 December: 179,000 trees, bamboos, bananas and ferns, and grass and low plants that Unreal spreads around the camera. Open: grass was missing in the picture of the bamboo grove, a square patch shows in the reflection on the lake, and the shade is too dark; all three belong to step 5 |
 | 5 | Light | the owner likes the picture | open |
 | 6 | Walk | a figure walks through the valley at 60 frames a second on the RTX 5050 | open |
 | 7 | Hanuman, then the story | planned after step 6 | open |

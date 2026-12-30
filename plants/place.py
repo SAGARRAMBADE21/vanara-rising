@@ -64,12 +64,12 @@ s = Spots(8.0)
 wood = np.maximum(s.forest, s.shade)
 river = step(110, 45, s.shore)
 steep = step(44, 34, s.slope)
-out["alder"] = s.grow(wood * river * 0.62 * step(-1.4, 0.2, s.c30) * steep, 0.7, 1.15, 0.4)
-s = Spots(9.0)
+out["alder"] = s.grow(wood * river * 0.75 * step(-1.7, -0.3, s.c30) * steep, 0.7, 1.15, 0.4)
+s = Spots(7.5)
 wood = np.maximum(s.forest, s.shade)
 out["oak"] = np.r_[
-    s.grow((wood * 0.75 + s.stony * 0.45 + s.mossy * 0.22 * step(0.0, 0.7, s.c30)) * (1 - 0.8 * step(110, 45, s.shore)) * step(44, 34, s.slope) * step(-1.6, 0, s.c30), 0.55, 1.1, 0.5),
-    s.grow(s.heights * 0.16 * step(0.5, 1.2, s.c90 + 0.4 * s.c30) * step(32, 24, s.slope), 0.45, 0.85, 0.5)]
+    s.grow((wood * 0.9 + s.stony * 0.6 + s.mossy * 0.4 * step(-0.6, 0.5, s.c30)) * (1 - 0.8 * step(110, 45, s.shore)) * step(46, 36, s.slope) * step(-1.9, -0.6, s.c30), 0.55, 1.15, 0.5),
+    s.grow(s.heights * 0.35 * step(0.0, 0.9, s.c90 + 0.4 * s.c30) * step(32, 24, s.slope), 0.45, 0.85, 0.5)]
 lone = Spots(75.0)                                     # single broad trees in the meadow
 out["alder"] = np.r_[out["alder"], lone.grow((lone.meadow + lone.leaves) * 0.35 * (lone.shore > 25), 1.05, 1.5, 0.4)]
 s = Spots(3.2)
