@@ -18,7 +18,7 @@ About 4 by 4 km, one height point per metre, from the measured heights of Yosemi
 
 Light: low warm sun from the side, mist over the water.
 
-![Shape only, no materials or plants yet](valley_shape.jpg)
+![Step 1 inside Unreal: shape and daylight only. The squares are the placeholder ground](1_shape.jpg)
 
 The scripts in `unreal/` build the level inside the editor; nobody has to click anything. The numbers are in `land/valley.json`. The valley floor lies at height 0 and the highest rim at about 1,270 m.
 
@@ -26,7 +26,7 @@ The scripts in `unreal/` build the level inside the editor; nobody has to click 
 
 | Step | What | Done when | State |
 | --- | --- | --- | --- |
-| 1 | Shape | the land stands in Unreal and its outline looks right from the valley floor and from above | height map ready (`land/valley.png`), being loaded into the engine |
+| 1 | Shape | the land stands in Unreal and its outline looks right from the valley floor and from above | done on 30 December: heights in Unreal agree with the measured data to 1 cm at 7 test points; waiting for the owner's look |
 | 2 | Water | river, lake and one large waterfall | open |
 | 3 | Ground | rock, earth, grass and sand follow slope and height, with hard natural borders | open |
 | 4 | Plants | the seven zones can be told apart, no bare places | open |

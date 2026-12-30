@@ -1,11 +1,14 @@
 """Talks to the running Unreal editor over its own agent connection (this computer only).
-python unreal/call.py tools                      names of the tools
-python unreal/call.py <tool> '<json arguments>'  runs one tool"""
+python unreal/call.py list_toolsets                        a tool of the server itself
+python unreal/call.py <toolset>/<tool> '<json arguments>'  a tool of a toolset
+python unreal/call.py script.py                            runs a script inside the editor"""
+import base64
 import json
 import sys
 import urllib.request
 
 URL = "http://localhost:8000/mcp"
+PYTHON = "editor_toolset.toolsets.python_scripting.PythonScriptingTools/execute_python"
 session = None
 
 
@@ -30,14 +33,28 @@ def send(method, params=None, number=None, wait=600):
             return d["result"]
 
 
-hello = send("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "vanara-build", "version": "1"}}, 1, 30)
-send("notifications/initialized")
-if sys.argv[1] == "tools":
-    print(hello.get("serverInfo"))
-    for t in send("tools/list", {}, 2)["tools"]:
-        print("-", t["name"], "|", t.get("description", "")[:200].replace("\n", " "), "|", json.dumps(t.get("inputSchema", {}).get("properties", {}))[:400])
-else:
-    result = send("tools/call", {"name": sys.argv[1], "arguments": json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}}, 2)
-    for part in result.get("content", []):
-        print(part.get("text", f"[{part.get('type')}]")[:12000])
-    sys.exit(1 if result.get("isError") else 0)
+def use(tool, **given):
+    """Runs a tool; returns its text and its pictures (bytes)."""
+    if session is None:
+        send("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "game-build", "version": "1"}}, 1, 30)
+        send("notifications/initialized")
+    if "/" in tool:
+        group, name = tool.split("/")
+        tool, given = "call_tool", {"toolset_name": group, "tool_name": name, "arguments": given}
+    result = send("tools/call", {"name": tool, "arguments": given}, 2)
+    parts = result.get("content", [])
+    text = "\n".join(p["text"] for p in parts if p.get("type") == "text")
+    if result.get("isError"):
+        raise SystemExit("error: " + text)
+    return text, [base64.b64decode(p["data"]) for p in parts if p.get("type") == "image"]
+
+
+def script(source):
+    return use(PYTHON, script={"content": source, "language": "Python"})[0]
+
+
+if __name__ == "__main__":
+    if sys.argv[1].endswith(".py"):
+        print(script(open(sys.argv[1], encoding="utf8").read()))
+    else:
+        print(use(sys.argv[1], **(json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}))[0])

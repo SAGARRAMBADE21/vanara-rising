@@ -12,3 +12,9 @@ Content/Fab/
 Content/Megascans/
 land/work/
 __pycache__/
+Content/Developers/
+Content/Collections/
+# the level is built by unreal/shape.py and unreal/sky.py
+Content/Maps/
+Content/__ExternalActors__/
+Content/__ExternalObjects__/
