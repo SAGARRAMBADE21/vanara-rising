@@ -15,7 +15,7 @@ MODELS = {
     "banana": [f"/Game/PN_Banana/Meshes/bananaMesh/banana_0{a}_0{b}" for a in (1, 2) for b in (3, 4, 5, 6, 7, 6, 7)],
 }
 WIND = "/Game/Plants/Wind"
-SMALLEST = {"fern": 0.03, "bamboo": 0.06}           # smaller than this part of the picture: stands still
+SMALLEST = {"fern": 0.10, "bamboo": 0.20}           # smaller than this part of the picture: stands still, and its shadow is drawn only once
 places = json.load(open(os.path.join(ROOT, "plants", "places.json")))
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 parts = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -50,7 +50,7 @@ for (row, column), models in sorted(groups.items()):
         c.set_mobility(unreal.ComponentMobility.STATIC)
         if moving:
             c.set_skinned_asset_and_update(unreal.load_asset(model))
-            c.set_editor_properties(dict(transform_provider=wind, animation_min_screen_size=SMALLEST.get(kind, 0.05)))
+            c.set_editor_properties(dict(transform_provider=wind, animation_min_screen_size=SMALLEST.get(kind, 0.25)))
             if kind == "fern":
                 c.set_editor_properties(dict(instance_start_cull_distance=12000, instance_end_cull_distance=16000))
             c.add_instances(spots, [0] * len(spots), False, True)

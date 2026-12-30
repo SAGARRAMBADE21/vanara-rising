@@ -73,13 +73,12 @@ def lay(i, amount):
     cover[i] += amount
 
 
-lay(MEADOW, np.ones((N, N), np.float32))
-lay(LEAVES, step(0.35, 0.75, n45 * 0.7 + n14 * 0.35 + n4 * 0.1))                       # drier patches in the meadow
-river_wood = step(150, 60, shore + 30 * n45) * step(3, 14, shore)
-lay(FOREST, np.maximum(step(6, 10, broad + 2 * n14), river_wood * step(-0.5, 0.1, n45 + 0.4 * n14)))
-lay(FOREST, step(0.45, 0.75, n160 + 0.35 * n45 + 0.15 * n14) * (1 - step(12, 20, broad)))       # groves in the meadow
+lay(FOREST, np.ones((N, N), np.float32))                                               # jungle everywhere; what follows are the exceptions
+clearing = step(1.05, 1.3, n160 + 0.35 * n45 + 0.12 * n14) * (1 - step(6, 11, broad))
+lay(MEADOW, clearing)
+lay(LEAVES, clearing * step(0.35, 0.75, n45 * 0.7 + n14 * 0.35 + n4 * 0.1))            # drier patches in the clearings
 lay(SHADE, step(0.3, 0.7, n45 * 0.6 - n160 * 0.4 + n14 * 0.4) * step(8, 13, broad))     # thin grass under trees
-lay(EARTH, step(1.5, 1.9, n14 * 0.5 + n45 * 0.6 + n160 * 0.8 + n4 * 0.25))             # bare red earth, gathered in places
+lay(EARTH, 0.7 * step(2.0, 2.4, n14 * 0.8 + n45 * 0.6 + n4 * 0.25))                    # a few small spots of bare earth
 lay(HEIGHTS, high)
 lay(STONY, step(0.42, 0.62, near_cliff + 0.10 * n14 + 0.05 * n45 + 0.3 * step(21, 30, s)) * (1 - 0.6 * high))
 lay(MOSSY, np.maximum(step(29, 35, s), step(1.7, 2.1, n14 * 0.9 + n4 * 0.5) * step(9, 15, broad)))

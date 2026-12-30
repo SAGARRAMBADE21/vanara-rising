@@ -1,4 +1,4 @@
-"""Step 2, waterfall, run inside the Unreal editor: the sheets of water from land/fall.json, their material and the mist at the foot."""
+"""Step 2, waterfall, run inside the Unreal editor: the sheets of water from land/fall.json, and their material. The mist at the foot comes with sky.py."""
 import json
 import os
 
@@ -104,16 +104,6 @@ a.set_actor_label("Fall water")
 c = a.get_component_by_class(unreal.StaticMeshComponent)
 c.set_editor_property("cast_shadow", False)
 
-# mist: a dense ball at the pool and a thinner one where the water meets the ledge
-foot, ledge = plan["points"][13 * 170 + 6], plan["points"][13 * 100 + 6]
-for name, p, size, density in (("Fall mist foot", foot, 70, 9.0), ("Fall mist ledge", ledge, 45, 4.0)):
-    f = actors.spawn_actor_from_class(unreal.LocalFogVolume, spot(p[0], p[1], p[2] + size * 0.2))
-    f.set_actor_label(name)
-    f.set_actor_scale3d(unreal.Vector(size / 5, size / 5, size / 5))
-    k = f.get_component_by_class(unreal.LocalFogVolumeComponent)
-    k.set_radial_fog_extinction(density)
-    k.set_height_fog_extinction(0.0)
-    k.set_fog_albedo(unreal.LinearColor(0.95, 0.97, 1.0, 1))
 levels.save_current_level()
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 [mesh.get_num_triangles(0), str(mesh.get_bounding_box())[-150:], edit.get_statistics(m).get_editor_property("num_pixel_shader_instructions")]

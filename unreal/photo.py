@@ -37,7 +37,7 @@ for name in sys.argv[2:] or PLACES:
     at = {"x": wx, "y": wy, "z": z}
     turn = {"pitch": math.degrees(math.atan2(dz, math.hypot(dx, dy))), "yaw": math.degrees(math.atan2(dy, dx)), "roll": 0}
     use("EditorToolset.EditorAppToolset/SetCameraTransform", translation=at, rotation=turn)
-    time.sleep(4)  # light and streaming settle
+    time.sleep(5)  # light, streaming and grass settle; needs calm.py, or an editor window in the background hardly draws
     text, pictures = use("SceneCaptureToolset.SceneCaptureToolset/CaptureEditorViewport")
     path = os.path.join(folder, name + ".jpg")
     Image.open(io.BytesIO(pictures[0])).convert("RGB").save(path, quality=90)

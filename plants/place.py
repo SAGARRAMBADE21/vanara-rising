@@ -60,18 +60,16 @@ class Spots:
 
 
 out = {}
-s = Spots(8.0)
+s = Spots(9.0)                                         # the roof of the jungle: broad crowns of 10 to 16 m that touch each other
 wood = np.maximum(s.forest, s.shade)
-river = step(110, 45, s.shore)
-steep = step(44, 34, s.slope)
-out["alder"] = s.grow(wood * river * 0.75 * step(-1.7, -0.3, s.c30) * steep, 0.7, 1.15, 0.4)
-s = Spots(7.5)
+out["alder"] = s.grow((wood * 0.8 + 0.35 * s.stony) * step(40, 30, s.slope) * step(-2.2, -1.2, s.c30), 0.95, 1.6, 0.4)
+s = Spots(6.0)                                         # slim trees between them, alone on the slopes
 wood = np.maximum(s.forest, s.shade)
 out["oak"] = np.r_[
-    s.grow((wood * 0.9 + s.stony * 0.6 + s.mossy * 0.4 * step(-0.6, 0.5, s.c30)) * (1 - 0.8 * step(110, 45, s.shore)) * step(46, 36, s.slope) * step(-1.9, -0.6, s.c30), 0.55, 1.15, 0.5),
-    s.grow(s.heights * 0.35 * step(0.0, 0.9, s.c90 + 0.4 * s.c30) * step(32, 24, s.slope), 0.45, 0.85, 0.5)]
-lone = Spots(75.0)                                     # single broad trees in the meadow
-out["alder"] = np.r_[out["alder"], lone.grow((lone.meadow + lone.leaves) * 0.35 * (lone.shore > 25), 1.05, 1.5, 0.4)]
+    s.grow((wood * 0.5 + s.stony * 0.75 + s.mossy * 0.6 * step(-1.3, 0.2, s.c30)) * step(47, 38, s.slope), 0.7, 1.35, 0.5),
+    s.grow(s.heights * 0.45 * step(-0.7, 0.6, s.c90 + 0.4 * s.c30) * step(36, 26, s.slope), 0.5, 1.0, 0.5)]
+lone = Spots(45.0)                                     # single broad trees in the clearings
+out["alder"] = np.r_[out["alder"], lone.grow((lone.meadow + lone.leaves) * 0.5 * (lone.shore > 25), 1.05, 1.6, 0.4)]
 s = Spots(3.2)
 out["bamboo"] = s.grow(step(0.75, 1.15, s.c90 * 0.8 + s.c30 * 0.5) * step(95, 40, s.shore) * step(5, 11, s.shore) * (s.cliff < 0.2) * step(30, 20, s.slope) * 0.8, 0.6, 1.1, 0.15)
 s = Spots(4.0)
